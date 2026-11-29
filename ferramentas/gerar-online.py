@@ -115,12 +115,15 @@ def ajustes(rel, t):
         # turma online: o Salão faz parte do clube (sem senha nem código pessoal). A conta aprovada já identifica a integrante;
         # o id dela no Salão é o uid, e o nome vem do pedido de acesso aprovado (membros/{uid}).
         t, n = re.subn(r"  /\* 2\) senha do Salão.*?  const pid=ses\.pid;LS\.set\('pid',pid\);",
-            "  /* 2) turma online: a conta aprovada entra direto no Salão */\n"
-            "  let pessoa=null;const md=await db.collection('membros').doc(uid).get().then(d=>d.exists?d.data():null).catch(()=>null);\n"
+            "  /* 2) turma online: a conta aprovada entra direto no Salão (conta, nome, casa e datas pedidos de uma vez) */\n"
+            "  const pega=r=>r.get().catch(()=>null);\n"
+            "  let [m0,p0,...pre]=await Promise.all([pega(db.collection('membros').doc(uid)),pega(db.collection('hgPessoas').doc(uid)),\n"
+            "    pega(db.collection('hgPerfis').doc(uid)),pega(db.collection('hgConfig').doc('datas')),pega(db.collection('hgConfig').doc('geral'))]);\n"
+            "  const md=m0&&m0.exists?m0.data():null;\n"
             "  if(!md||!md.email)throw new Error('sem-acesso');\n"
-            "  const nomeM=String(md.nome||'');\n"
-            "  try{const p=await db.collection('hgPessoas').doc(uid).get();if(p.exists)pessoa=p.data()}catch(e){}\n"
-            "  if(!pessoa||pessoa.nome!==nomeM){await db.collection('hgPessoas').doc(uid).set({nome:nomeM,em:Date.now()});pessoa={nome:nomeM}}\n"
+            "  const nomeM=String(md.nome||'');let pessoa=p0&&p0.exists?p0.data():null;\n"
+            "  /* primeira vez no Salão: cria o registro; as outras leituras precisavam dele, então são refeitas */\n"
+            "  if(!pessoa||pessoa.nome!==nomeM){await db.collection('hgPessoas').doc(uid).set({nome:nomeM,em:Date.now()});if(!pessoa)pre=null;pessoa={nome:nomeM}}\n"
             "  const pid=uid;LS.set('pid',pid);", t, count=1, flags=re.S)
         assert n == 1, 'hg.js mudou: ajuste a entrada do Salão online'
         # sem datas do presencial: tudo começa fechado ("Em breve") até a administração salvar as datas
@@ -137,7 +140,7 @@ def ajustes(rel, t):
         # a casa escolhida no pedido de acesso (membros/{uid}.casa) já vale no Salão: não pergunta de novo
         a = "return{db,uid,pid,nome:pessoa.nome,casa:perf&&perf.exists?perf.data().casa:null,datas,geral}"
         assert a in t, 'hg.js mudou: ajuste a casa do online'
-        t = t.replace(a, "let casa=perf&&perf.exists?perf.data().casa:null;\n  if(!casa){try{const m=await db.collection('membros').doc(uid).get(),c=m.exists?m.data().casa:'';if(c&&CASAS[c]){await db.collection('hgPerfis').doc(pid).set({nome:pessoa.nome,casa:c,em:Date.now()});casa=c}}catch(e){console.warn('casa',e)}}\n  return{db,uid,pid,nome:pessoa.nome,casa,datas,geral}")
+        t = t.replace(a, "let casa=perf&&perf.exists?perf.data().casa:null;\n  if(!casa){try{const c=md.casa||'';if(c&&CASAS[c]){await db.collection('hgPerfis').doc(pid).set({nome:pessoa.nome,casa:c,em:Date.now()});casa=c}}catch(e){console.warn('casa',e)}}\n  return{db,uid,pid,nome:pessoa.nome,casa,datas,geral}")
     if rel == 'hogwarts/chapeu/index.html':
         t = t.replace('saia e entre com o seu código</a>', 'saia e entre com a sua conta</a>')
     if rel == 'livros/lista-inicial.js':
