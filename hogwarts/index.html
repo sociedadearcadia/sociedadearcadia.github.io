@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/hogwarts/hg.css">
 <style>
-.banner{width:100%;aspect-ratio:1122/700;border-radius:14px;background:url("/hogwarts/img/trio-largo.webp") center 55%/cover;border:1px solid var(--linha)}
+.banner{width:100%;aspect-ratio:1122/700;border-radius:14px;background:url("/hogwarts/img/trio-banner.webp") center 55%/cover;border:1px solid var(--linha)}
 .boas p+p{margin-top:10px}
 .quem{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:600 15px var(--ui);color:var(--suave)}
 .quem .hg-ic{width:22px;height:22px}
@@ -52,11 +52,15 @@
 <script>
 (async()=>{
   const {$,esc,icone,casaIc,CASAS,janela,fmtD}=HG;HG.neve();HG.velas();HG.magia({varinha:true,vassoura:true});
+  /* volta mais rápido: mostra na hora o Salão da última visita neste aparelho e atualiza assim que o Firebase responde */
+  const vis=HG.LS.get('salao',null);
+  const brasao=c=>{if(c){HG.brasao3d($('brasao'),c,{tam:Math.min(220,Math.round(innerWidth*.52))});$('brasao').insertAdjacentHTML('beforeend','<span class="dica">Toque no brasão para girar</span>')}
+    else $('brasao').innerHTML='<div class="casas4">'+Object.keys(CASAS).map(k=>HG.casaEscudo(k)).join('')+'</div><span class="dica">Informe sua casa no Chapéu Seletor para ver o seu brasão</span>'};
+  if(vis&&vis.cards){$('quem').innerHTML=vis.quem||'';brasao(vis.casa||null);$('cards').innerHTML=vis.cards;$('boas').hidden=false;$('cards').hidden=false}
   let ctx;try{ctx=await HG.entrar()}catch(e){$('quem').textContent='Sem conexão agora. Verifique a internet e recarregue a página.';return}
   const quem=()=>{$('quem').innerHTML=(ctx.casa?casaIc(ctx.casa):'')+'<span>'+esc(ctx.nome)+(ctx.casa?' · '+CASAS[ctx.casa].n:'')+'</span><button type="button" id="sair">Não é você? Sair</button>';
     $('sair').onclick=()=>{if(confirm('Sair do Salão neste aparelho? Para voltar, você vai digitar a senha e o seu código de novo.'))HG.sair()}};quem();
-  if(ctx.casa){HG.brasao3d($('brasao'),ctx.casa,{tam:Math.min(220,Math.round(innerWidth*.52))});$('brasao').insertAdjacentHTML('beforeend','<span class="dica">Toque no brasão para girar</span>')}
-  else $('brasao').innerHTML='<div class="casas4">'+Object.keys(CASAS).map(k=>HG.casaEscudo(k)).join('')+'</div><span class="dica">Informe sua casa no Chapéu Seletor para ver o seu brasão</span>';
+  if(!vis||!vis.cards||(vis.casa||null)!==(ctx.casa||null))brasao(ctx.casa);
   const D=ctx.datas,db=ctx.db,pid=ctx.pid;
   /* o que cada uma já fez */
   const pega=p=>p.then(d=>d&&d.exists?d.data():null).catch(()=>null);
@@ -84,6 +88,8 @@
     const bt=j.antes?`<span class="hg-btn peq" aria-disabled="true" style="opacity:.55">${icone('cadeado')} Em breve</span>`:`<a class="hg-btn peq" href="${c.u}">${esc(j.fim?'Ver':c.rot)}</a>`;
     return `<article class="hg-card${bloq?' bloq':''}"><div class="cab"><span class="selo">${icone(c.ic)}</span><h3>${esc(c.t)}</h3></div><p>${esc(c.d)}</p><div class="pe">${tag}${bt}</div></article>`}).join('');
   $('boas').hidden=false;$('cards').hidden=false;
+  HG.LS.set('salao',{cards:$('cards').innerHTML,quem:(ctx.casa?casaIc(ctx.casa):'')+'<span>'+esc(ctx.nome)+(ctx.casa?' · '+CASAS[ctx.casa].n:'')+'</span>',
+    casa:ctx.casa||null});
 })();
 </script>
 <script src="/uso.js" defer></script>

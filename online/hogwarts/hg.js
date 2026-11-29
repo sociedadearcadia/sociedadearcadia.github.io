@@ -93,7 +93,7 @@ let fbP=null;
 function firebaseCarrega(){if(!fbP)fbP=(async()=>{const V='10.12.2';
   if(!window.ARCADIA_FIREBASE)await load('/online/config.js');
   if(!window.firebase||!firebase.firestore){await load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
-    await load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`)}
+    await Promise.all([load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`),load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`)])}
   if(!firebase.apps.length)firebase.initializeApp(window.ARCADIA_FIREBASE);
   if(window.HG_EMULADOR){try{firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.firestore().useEmulator('127.0.0.1',8080)}catch(e){}}
   return firebase})();return fbP}
@@ -113,7 +113,7 @@ function dialogo(html,{perg=true}={}){const d=document.createElement('div');d.cl
 /* ---------- neve (leve: poucos flocos, para quando a aba some) ---------- */
 function neve(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=$('hgNeve');if(!c){c=document.createElement('canvas');c.id='hgNeve';c.setAttribute('aria-hidden','true');document.body.prepend(c)}
   const x=c.getContext('2d');let W,H,d,fl=[],raf=0,ult=0;
-  function tam(){d=Math.min(devicePixelRatio||1,2);W=c.width=innerWidth*d;H=c.height=innerHeight*d;const n=Math.round(Math.min(70,innerWidth*innerHeight/14000));
+  function tam(){d=Math.min(devicePixelRatio||1,1.5);W=c.width=innerWidth*d;H=c.height=innerHeight*d;const n=Math.round(Math.min(70,innerWidth*innerHeight/14000));
     fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.8+.6)*d,v:(Math.random()*18+12)*d,o:Math.random()*6.28,a:Math.random()*.5+.35}))}
   function desenha(t){const dt=Math.min(.05,(t-(ult||t))/1000);ult=t;x.clearRect(0,0,W,H);x.fillStyle='#fff';
     for(const f of fl){f.y+=f.v*dt;f.x+=Math.sin(f.o+t/1600)*6*d*dt;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}x.globalAlpha=f.a;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}
@@ -161,19 +161,22 @@ function entrar(){if(!ctxP)ctxP=(async()=>{
   /* 1) senha do clube */
   let membro=false;try{membro=JSON.parse(localStorage.getItem('arcadiaOnline:membroOk')||'""')===uid}catch(e){}
   if(!membro){try{membro=(await db.collection('membros').doc(uid).get()).exists}catch(e){}if(!membro){try{const k=JSON.parse(localStorage.getItem('arcadiaOnline:chave')||'""');if(k){await db.collection('membros').doc(uid).set({chave:k,em:Date.now()});membro=true}}catch(e){}}if(!membro)await telaClube(db,uid);try{localStorage.setItem('arcadiaOnline:membroOk',JSON.stringify(uid))}catch(e){}}
-  /* 2) turma online: a conta aprovada entra direto no Salão */
-  let pessoa=null;const md=await db.collection('membros').doc(uid).get().then(d=>d.exists?d.data():null).catch(()=>null);
+  /* 2) turma online: a conta aprovada entra direto no Salão (conta, nome, casa e datas pedidos de uma vez) */
+  const pega=r=>r.get().catch(()=>null);
+  let [m0,p0,...pre]=await Promise.all([pega(db.collection('membros').doc(uid)),pega(db.collection('hgPessoas').doc(uid)),
+    pega(db.collection('hgPerfis').doc(uid)),pega(db.collection('hgConfig').doc('datas')),pega(db.collection('hgConfig').doc('geral'))]);
+  const md=m0&&m0.exists?m0.data():null;
   if(!md||!md.email)throw new Error('sem-acesso');
-  const nomeM=String(md.nome||'');
-  try{const p=await db.collection('hgPessoas').doc(uid).get();if(p.exists)pessoa=p.data()}catch(e){}
-  if(!pessoa||pessoa.nome!==nomeM){await db.collection('hgPessoas').doc(uid).set({nome:nomeM,em:Date.now()});pessoa={nome:nomeM}}
+  const nomeM=String(md.nome||'');let pessoa=p0&&p0.exists?p0.data():null;
+  /* primeira vez no Salão: cria o registro; as outras leituras precisavam dele, então são refeitas */
+  if(!pessoa||pessoa.nome!==nomeM){await db.collection('hgPessoas').doc(uid).set({nome:nomeM,em:Date.now()});if(!pessoa)pre=null;pessoa={nome:nomeM}}
   const pid=uid;LS.set('pid',pid);
-  const [perf,dt,ge]=await Promise.all([db.collection('hgPerfis').doc(pid).get().catch(()=>null),db.collection('hgConfig').doc('datas').get().catch(()=>null),db.collection('hgConfig').doc('geral').get().catch(()=>null)]);
+  const [perf,dt,ge]=pre||await Promise.all([db.collection('hgPerfis').doc(pid).get().catch(()=>null),db.collection('hgConfig').doc('datas').get().catch(()=>null),db.collection('hgConfig').doc('geral').get().catch(()=>null)]);
   const datas=Object.assign({},DATAS_PADRAO,(dt&&dt.exists)?dt.data():{}),geral=Object.assign({},GERAL_PADRAO,(ge&&ge.exists)?ge.data():{});
   let casa=perf&&perf.exists?perf.data().casa:null;
-  if(!casa){try{const m=await db.collection('membros').doc(uid).get(),c=m.exists?m.data().casa:'';if(c&&CASAS[c]){await db.collection('hgPerfis').doc(pid).set({nome:pessoa.nome,casa:c,em:Date.now()});casa=c}}catch(e){console.warn('casa',e)}}
+  if(!casa){try{const c=md.casa||'';if(c&&CASAS[c]){await db.collection('hgPerfis').doc(pid).set({nome:pessoa.nome,casa:c,em:Date.now()});casa=c}}catch(e){console.warn('casa',e)}}
   return{db,uid,pid,nome:pessoa.nome,casa,datas,geral}})();return ctxP}
-async function sair(){try{localStorage.removeItem('hogwartsOnline:pid');localStorage.removeItem('hogwartsOnline:ses')}catch(e){}try{const c=await ctxP;await c.db.collection('hgSessoes').doc(c.uid).delete()}catch(e){}location.href='/online/integrantes/'}
+async function sair(){try{localStorage.removeItem('hogwartsOnline:pid');localStorage.removeItem('hogwartsOnline:ses');localStorage.removeItem('hogwartsOnline:salao')}catch(e){}try{const c=await ctxP;await c.db.collection('hgSessoes').doc(c.uid).delete()}catch(e){}location.href='/online/integrantes/'}
 
 
 /* ---------- magia leve (só CSS, poucos elementos; nada roda por quadro em JS) ----------
