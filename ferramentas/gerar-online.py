@@ -47,6 +47,8 @@ def reescrever(t, todas):
     # memória do aparelho separada da do presencial
     t = t.replace("'arcadia:", "'arcadiaOnline:").replace('"arcadia:', '"arcadiaOnline:').replace('`arcadia:', '`arcadiaOnline:')
     t = t.replace("'hogwarts:", "'hogwartsOnline:")
+    # sons e ícone do alarme ficam só em /sprint/ (o online não tem cópia)
+    t = t.replace('/online/sprint/sons/', '/sprint/sons/').replace('/online/sprint/sprint-icone-', '/sprint/sprint-icone-')
     return t
 
 

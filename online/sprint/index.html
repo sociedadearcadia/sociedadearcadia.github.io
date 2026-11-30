@@ -415,7 +415,9 @@ body.leve *{-webkit-backdrop-filter:none !important;backdrop-filter:none !import
       <label class="f">Volume<input id="cVol" type="range" min="0" max="1" step="0.05"></label>
     </div>
     <div class="toggle"><span>Tocar mesmo com o celular no silencioso</span><input type="checkbox" id="cSilent"></div>
-    <div class="row"><button class="pill" id="testBtn">Testar alarme</button><button class="pill" id="fsBtn">Tela cheia</button></div>
+    <div id="telaBox" hidden><div class="toggle"><span>Alarme com a tela bloqueada</span><input type="checkbox" id="cTela"></div>
+    <p class="muted" style="margin-top:2px">Durante o sprint o site deixa um som mudo tocando, e o alarme toca no fim dele mesmo com o celular bloqueado. Se você ouve música em outro app, comece o sprint antes de dar play na música, ou desligue esta opção.</p></div>
+    <div class="row"><button class="pill" id="testBtn">Testar alarme</button><button class="pill" id="testTelaBtn" hidden>Testar com a tela bloqueada</button><button class="pill" id="fsBtn">Tela cheia</button></div>
     <div class="links">
       <button id="renameBtn" type="button">Trocar meu nome</button>
       <button id="zeroBtn" type="button">Zerar contador de hoje</button>
@@ -713,11 +715,12 @@ function render(){
   document.title=running?`${fmt(remaining)} · ${mode==='prosa'?'Prosa':'Leitura'} · Arcádia`:'Sprint da Arcádia';
   {const st=$('salaTempo');if(st)st.textContent=running?'· '+(mode==='prosa'?'Prosa ':'Leitura ')+fmt(remaining):''}
   $('hello').textContent=me?`Boa leitura, ${me.name}`:'Sprint de leitura';
+  try{trilhaSync()}catch{}
 }
 /* ---------- alarmes (sintetizados) ---------- */
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});return ac}catch{return null}}
 /* celular: o som só é liberado depois de um toque; liberamos no primeiro toque em qualquer lugar */
-let audioOk=false;function unlockAudio(){const a=audio();if(!a)return;if(audioOk&&a.state==='running')return;
+let audioOk=false;function unlockAudio(){try{if(!trilhaOk&&(endAt||grupoJoined))trilhaDestrava()}catch{}const a=audio();if(!a)return;if(audioOk&&a.state==='running')return;
   try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0);audioOk=true}catch{}
   if(perdido&&Date.now()-perdido<120000){perdido=0;setTimeout(()=>{if(a.state==='running')chime()},200)}}
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
@@ -747,7 +750,8 @@ document.addEventListener('pointerdown',preSons,{passive:true});
 let perdido=0;
 function pedeAviso(){try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch{}}
 function avisa(msg){try{if(document.visibilityState!=='visible'&&'Notification'in window&&Notification.permission==='granted')new Notification('Sprint da Arcádia',{body:msg,icon:'selo-arcadia.png',tag:'arcadia-alarme'})}catch{}}
-function chime(force,msg){const kind=cfg.sound;if(!force&&msg)avisa(msg);if(kind==='off'&&!force)return;if(!force&&navigator.vibrate)try{navigator.vibrate([400,200,400,200,600])}catch{}sessao(true);const a=audio();if(!a)return;
+function chime(force,msg){const kind=cfg.sound;
+  if(!force){const m=trilhaCobre();if(m){if(msg)avisa(msg);if(navigator.vibrate)try{navigator.vibrate([400,200,400,200,600])}catch{}perdido=0;filmeAtual=m.i>=0?SONS[m.i][1]:null;return}}if(!force&&msg)avisa(msg);if(kind==='off'&&!force)return;if(!force&&navigator.vibrate)try{navigator.vibrate([400,200,400,200,600])}catch{}sessao(true);const a=audio();if(!a)return;
   if(!force&&a.state!=='running'){perdido=Date.now();return} /* som bloqueado agora: toca quando a pessoa voltar ou tocar na tela */
   const fixo=kind.startsWith('cena:')?SONS.findIndex(x=>x[0]===kind.slice(5)):-1;
   if(kind==='filmes'||fixo>=0){let i=fixo;if(i<0)do{i=Math.floor(Math.random()*SONS.length)}while(SONS.length>1&&i===ultimoSom);ultimoSom=i;const [n,f]=SONS[i];filmeAtual=f||null;
@@ -758,6 +762,84 @@ function synth(a,k){const v=cfg.vol*.35,t=a.currentTime+.05;
   if(k==='caixinha'){[1047,1319,1568,2093,1568,1319,1760,2093].forEach((f,i)=>note(a,f,t+i*.2,1.1,'triangle',v*.7))}
   if(k==='harpa'){[392,494,587,784,988,1175,1568].forEach((f,i)=>note(a,f,t+i*.09,2.2,'sine',v*.8));[392,587,784].forEach(f=>note(a,f,t+1.2,2.5,'sine',v*.6))}}
 
+/* ---------- alarme com a tela apagada ----------
+   Com a tela bloqueada o celular para o site e o alarme não toca. Para contornar, durante o sprint fica tocando
+   uma faixa muda que termina no som do alarme, montada para durar exatamente até o fim da etapa.
+   O celular continua tocando a faixa mesmo bloqueado, então o alarme sai na hora certa sem o site precisar estar ativo. */
+const TRILHA_CEL=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+const QUADRO=(()=>{const f=new Uint8Array(104);f[0]=0xFF;f[1]=0xFB;f[2]=0x10;f[3]=0xC0;return f})(),QSEG=1152/44100; /* 1 quadro de mp3 mudo (44,1 kHz, mono) */
+const KBPS=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+/* tira o cabeçalho ID3 e o quadro Xing/Info do mp3 (senão o celular acha que a faixa acaba ali) e mede a duração pelos quadros */
+function mp3Corpo(ab){const b=new Uint8Array(ab);let i=0;
+  if(b[0]===0x49&&b[1]===0x44&&b[2]===0x33)i=10+((b[6]&127)<<21|(b[7]&127)<<14|(b[8]&127)<<7|(b[9]&127))+(b[5]&0x10?10:0);
+  const tam=j=>{if(b[j]!==0xFF||(b[j+1]&0xFE)!==0xFA)return 0;const br=KBPS[b[j+2]>>4],sr=(b[j+2]>>2)&3;if(!br||sr!==0)return 0;return Math.floor(144000*br/44100)+((b[j+2]>>1)&1)};
+  while(i<b.length-4&&!tam(i))i++;const ini=i;let n=0,fim=i;
+  while(i<b.length-4){const t=tam(i);if(!t)break;
+    if(n===0&&i===ini){const s=String.fromCharCode(...b.subarray(i+21,i+40));if(/Xing|Info/.test(s)){i+=t;continue}}
+    if(n===0)fim=i;n++;i+=t}
+  if(!n)return null;const c=b.subarray(fim,i);return{b:c,dur:n*QSEG}}
+const somBytes={};
+function bytesSom(n){if(!somBytes[n])somBytes[n]=fetch('sons/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(mp3Corpo).then(c=>{if(!c)throw 0;return c}).catch(()=>{delete somBytes[n];return null});return somBytes[n]}
+const trilhaEl=document.createElement('audio');trilhaEl.preload='auto';trilhaEl.setAttribute('playsinline','');trilhaEl.hidden=true;
+document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(trilhaEl));if(document.body)document.body.appendChild(trilhaEl);
+let trilha=null,trilhaOk=false,trilhaFora=false,trilhaGer=0,trilhaMontando=false,trilhaRefaz=0;
+function trilhaUsa(){return TRILHA_CEL&&cfg.telaApagada!==false&&cfg.sound!=='off'&&!abaFora&&$('salaBox').hidden}
+/* horários em que o alarme vai tocar com certeza (as etapas que dependem do "Ainda estou aqui" ficam para depois da confirmação) */
+let trilhaTesteT=0;
+function trilhaTeste(){if(endAt||grupoJoined){toast('Pause o sprint para fazer o teste.');return}if(cfg.sound==='off'){toast('Escolha um som do alarme primeiro.');return}
+  if(cfg.telaApagada===false){cfg.telaApagada=true;$('cTela').checked=true;saveCfg()}trilhaDestrava();trilhaTesteT=Date.now()+15000;trilhaRefaz=0;trilhaMonta([trilhaTesteT]);
+  aviso('Teste do alarme','Bloqueie a tela agora. O alarme deve tocar em 15 segundos, às '+new Date(trilhaTesteT).toLocaleTimeString('pt-BR')+'.','Entendi')}
+function trilhaAlvos(){if(!trilhaUsa())return[];if(trilhaTesteT&&Date.now()<trilhaTesteT+500&&!endAt&&!grupoJoined)return[trilhaTesteT];const now=Date.now(),pend=!!LS.get('presenca',null),L=[];
+  if(grupoOn()){const g=grupo,fimG=gFim(g);let t=now;
+    for(let k=0;k<3&&L.length<2;k++){const f=gFase(g,t),ate=Math.min(f.until,fimG);
+      if(f.ph==='prosa'&&pend&&k===0&&f.n<gCiclos(g))break; /* sem confirmar presença, ela sai do coletivo no fim da prosa */
+      if(ate>now)L.push(ate);if(ate>=fimG)break;if(f.ph==='read'&&f.n<gCiclos(g))break; /* a próxima prosa pede confirmação */
+      t=ate+1}
+    return L}
+  if(grupoJoined||!endAt)return[];
+  if(mode==='read')return[endAt];
+  if(cfg.auto&&pend)return[]; /* prosa sem confirmação: o timer para no fim dela, sem alarme */
+  return cfg.auto?[endAt,endAt+cfg.read*60000]:[endAt]}
+function trilhaEscolhe(){const kind=cfg.sound;if(kind==='sino'||kind==='caixinha'||kind==='harpa')return{n:kind,i:-1};
+  let i=kind.startsWith('cena:')?SONS.findIndex(x=>x[0]===kind.slice(5)):-1;
+  if(i<0)do{i=Math.floor(Math.random()*SONS.length)}while(SONS.length>1&&i===ultimoSom);ultimoSom=i;return{n:SONS[i][0],i}}
+function trilhaNoAlarme(){if(!trilha||trilhaEl.paused||trilhaEl.ended)return false;const c=trilhaEl.currentTime;return trilha.marcas.some(m=>c>=m.off-.5&&c<m.off+m.dur+.3)}
+/* o alarme desta hora já está tocando (ou já tocou) pela faixa: o site não toca outro por cima */
+function trilhaCobre(){if(!trilha)return null;const now=Date.now(),c=trilhaEl.ended?1e9:trilhaEl.currentTime;
+  for(const m of trilha.marcas){if(Math.abs(now-m.t)>120000)continue;
+    if(trilha.parou!=null&&trilha.parou<m.off-.5)return null;
+    if(c>=m.off-2&&(!trilhaEl.paused||c>=m.off))return m}
+  return null}
+function trilhaPara(){trilhaGer++;if(!trilha)return;const t=trilha;trilha=null;try{trilhaEl.pause();trilhaEl.removeAttribute('src');trilhaEl.load()}catch{}
+  setTimeout(()=>URL.revokeObjectURL(t.url),1000);try{if(navigator.mediaSession)navigator.mediaSession.metadata=null}catch{}}
+/* o celular só deixa o site tocar som depois de um toque: o primeiro play acontece no toque em Começar / Entrar */
+function trilhaDestrava(){if(!TRILHA_CEL||cfg.telaApagada===false||cfg.sound==='off')return;trilhaFora=false;if(trilhaOk&&trilha)return;
+  try{if(!trilha){trilhaEl.src=URL.createObjectURL(new Blob([QUADRO,QUADRO,QUADRO],{type:'audio/mpeg'}));}
+    const p=trilhaEl.play();trilhaOk=true;if(p&&p.catch)p.catch(()=>{})}catch{}
+  if(cfg.sound==='sino'||cfg.sound==='caixinha'||cfg.sound==='harpa')bytesSom(cfg.sound);else if(cfg.sound.startsWith('cena:'))bytesSom(cfg.sound.slice(5))}
+function trilhaIgual(A){if(!trilha||trilha.marcas.length!==A.length||trilhaEl.paused)return false;const c=trilhaEl.currentTime,now=Date.now();
+  return trilha.marcas.every((m,k)=>Math.abs(now+(m.off-c)*1000-A[k])<2000)}
+function trilhaSync(){if(trilhaMontando||trilhaNoAlarme())return;const A=trilhaAlvos();
+  if(!A.length||trilhaFora){if(trilha&&!trilhaFora)trilhaPara();return}
+  if(trilhaIgual(A))return;if(!trilhaOk||Date.now()<trilhaRefaz)return;trilhaRefaz=Date.now()+3000;trilhaMonta(A)}
+async function trilhaMonta(A){const id=++trilhaGer;trilhaMontando=true;
+  try{const sons=[];for(let k=0;k<A.length;k++){const e=trilhaEscolhe();let c=await bytesSom(e.n);if(!c){e.n='sino';e.i=-1;c=await bytesSom('sino')}if(!c)return;sons.push({...e,...c})}
+    if(id!==trilhaGer)return;
+    const now=Date.now()+150,parts=[],marcas=[];let pos=0; /* 150 ms: o tempo que o celular leva para começar a tocar */
+    A.forEach((t,k)=>{const n=Math.max(0,Math.round(((t-now)/1000-pos)/QSEG));for(let j=0;j<n;j++)parts.push(QUADRO);pos+=n*QSEG;
+      marcas.push({t,off:pos,dur:sons[k].dur,i:sons[k].i});parts.push(sons[k].b);pos+=sons[k].dur});
+    for(let j=0;j<20;j++)parts.push(QUADRO);
+    const url=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'})),velha=trilha;
+    trilha={marcas,url,parou:null};trilhaEl.src=url;try{trilhaEl.volume=Math.min(1,cfg.vol*1.3)}catch{}
+    if(velha)setTimeout(()=>URL.revokeObjectURL(velha.url),1000);
+    try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Sprint da Arcádia',artist:'Alarme às '+hm(A[0]),artwork:[{src:'sprint-icone-512.png',sizes:'512x512',type:'image/png'}]})}catch{}
+    await trilhaEl.play()}
+  catch(e){if(trilha&&id===trilhaGer){const t=trilha;trilha=null;setTimeout(()=>URL.revokeObjectURL(t.url),1000)}}
+  finally{trilhaMontando=false}}
+/* se outro app (música, ligação) ou a própria leitora pausar a faixa, o site não insiste até o próximo Começar */
+trilhaEl.addEventListener('pause',()=>{const t=trilha;setTimeout(()=>{if(t&&trilha===t&&!trilhaMontando&&trilhaEl.paused&&!trilhaEl.ended){t.parou=trilhaEl.currentTime;trilhaFora=true}},400)});
+trilhaEl.addEventListener('ended',()=>setTimeout(trilhaSync,50));
+
 async function lock(on){try{if(on&&'wakeLock'in navigator)wake=await navigator.wakeLock.request('screen');else if(!on&&wake){await wake.release();wake=null}}catch{}}
 /* o estado do timer fica salvo no aparelho: se o celular descarregar a página em segundo plano, ela volta de onde estava */
 /* conta a leitura do sprint individual pelo relógio, até agora */
@@ -765,7 +847,7 @@ function conta(){if(!endAt||grupoJoined)return;const r=(endAt-Date.now())/1000;i
 /* duas abas com o sprint aberto no mesmo aparelho: só a última que a leitora abriu conta o tempo (senão o tempo contaria em dobro) */
 const ABA=Date.now().toString(36)+Math.random().toString(36).slice(2,7);let abaFora=false;
 function abaToma(){abaFora=false;LS.set('aba',ABA)}
-function abaSai(){if(abaFora)return;abaFora=true;clearInterval(tick);clearInterval(grupoTimer);lock(false);
+function abaSai(){if(abaFora)return;abaFora=true;trilhaPara();clearInterval(tick);clearInterval(grupoTimer);lock(false);
   let d=document.getElementById('abaDlg');if(!d){d=document.createElement('div');d.className='scrim';d.id='abaDlg';
     d.innerHTML='<div class="letter" style="max-width:420px"><h3 style="margin-top:6px">O sprint está aberto em outra aba</h3><p>Para o tempo não contar duas vezes, ele continua só na outra aba ou janela.</p><button class="btn primary" type="button">Usar esta aba</button></div>';
     d.querySelector('button').onclick=()=>{abaToma();location.reload()};document.body.appendChild(d)}d.hidden=false}
@@ -777,7 +859,7 @@ function restaura(){const s=timerSalvo;if(!s||!s.t||Date.now()-s.t>12*3600e3||gr
   if(s.endAt){endAt=s.endAt;remaining=Math.max(0,Math.min(total,+s.remaining||0));conta();/* o tempo entre o último salvamento e agora também conta (o celular pode ter descarregado a página no meio da leitura) */
     if(remaining<=0){if(cfg.auto){if(presSolo()){render();return}avanca();if(endAt){clearInterval(tick);tick=setInterval(step,250)}}else finish();return}tick=setInterval(step,250);lock(true)}
   else remaining=Math.max(0,Math.min(total,+s.remaining||total));render()}
-function start(){audio();pedeAviso();lastTouch=Date.now();endAt=Date.now()+remaining*1000;clearInterval(tick);tick=setInterval(step,250);lock(true);render();salva()}
+function start(){audio();trilhaDestrava();pedeAviso();lastTouch=Date.now();endAt=Date.now()+remaining*1000;clearInterval(tick);tick=setInterval(step,250);lock(true);render();salva()}
 function pause(){if(!endAt)return;{const p=LS.get('presenca',null);if(p&&p.startAt==='solo')presFecha()}clearInterval(tick);conta();remaining=(endAt-Date.now())/1000;endAt=null;lock(false);render();salva()}
 function step(){if(abaFora)return;
   if(grupoJoined){remaining=(endAt-Date.now())/1000;if(grupoOn()){colConta();if(remaining<=0)grupoSync();else render()}else grupoSync();return}
@@ -1204,6 +1286,8 @@ function saveCfg(){LS.set('cfg',cfg)}
 $('cRead').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=180){cfg.read=v;saveCfg();if(mode==='read'&&!endAt&&remaining===total)setMode('read')}else e.target.value=cfg.read});
 $('cProsa').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=60){cfg.prosa=v;saveCfg();if(mode==='prosa'&&!endAt&&remaining===total)setMode('prosa')}else e.target.value=cfg.prosa});
 $('cAuto').onchange=e=>{cfg.auto=e.target.checked;saveCfg()};
+$('telaBox').hidden=$('testTelaBtn').hidden=!TRILHA_CEL;$('cTela').checked=cfg.telaApagada!==false;$('cTela').onchange=e=>{cfg.telaApagada=e.target.checked;saveCfg();if(!cfg.telaApagada)trilhaPara();else{trilhaDestrava();trilhaSync()}};
+$('testTelaBtn').onclick=trilhaTeste;
 $('cSilent').checked=cfg.silencioso!==false;$('cSilent').onchange=e=>{cfg.silencioso=e.target.checked;saveCfg()};
 SONS.forEach(([n,,rot])=>{const o=document.createElement('option');o.value='cena:'+n;o.textContent=rot;$('cSoundCenas').appendChild(o)});$('cSound').value=cfg.sound;if(!$('cSound').value){cfg.sound='filmes';$('cSound').value='filmes'}
 $('cSound').onchange=e=>{cfg.sound=e.target.value;saveCfg();if(cfg.sound!=='off')chime()};
@@ -1257,7 +1341,7 @@ function grupoSync(){if(abaFora)return;if(!grupoOn()){if(grupoJoined&&!grupoAtiv
     total=f.ph==='abertura'?Math.max(1,ABERTURA*60,(g.startAt-now)/1000):(ph==='read'?g.read:g.prosa)*60;
     endAt=f.until;clearInterval(tick);tick=setInterval(step,250);lock(true);grupoUI()}
   remaining=(endAt-now)/1000;render()}
-async function grupoJoin(){if(!me)return askName();pedeAviso();audio();grupoJoined=grupo.startAt;grupoUltimo=grupo.startAt;LS.set('grupoJoined',grupoJoined);
+async function grupoJoin(){if(!me)return askName();pedeAviso();audio();trilhaDestrava();grupoJoined=grupo.startAt;grupoUltimo=grupo.startAt;LS.set('grupoJoined',grupoJoined);
   colEntra();readSecs=0;colZera();gKey=null;
   try{await db.collection('coletivo').doc('atual').collection('quem').doc(uid).set({nome:me.name,startAt:grupo.startAt})}catch(e){console.warn(e)}
   if(!$('salaBox').hidden)naSala(true);toast('Você entrou no sprint coletivo');grupoSync();grupoUI()}
