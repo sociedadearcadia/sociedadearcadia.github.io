@@ -71,6 +71,14 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .done h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:30px;margin:8px 0}
 .done p{color:#e9dcf5;margin:0 0 14px}
 .done a{color:var(--lilac);font-weight:700}
+.passos{list-style:none;padding:0;margin:4px auto 16px;max-width:420px;text-align:left;counter-reset:p}
+.passos li{counter-increment:p;position:relative;padding:8px 0 8px 40px;color:#e9dcf5;font-size:15px;line-height:1.4}
+.passos li::before{content:counter(p);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);color:var(--night);background:linear-gradient(180deg,#f3e3b8,var(--gold))}
+.passos li.feito::before{content:"✓"}
+.done a.tbtn,.duvida a.tbtn{color:var(--night)}
+.tbtn.zap{background:none;border:1.5px solid #e8c98a;color:#f3e3b8!important;margin-left:6px}
+.duvida{text-align:center;margin:14px 0 2px;color:#e9dcf5;font-size:14px}
+.duvida .tbtn{margin:6px 0 0}
 .burst{position:fixed;left:50%;top:40%;width:0;height:0;z-index:5;pointer-events:none}
 .burst i{position:absolute;width:14px;height:14px;margin:-7px;background:#ffecfa;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 6px #f2a8e0);animation:pop 1.4s ease-out forwards}
 @keyframes pop{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(120deg)}}
@@ -254,6 +262,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <p class="err" id="err" role="alert"></p>
         <button type="submit" class="send" id="send">Enviar</button>
       </form>
+      <p class="duvida" id="duvida" hidden>Ficou com alguma dúvida antes de se inscrever?<br><a class="tbtn zap" data-zap="Oi! Vi o site da Sociedade Arcádia e tenho uma dúvida sobre o clube." target="_blank" rel="noopener">Tirar dúvidas no WhatsApp</a></p>
     </div>
 
     <div class="done" id="done" role="status">
@@ -261,6 +270,12 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       <h2 id="dH2">Seu nome está na lista</h2>
       <p id="dP">Recebemos seus dados.</p>
       <p id="dP2" hidden></p>
+      <ol class="passos" id="passos" hidden>
+        <li class="feito">Cadastro recebido.</li>
+        <li>Você recebe uma mensagem da Bia no WhatsApp com o link de pagamento da assinatura.</li>
+        <li>Com o pagamento confirmado, você recebe o acesso ao clube. A turma começa em 10/12.</li>
+      </ol>
+      <p id="dTour" hidden><a class="tbtn" href="/visita-k7q3lua/">Conhecer o clube por dentro</a><a class="tbtn zap" id="dZap" data-zap="Oi! Acabei de me inscrever na turma online da Sociedade Arcádia." target="_blank" rel="noopener" hidden>Falar no WhatsApp</a></p>
       <p>Enquanto isso, acompanhe o clube no <a href="https://www.instagram.com/sociedadearcadia/" target="_blank" rel="noopener">Instagram</a>.</p>
       <p><a href="../">Voltar para o site</a></p>
     </div>
@@ -297,6 +312,9 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   $('ano').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,''));
   /* modalidade: presencial (Campo Grande) ou online (Brasil e mundo) */
   const DICA={presencial:'Encontros presenciais em Campo Grande, MS.',online:'Encontros online, para quem mora em qualquer lugar do Brasil ou do mundo.'};
+  /* botões de WhatsApp para dúvidas (número em /config.js; vazio = escondidos) */
+  const ZAP=String(window.ARC_WHATS||'').replace(/\D/g,'');
+  if(ZAP){document.querySelectorAll('[data-zap]').forEach(a=>{a.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(a.dataset.zap);a.hidden=false});$('duvida').hidden=false}
   const modal=()=>{const c=document.querySelector('.chips[data-name="modalidade"] .chip[aria-pressed="true"]');return c?c.dataset.m:''};
   const TXT={
     online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Começa em 10/12/2026','Assinatura de R$ 30/mês','Mulheres 18+'],
@@ -371,6 +389,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
     const btn=$('send');btn.disabled=true;btn.textContent='Enviando…';
     try{const db=await fb();v.criadoEm=firebase.firestore.FieldValue.serverTimestamp();await db.collection('interessadas').add(v);
       if(txt){$('dLbl').textContent=txt.dLbl;$('dH2').textContent=txt.dH2;$('dP').textContent=txt.dP;$('dP2').textContent=txt.dP2;$('dP2').hidden=false}
+      {const on=modal()==='online';$('passos').hidden=!on;$('dTour').hidden=false;if(on){$('dP').hidden=true;$('dP2').hidden=true}}
       $('formBox').hidden=true;$('done').classList.add('on');celebrate();scrollTo({top:0,behavior:'smooth'})}
     catch(x){console.warn(x);btn.disabled=false;btn.textContent=txt?txt.btn:'Enviar';err.textContent='Não foi possível enviar agora. Confira sua internet e tente de novo.'}});
 })();

@@ -7,3 +7,7 @@ window.ARCADIA_FIREBASE = {
   messagingSenderId: "193685247098",
   appId: "1:193685247098:web:ab9d5af4cc135146add7c3"
 };
+
+// WhatsApp da administração para dúvidas (só números, com 55 e DDD, ex.: 5567999999999).
+// Vazio = os botões "Tirar dúvidas no WhatsApp" ficam escondidos.
+window.ARC_WHATS = "";
