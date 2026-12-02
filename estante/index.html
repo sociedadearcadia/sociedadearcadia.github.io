@@ -35,7 +35,7 @@
       <p class="lbl">Livros do mês</p>
       <h1>Estante do clube</h1>
     </div>
-    <p class="muted" style="text-align:center;margin:12px 0 0">Os livros que o clube já leu e a nota do grupo. Terminou o livro? Dê a sua nota de 1 a 5 estrelas.</p>
+    <p class="muted" style="text-align:center;margin:12px 0 0">Os livros que o clube já leu e a nota do grupo. Dê a sua nota de 1 a 5 estrelas e marque se terminou, não concluiu ou abandonou cada livro.</p>
     <form class="form" style="margin-top:16px" onsubmit="return false">
       <label>Seu nome
         <select id="nome"><option value="">Escolha seu nome</option></select>
@@ -47,7 +47,7 @@
     <p class="lbl">Já lidos</p>
     <h2>Livros e notas</h2>
     <ul class="estante" id="lista"><li class="muted">Carregando…</li></ul>
-    <p class="muted small" style="margin:14px 0 0">Ninguém vê a nota de cada uma, só a média do grupo. Dá para mudar a sua nota quando quiser, no mesmo aparelho.</p>
+    <p class="muted small" style="margin:14px 0 0">Ninguém vê a nota de cada uma, só a média do grupo. Dá para mudar a sua nota quando quiser, no mesmo aparelho. O que você marca em "Sua leitura" aparece em Atualização de leitura, nos meses anteriores.</p>
   </section>
 
   <p class="foot"><a href="/leitura/">Atualização de leitura</a> · <a href="/integrantes/">Área das integrantes</a> · <a href="/guia/#estante">Guia</a></p>
@@ -115,7 +115,22 @@
     LS.set('membroOk',uid)}
 
   /* ---------- estante ---------- */
-  let livros=[],notas={},offs={};
+  let livros=[],notas={},offs={},progs={},offsP={};
+  const PCTS=[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95];
+  const minhaLeitura=(id,k)=>k&&progs[id]&&progs[id][k]?progs[id][k]:null;
+  /* resumo do grupo para um livro: terminaram / não concluíram / abandonaram */
+  function resumo(id){const ps=Object.values(progs[id]||{});if(!ps.length)return'';
+    const t=ps.filter(p=>p.pct>=100).length,n=ps.filter(p=>p.pct<100&&p.fim==='nao-conclui').length,a=ps.filter(p=>p.pct<100&&p.fim==='abandonei').length;
+    const pt=[];if(t)pt.push(t+(t>1?' terminaram':' terminou'));if(n)pt.push(n+(n>1?' não concluíram':' não concluiu'));if(a)pt.push(a+(a>1?' abandonaram':' abandonou'));
+    return pt.length?'<p class="grupoLeu">'+pt.join(' · ')+'</p>':''}
+  function blocoLeitura(l,i,k){
+    if(i===0)return '<p class="grupoLeu">Livro atual: marque quanto leu em <a href="/leitura/">Atualização de leitura</a>.</p>';
+    const p=minhaLeitura(l._id,k),f=!p?'':p.pct>=100?'ok':(p.fim||'');
+    const btn=(v,t)=>'<button type="button" data-f="'+v+'" aria-pressed="'+(f===v)+'">'+t+'</button>';
+    return '<div class="leu"><span>Sua leitura</span><div class="situ" role="group" aria-label="Sua leitura de '+esc(l.titulo)+'"'+(k?'':' aria-disabled="true"')+'>'+
+      btn('ok','Terminei')+btn('nao-conclui','Não concluí')+btn('abandonei','Abandonei')+'</div>'+
+      (f==='nao-conclui'||f==='abandonei'?'<label class="ate">Parei em <select>'+PCTS.map(v=>'<option value="'+v+'"'+(p&&Math.floor(p.pct/5)*5===v?' selected':'')+'>'+v+'%</option>').join('')+'</select></label>':'')+
+    '</div>'}
   const estrelas=v=>{let h='';for(let i=1;i<=5;i++){const c=v>=i-.25?'on':v>=i-.75?'meia':'';h+='<i class="'+c+'">★</i>'}return '<span class="est" aria-hidden="true">'+h+'</span>'};
   const fmt=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 
@@ -135,6 +150,7 @@
           '<div class="sua"><span>Sua nota</span><span class="dar" role="group" aria-label="Sua nota para '+esc(l.titulo)+'"'+(k?'':' aria-disabled="true"')+'>'+
             [1,2,3,4,5].map(n=>'<button type="button" data-n="'+n+'" class="'+(n<=minha?'on':'')+'" aria-label="'+n+(n===1?' estrela':' estrelas')+'" aria-pressed="'+(n===minha)+'">★</button>').join('')+
           '</span></div>'+
+          blocoLeitura(l,i,k)+resumo(l._id)+
         '</div></li>'}).join('')}
 
   sel.onchange=()=>{eu=sel.value;LS.set('estanteNome',eu);desenhar()};
@@ -143,8 +159,26 @@
     livros=s.docs.map(d=>Object.assign({_id:d.id},d.data()));
     livros.forEach(l=>{if(offs[l._id])return;
       offs[l._id]=db.collection('leituras').doc(l._id).collection('avaliacoes').onSnapshot(a=>{
-        notas[l._id]={};a.docs.forEach(d=>notas[l._id][d.id]=d.data());desenhar()},e=>console.warn(e))});
+        notas[l._id]={};a.docs.forEach(d=>notas[l._id][d.id]=d.data());desenhar()},e=>console.warn(e));
+      offsP[l._id]=db.collection('leituras').doc(l._id).collection('progresso').onSnapshot(a=>{
+        progs[l._id]={};a.docs.forEach(d=>progs[l._id][d.id]=d.data());desenhar()},e=>console.warn(e))});
     desenhar()},e=>{console.warn(e);$('lista').innerHTML='<li class="muted">Não foi possível carregar a estante. Recarregue a página.</li>'});
+
+  /* sua leitura de um livro anterior (mesmo documento da Atualização de leitura) */
+  async function salvarLeitura(li,f,pct){
+    if(!sel.value){toast('Escolha seu nome lá em cima primeiro');sel.focus();return}
+    const nome=sel.value,id=li.dataset.id,v={nome,pct:f==='ok'?100:pct,em:firebase.firestore.FieldValue.serverTimestamp()};
+    if(f!=='ok')v.fim=f;
+    li.querySelectorAll('.leu button,.leu select').forEach(x=>x.disabled=true);
+    try{await db.collection('leituras').doc(id).collection('progresso').doc(slug(nome)).set(v);LS.set('estanteNome',nome);
+      toast(f==='ok'?'Salvo: terminei ✨':f==='abandonei'?'Salvo: abandonei em '+v.pct+'%':'Salvo: não concluí, parei em '+v.pct+'%')}
+    catch(er){console.warn(er);toast('Não foi possível salvar. Tente de novo.');li.querySelectorAll('.leu button,.leu select').forEach(x=>x.disabled=false)}}
+  $('lista').addEventListener('click',e=>{const b=e.target.closest('.leu .situ button');if(!b)return;
+    const li=b.closest('[data-id]'),p=minhaLeitura(li.dataset.id,slug(sel.value));
+    salvarLeitura(li,b.dataset.f,p&&p.pct<100?Math.floor(p.pct/5)*5:0)});
+  $('lista').addEventListener('change',e=>{const s2=e.target.closest('.leu select');if(!s2)return;
+    const li=s2.closest('[data-id]'),f=li.querySelector('.leu .situ button[aria-pressed=true]');
+    salvarLeitura(li,f?f.dataset.f:'nao-conclui',+s2.value)});
 
   $('lista').addEventListener('click',async e=>{const b=e.target.closest('.dar button');if(!b)return;
     const li=b.closest('[data-id]'),id=li.dataset.id,n=+b.dataset.n;
