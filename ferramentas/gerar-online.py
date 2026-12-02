@@ -23,7 +23,7 @@ PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ide
           'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
-FORA = {'sprint'}
+FORA = {'sprint', 'cadastro'}  # cadastro: temporário, só presencial
 # arquivos de online/ feitos à mão (não são apagados nem gerados)
 PROPRIOS = {'config.js', 'sprint/config.js', 'LEIA-ME.md', 'acesso.js', 'admin/acesso/index.html'}
 TEXTO = ('.html', '.js', '.css', '.json', '.webmanifest', '.txt', '.md')
@@ -182,6 +182,10 @@ def ajustes(rel, t):
         t = t.replace('<h1>Área das integrantes</h1>', '<h1>Área das integrantes</h1><p class="lbl" style="margin-top:6px">Online</p>')
         t = t.replace('<h2 style="margin-top:6px">Senha do clube</h2>', '<h2 style="margin-top:6px">Senha do clube online</h2>')
         t = t.replace('É a mesma senha do sprint.', 'É a senha das integrantes online, a mesma do sprint online.')
+    # Atualize seu cadastro (/cadastro/) é temporário e só do presencial: some do online
+    if rel in ('integrantes/index.html', 'admin/index.html'):
+        t, n = re.subn(r"\n[^\n]*u:'/cadastro/(respostas/)?'[^\n]*", '', t)
+        assert n == 1, rel + ': ajuste a retirada do Atualize seu cadastro'
     # etiqueta das páginas de administração: no online diz "Administração online"
     t = t.replace('">Administração presencial</p>', '">Administração online</p>')
     if rel.endswith('.html'):

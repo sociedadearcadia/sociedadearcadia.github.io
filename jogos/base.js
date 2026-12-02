@@ -74,7 +74,16 @@ window.JOGOS=(function(){
     for(let i=0;i<26;i++){const s=document.createElement('i');const a=Math.random()*Math.PI*2,r=90+Math.random()*220;
       s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.animationDelay=(Math.random()*.25)+'s';b.appendChild(s)}
     document.body.appendChild(b);setTimeout(()=>b.remove(),1900)}
-  return {$,esc,slug,LS,membros,meuNome,guardaNome,toast,integrante,gestao,SIMB,simbolo,aleatorio,brilho};
+  /* Regra fixa do quiz (as duas turmas). Para mudar a regra, mude só aqui. */
+  const REGRA_QUIZ=['Cada pergunta tem um tempo para responder, que aparece na tela.',
+    'Acertou: ganha de 500 a 1.000 pontos. Quanto mais rápido, mais pontos.',
+    'Errou ou não respondeu: zero ponto naquela pergunta. Ninguém perde pontos.',
+    'Vale a primeira resposta: depois de tocar, não dá para trocar.',
+    'Desempate: fica na frente quem acertou mais perguntas. Se ainda empatar, quem somou menos tempo nas respostas certas.',
+    'Cada pessoa joga com um celular e um nome só.',
+    'Quando houver prêmio, ele é anunciado antes de o quiz começar.'];
+  function regraQuiz(aberta){return '<details class="regra"'+(aberta?' open':'')+'><summary>Regras do quiz</summary><ul>'+REGRA_QUIZ.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>'}
+  return {$,esc,slug,LS,membros,meuNome,guardaNome,toast,integrante,gestao,SIMB,simbolo,aleatorio,brilho,REGRA_QUIZ,regraQuiz};
 })();
 /* Tier list: níveis e resultado coletivo */
 window.TIER=(function(){

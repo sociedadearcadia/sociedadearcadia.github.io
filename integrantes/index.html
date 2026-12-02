@@ -83,6 +83,7 @@
   const LS={get(k,d){try{const v=localStorage.getItem('arcadia:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arcadia:'+k,JSON.stringify(v))}catch(e){}}};
   /* para incluir uma página nova, coloque uma linha no grupo certo */
   const GRUPOS=[
+    {t:'Atualize seu cadastro',itens:[{ic:'adicionar',n:'Atualize seu cadastro',d:'Contatos, endereço, aniversário e autorização de fotos e nome. Leva 2 minutos',u:'/cadastro/'}]}, /* temporário, só presencial */
     {t:'Nosso clube',itens:[
       {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'Nossos combinados e como o clube funciona',u:'/codigo/'}]},
     {t:'Leitura do mês',itens:[
