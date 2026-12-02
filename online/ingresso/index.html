@@ -80,7 +80,17 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .done .btn{display:inline-flex;margin:4px 0 10px;font:700 15px var(--body);padding:13px 20px;border-radius:999px;text-decoration:none;color:var(--night)!important;background:linear-gradient(180deg,#e1d2ff,var(--lilac))}
 .done .btn.ghost{background:rgba(23,15,51,.6);color:var(--cream)!important;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
-@media (min-width:1100px) and (orientation:landscape){.wrap{margin:0 max(4vw,24px) 0 auto;max-width:500px}}
+/* computador: painel centralizado e largo; no celular continua estreito */
+@media (min-width:1000px){
+  .wrap{max-width:1080px}
+  .card{padding:46px 52px 34px;border-radius:999px 999px 22px 22px/260px 260px 22px 22px}
+  .intro{max-width:760px;margin-left:auto;margin-right:auto}
+  form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px;align-items:start}
+  form>*{grid-column:1/-1}
+  form>fieldset.par{grid-column:auto}
+  .send{justify-self:center;min-width:340px}
+  .done{max-width:640px;margin:0 auto}
+}
 </style>
 <style>.presencial{display:none!important}</style>
 </head>
@@ -104,7 +114,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       <form id="f" novalidate>
         <input type="text" id="site" name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
-        <fieldset><legend>Sobre você</legend>
+        <fieldset class="par"><legend>Sobre você</legend>
         <label>Nome completo<input id="nome" autocomplete="name" placeholder="Seu nome completo" maxlength="120"></label>
         <label>Como prefere ser chamada?<input id="apelido" autocomplete="nickname" maxlength="40"></label>
         <div>
@@ -120,7 +130,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <label>E-mail<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="120"></label>
         </fieldset>
 
-        <fieldset><legend>Endereço</legend>
+        <fieldset class="par"><legend>Endereço</legend>
         <p class="aviso">Para eu enviar sorteios, brindes e presentes do clube. <b>Só a administração vê</b> e nada é repassado ou divulgado sem a sua autorização. Prêmios físicos têm entrega garantida em endereços no Brasil.<span class="so-online"> Para quem mora fora, a entrega é combinada caso a caso e não é garantida.</span></p>
         <label class="check so-online"><input type="checkbox" id="fora"> Moro fora do Brasil</label>
         <div class="duas cep">
@@ -136,7 +146,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <label>Ponto de referência <small>Opcional</small><input id="ref" maxlength="140"></label>
         </fieldset>
 
-        <fieldset><legend>Sua vida como leitora</legend>
+        <fieldset class="par"><legend>Sua vida como leitora</legend>
         <div class="q"><span class="ql">Quais gêneros você mais gosta de ler? <small>Pode marcar vários</small></span>
           <div class="chips" data-name="generos"><button type="button" class="chip">Fantasia</button><button type="button" class="chip">Romantasia</button><button type="button" class="chip">Romance</button><button type="button" class="chip">Romance de época</button><button type="button" class="chip">Thriller e suspense</button><button type="button" class="chip">Terror</button><button type="button" class="chip">True crime</button><button type="button" class="chip">Ficção científica</button><button type="button" class="chip">Clássicos</button></div>
           <input id="outroG" maxlength="120" placeholder="Outro gênero (opcional)"></div>
@@ -153,14 +163,14 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <label>Temas que você não lê de jeito nenhum <small>Opcional. Ex.: gatilhos, violência, traição</small><textarea id="evita" rows="2" maxlength="600"></textarea></label>
         </fieldset>
 
-        <fieldset><legend>Sobre o clube</legend>
+        <fieldset class="par"><legend>Sobre o clube</legend>
         <label>O que fez você querer participar do clube?<textarea id="motivo" rows="3" maxlength="1500"></textarea></label>
         <label>Na sua opinião, o que faz um clube de leitura realmente valer a pena?<textarea id="valer" rows="3" maxlength="1500"></textarea></label>
         <div class="q"><span class="ql">Como conheceu a Sociedade Arcádia?</span>
           <div class="chips" data-name="origem" data-one><button type="button" class="chip">Instagram</button><button type="button" class="chip">Indicação de uma integrante</button><button type="button" class="chip">Indicação de outra pessoa</button><button type="button" class="chip">Outro</button></div></div>
         </fieldset>
 
-        <fieldset><legend>Encontros</legend>
+        <fieldset class="par"><legend>Encontros</legend>
         <div class="q"><span class="ql">Você acredita que vai conseguir participar da maioria dos encontros<span class="presencial"> presenciais</span>?</span>
           <div class="chips" data-name="encontros" data-one><button type="button" class="chip">Sim</button><button type="button" class="chip">Na maioria das vezes</button><button type="button" class="chip">Não</button></div></div>
         <div class="q"><span class="ql">Quais dias e horários são melhores para você? <small>Pode marcar vários</small></span>
@@ -168,7 +178,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <label class="presencial">Alergias ou restrições alimentares <small>Opcional, para os encontros com comida</small><input id="alergia" maxlength="300"></label>
         </fieldset>
 
-        <fieldset><legend>Fotos e vídeos</legend>
+        <fieldset class="par"><legend>Fotos e vídeos</legend>
         <div class="q"><span class="ql">Você autoriza aparecer em fotos e vídeos dos encontros nas redes do clube?</span>
           <div class="chips" data-name="imagem" data-one><button type="button" class="chip">Sim, autorizo</button><button type="button" class="chip">Prefiro não aparecer</button></div></div>
         </fieldset>

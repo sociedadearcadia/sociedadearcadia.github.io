@@ -115,8 +115,22 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .ir{display:block;text-align:center;margin:12px 0 0;color:var(--lilac);font-weight:700;font-size:14px}
 @media (max-width:380px){.livro{flex-wrap:wrap}.tag{margin-left:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
-/* em telas largas, o formulário fica no céu à direita da arte */
-@media (min-width:1100px) and (orientation:landscape){.wrap{margin:0 max(4vw,24px) 0 auto;max-width:500px}}
+/* computador: painel centralizado e largo; no celular continua estreito */
+@media (min-width:1000px){
+  .wrap{max-width:1080px}
+  .card{padding:46px 52px 34px;border-radius:999px 999px 22px 22px/260px 260px 22px 22px}
+  .intro{max-width:760px;margin-left:auto;margin-right:auto}
+  form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 44px;align-items:start}
+  form>*{grid-column:1/-1}
+  form>fieldset.par{grid-column:auto}
+  .send{justify-self:center;min-width:340px}
+  .done{max-width:640px;margin:0 auto}
+  .tour{margin-top:26px}
+  .tlist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible}
+  .migra{max-width:760px;margin-left:auto;margin-right:auto}
+  .leituras{padding:34px 40px 28px}
+  .livros{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -157,7 +171,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
           <p id="mDica" style="margin:0;color:var(--muted);font-size:13px"></p></div>
         </fieldset>
 
-        <fieldset><legend>Sobre você</legend>
+        <fieldset class="par"><legend>Sobre você</legend>
         <label>Nome completo
           <input id="nome" autocomplete="name" required placeholder="Seu nome completo" maxlength="120">
         </label>
@@ -184,7 +198,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
           </div></div>
         </fieldset>
 
-        <fieldset><legend>Sua leitura</legend>
+        <fieldset class="par"><legend>Sua leitura</legend>
         <div class="q" data-longo><span class="ql">Quantos livros você costuma ler por mês?</span>
           <div class="chips" data-name="ritmo" data-one>
             <button type="button" class="chip">Menos de 1</button><button type="button" class="chip">1</button><button type="button" class="chip">2 a 3</button><button type="button" class="chip">4 ou mais</button>
