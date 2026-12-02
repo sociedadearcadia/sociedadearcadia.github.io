@@ -250,6 +250,32 @@ html{scroll-behavior:smooth}
 /* faixa panorâmica com luzes */
 .band .glow{width:5%}
 .band .moon{width:7%}
+/* um mês na Arcádia: faixa aberta, sem moldura */
+.mes{position:relative;width:100vw;margin-left:calc(50% - 50vw);padding:46px 20px 40px;background:linear-gradient(180deg,transparent,rgba(16,5,32,.72) 14%,rgba(16,5,32,.72) 86%,transparent);text-align:center}
+.mes .eyebrow{margin:0 0 6px}
+.mes h2{margin:0 0 22px}
+.mes ol{list-style:none;margin:0 auto;padding:0;max-width:440px;display:grid;gap:4px;text-align:left;counter-reset:p}
+.mes li{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;padding:10px 0;position:relative}
+.mes .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid rgba(214,180,108,.6);background:rgba(23,15,51,.85);position:relative;z-index:1}
+.mes .ic svg{width:22px;height:22px}
+.mes li:not(:last-child)::before{content:"";position:absolute;left:24px;top:58px;bottom:-14px;border-left:1px dashed rgba(214,180,108,.45)}
+.mes h3{margin:0;font:400 21px var(--display);color:var(--cream)}
+.mes h3 small{font:600 11px var(--body);letter-spacing:.2em;color:var(--gold);display:block;margin-bottom:2px;text-transform:uppercase}
+.mes p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+@media (min-width:900px){
+  .mes{padding:64px 32px 56px}
+  .mes ol{grid-template-columns:repeat(4,1fr);max-width:1080px;gap:28px;text-align:center}
+  .mes li{grid-template-columns:1fr;justify-items:center;align-items:start;align-content:start;gap:12px}
+  .mes .ic{width:62px;height:62px}.mes .ic svg{width:27px;height:27px}
+  .mes li:not(:last-child)::before{left:calc(50% + 44px);right:calc(-50% + 30px);top:31px;bottom:auto;border-left:0;border-top:1px dashed rgba(214,180,108,.45)}
+}
+/* botão no meio da faixa panorâmica (só computador) */
+.band .band-cta{display:none}
+@media (min-width:900px){.band .band-cta{display:flex;flex-direction:column;align-items:center;gap:12px;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;width:max-content}
+  .band .band-cta p{margin:0;font:italic 30px var(--display);color:var(--cream);text-shadow:0 2px 14px rgba(12,4,22,.95)}
+  .band .band-cta .duo{display:flex;gap:12px}
+  .band .band-cta .btn{padding:13px 24px}
+  .band .band-cta .btn.cta{background:rgba(30,10,55,.78)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 <style>
@@ -386,6 +412,17 @@ html{scroll-behavior:smooth}
         </div>
   </section>
 
+  <section class="mes reveal" id="como-funciona" aria-labelledby="mes-t">
+    <p class="eyebrow">Como funciona</p>
+    <h2 id="mes-t">Um mês na Arcádia</h2>
+    <ol>
+      <li><span class="ic" data-ic="cartela"></span><div><h3><small>Passo 1</small>Votação</h3><p>A turma escolhe o livro do mês.</p></div></li>
+      <li><span class="ic" data-ic="livro"></span><div><h3><small>Passo 2</small>Leitura</h3><p>Cada uma lê no seu ritmo, com sprints de leitura juntas.</p></div></li>
+      <li><span class="ic" data-ic="lanterna"></span><div><h3><small>Passo 3</small>Encontro</h3><p>Conversa sobre o livro, com quiz e jogos.</p></div></li>
+      <li><span class="ic" data-ic="presente"></span><div><h3><small>Passo 4</small>Sorteio</h3><p>Quem termina a leitura e responde o questionário concorre a um livro.</p></div></li>
+    </ol>
+  </section>
+
   <section class="panel reveal" id="leitura">
     <p class="eyebrow">Leitura oficial de novembro</p>
     <h2>Leitura do clube presencial</h2>
@@ -464,12 +501,13 @@ html{scroll-behavior:smooth}
     <p class="nota">Valor, condições de adesão e cancelamento aparecem no formulário, antes de enviar. Prêmios físicos: entrega garantida em endereços no Brasil. Para quem mora fora, a entrega é combinada caso a caso e não é garantida.</p>
   </section>
 
-  <div class="band reveal" aria-hidden="true">
-    <div class="moon" style="left:82.3%;top:11.2%;margin:-3.5% 0 0 -3.5%"></div>
-    <div class="glow" style="left:9.8%;top:36%;margin:-2.5% 0 0 -2.5%"></div>
-    <div class="glow small" style="left:14%;top:21%;margin:-2.5% 0 0 -2.5%;animation-delay:-.7s"></div>
-    <div class="glow" style="left:96.9%;top:36%;margin:-2.5% 0 0 -2.5%;animation-delay:-1.4s"></div>
-    <div class="falls" style="left:87.6%;top:42%;width:1.2%;height:14%"></div>
+  <div class="band reveal">
+    <div class="band-cta"><p>Venha ler com a gente</p><div class="duo"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte (online)</a><a class="btn cta" href="lista-de-espera/?m=presencial">Lista de espera (presencial)</a></div></div>
+    <div aria-hidden="true" class="moon" style="left:82.3%;top:11.2%;margin:-3.5% 0 0 -3.5%"></div>
+    <div aria-hidden="true" class="glow" style="left:9.8%;top:36%;margin:-2.5% 0 0 -2.5%"></div>
+    <div aria-hidden="true" class="glow small" style="left:14%;top:21%;margin:-2.5% 0 0 -2.5%;animation-delay:-.7s"></div>
+    <div aria-hidden="true" class="glow" style="left:96.9%;top:36%;margin:-2.5% 0 0 -2.5%;animation-delay:-1.4s"></div>
+    <div aria-hidden="true" class="falls" style="left:87.6%;top:42%;width:1.2%;height:14%"></div>
   </div>
 
   <section class="panel reveal" id="links">
