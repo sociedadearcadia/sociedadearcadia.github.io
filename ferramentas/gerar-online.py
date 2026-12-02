@@ -166,8 +166,8 @@ def ajustes(rel, t):
     if rel == 'hogwarts/admin/index.html':
         t = re.sub(r"\n  if\(!\(await lista\('hgEncontros'\)\)\.length\)\{[^\n]*", '', t, count=1)
     if rel == 'admin/index.html':
-        t = t.replace("{ic:'bussola',n:'Administração online',d:'Painel da turma online: acesso das integrantes, agenda, leitura e tudo mais',u:'/online/admin/'}",
-                      "{ic:'bussola',n:'Administração presencial',d:'Painel da turma presencial (dados separados do online)',u:'/admin/'}")
+        # lista de espera do online: só na administração online (Firebase do online)
+        t = t.replace("u:'/lista-de-espera/respostas/'", "u:'/online/lista-de-espera/respostas/'")
         # turma online: o acesso das integrantes entra no processo de entrada, logo depois do formulário de ingresso
         a = "u:'/online/ingresso/respostas/',c:1},\n"
         assert a in t, 'admin/index.html mudou: ajuste o lugar do acesso online'
@@ -234,6 +234,14 @@ def gerar_sprint(todas):
     open(os.path.join(DEST, 'sprint', 'index.html'), 'w', encoding='utf-8').write(t)
 
 
+def gerar_respostas(todas):
+    """Respostas da lista de espera do online: mesma página, lida do Firebase do online (só a administração online vê)."""
+    t = open(os.path.join(RAIZ, 'lista-de-espera', 'respostas', 'index.html'), encoding='utf-8').read()
+    t = ajustes('lista-de-espera/respostas/index.html', reescrever(t, todas))
+    os.makedirs(os.path.join(DEST, 'lista-de-espera', 'respostas'), exist_ok=True)
+    open(os.path.join(DEST, 'lista-de-espera', 'respostas', 'index.html'), 'w', encoding='utf-8').write(t)
+
+
 def limpar():
     if not os.path.isdir(DEST):
         return
@@ -252,6 +260,7 @@ def main():
     for p in todas:
         copiar_pasta(p, todas)
     gerar_sprint(todas)
+    gerar_respostas(todas)
     print('online/ gerado:', ', '.join(todas + ['sprint']))
 
 

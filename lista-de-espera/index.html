@@ -432,6 +432,17 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();return firebase.firestore()})();
     fbReady.catch(()=>{fbReady=null});return fbReady}
   f.addEventListener('focusin',()=>{fb().catch(()=>{})},{once:true});
+  /* turma online: a inscrição vai para o Firebase do online (administração separada). Se falhar, cai no presencial e a Bia move depois. */
+  let fbOn=null;
+  function fbOnline(){if(fbOn)return fbOn;
+    fbOn=(async()=>{await fb();const s=await (await fetch('/online/config.js',{cache:'no-store'})).text();const w={};new Function('window',s)(w);
+      const app=firebase.apps.find(a=>a.name==='online')||firebase.initializeApp(w.ARCADIA_FIREBASE,'online');
+      if(!app.auth().currentUser)await app.auth().signInAnonymously();return app.firestore()})();
+    fbOn.catch(()=>{fbOn=null});return fbOn}
+  async function salvar(v){
+    if(v.modalidade==='online'){try{const d=await fbOnline();await d.collection('interessadas').add(Object.assign({},v,{criadoEm:firebase.firestore.FieldValue.serverTimestamp()}));return}catch(x){console.warn('online',x)}}
+    const db=await fb();await db.collection('interessadas').add(Object.assign({},v,{criadoEm:firebase.firestore.FieldValue.serverTimestamp()}))}
+
   /* contagem de visitas (só a administração vê, em /lista-de-espera/respostas/): uma por aparelho por dia,
      sem carregar o Firebase inteiro, alguns segundos depois de a página abrir */
   setTimeout(async()=>{try{
@@ -447,7 +458,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   }catch(e){console.warn('visita',e)}},2500);
   f.addEventListener('submit',async e=>{e.preventDefault();if($('site').value)return;const v=check();if(!v)return;
     const btn=$('send');btn.disabled=true;btn.textContent='Enviando…';
-    try{const db=await fb();v.criadoEm=firebase.firestore.FieldValue.serverTimestamp();await db.collection('interessadas').add(v);
+    try{await salvar(v);
       if(txt){$('dLbl').textContent=txt.dLbl;$('dH2').textContent=txt.dH2;$('dP').textContent=txt.dP;$('dP2').textContent=txt.dP2;$('dP2').hidden=false}
       {const on=modal()==='online';$('passos').hidden=!on;$('dTour').hidden=false;if(on){$('dP').hidden=true;$('dP2').hidden=true}}
       $('formBox').hidden=true;$('done').classList.add('on');celebrate();scrollTo({top:0,behavior:'smooth'})}
