@@ -85,6 +85,14 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .foot{text-align:center;font-size:12.5px;color:var(--muted)}
 .migra{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(214,180,108,.45);background:rgba(23,15,51,.55);font-size:13.5px;color:#e2d6ef}
 .migra b{color:var(--cream)}
+.inclui{margin:16px 0 4px;padding:16px 16px 14px;border-radius:16px;border:1px solid rgba(214,180,108,.55);background:rgba(23,15,51,.55);text-align:left}
+.inclui h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:21px;line-height:1.2;margin:2px 0 10px;text-align:center}
+.inclui ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.inclui li{position:relative;padding-left:22px;font-size:14px;line-height:1.4;color:#e9dcf5}
+.inclui li::before{content:"✦";position:absolute;left:0;top:0;color:var(--gold);font-size:13px}
+.inclui li b{color:var(--cream)}
+.inclui .obs{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.inclui .sf{margin:10px 0 0;text-align:center;font-weight:700;font-size:14px;color:#f3e3b8}
 .cond ul{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:#e2d6ef}
 .cond b{color:var(--cream)}
 .cond .resumo{margin:0;font-size:14px;color:#e2d6ef}
@@ -197,12 +205,31 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 
     <div id="formBox">
       <p class="intro" id="tIntro">Escolha a turma no formulário abaixo.</p>
+      <section class="inclui" id="inclui" hidden aria-labelledby="incluiT">
+        <p class="lbl" style="text-align:center">Mensalidade de R$ 30</p>
+        <h2 id="incluiT">O que você recebe</h2>
+        <ul>
+          <li><b>Livro do mês</b> escolhido por votação entre três opções. Cada integrante tem um voto.</li>
+          <li data-t="online"><b>Encontro online todo mês</b> para conversar sobre o livro inteiro, inclusive o final.</li>
+          <li data-t="presencial"><b>Encontro presencial todo mês</b> em Campo Grande para conversar sobre o livro inteiro, inclusive o final. Quem não puder ir vota pelo site.</li>
+          <li><b>Sorteio de um livro todo mês</b> entre quem terminou a leitura e preencheu a avaliação no site.</li>
+          <li><b>Leituras coletivas opcionais</b> (romance, suspense e true crime), com quiz no final.</li>
+          <li><b>Sprints de leitura</b> pelo site, para ler junto com as outras integrantes.</li>
+          <li><b>Jogos e dinâmicas</b>: bingo literário, cartas seladas, quiz e outros.</li>
+          <li><b>Arcadiana do Ano</b>: as três integrantes mais participativas do ano ganham presentes literários.</li>
+          <li><b>Área das integrantes</b> no site, com agenda, votação, estante e ferramentas do clube.</li>
+        </ul>
+        <p class="obs">O sorteio é de um livro por mês para todo o grupo, não um livro para cada integrante. Nem todo jogo tem prêmio: muitos valem destaque e postagem nos canais do clube. A compra dos livros das leituras não está incluída.</p>
+        <p class="sf">Sem fidelidade: cancele quando quiser.</p>
+      </section>
       <section class="tour" id="tour" hidden aria-labelledby="tourT">
         <p class="lbl">Por dentro do clube</p>
         <h2 id="tourT">O que você encontra lá dentro</h2>
         <p class="tsub">O clube tem um site só das integrantes. Veja algumas telas (com nomes de exemplo):</p>
         <ul class="tlist"><li><a href="/visita-k7q3lua/#sprint"><img src="/lista-de-espera/tour/sprint.webp" alt="Tela Sprint de leitura" width="360" height="540" loading="lazy" decoding="async"><b>Sprint de leitura</b><span>Ler junto, ao mesmo tempo, com cronômetro e ranking.</span></a></li><li><a href="/visita-k7q3lua/#votacao"><img src="/lista-de-espera/tour/votacao.webp" alt="Tela Votação do livro do mês" width="360" height="540" loading="lazy" decoding="async"><b>Votação do livro do mês</b><span>Todas votam no próximo livro.</span></a></li><li><a href="/visita-k7q3lua/#agenda"><img src="/lista-de-espera/tour/agenda.webp" alt="Tela Agenda dos encontros" width="360" height="540" loading="lazy" decoding="async"><b>Agenda dos encontros</b><span>Datas dos encontros online e confirmação de presença.</span></a></li><li><a href="/visita-k7q3lua/#bingo"><img src="/lista-de-espera/tour/bingo.webp" alt="Tela Bingo literário" width="360" height="540" loading="lazy" decoding="async"><b>Bingo literário</b><span>Desafios de leitura com prêmios.</span></a></li><li><a href="/visita-k7q3lua/#cartas"><img src="/lista-de-espera/tour/cartas.webp" alt="Tela Cartas seladas" width="360" height="540" loading="lazy" decoding="async"><b>Cartas seladas</b><span>Cartas entre integrantes, abertas na data marcada.</span></a></li><li><a href="/visita-k7q3lua/#estante"><img src="/lista-de-espera/tour/estante.webp" alt="Tela Estante do clube" width="360" height="540" loading="lazy" decoding="async"><b>Estante do clube</b><span>Notas e opiniões sobre cada livro lido.</span></a></li></ul>
         <a class="tbtn" href="/visita-k7q3lua/">Ver o tour completo pelo site</a>
+        <p class="tsub" style="margin:14px 0 0">Quer experimentar antes? Todo último sábado do mês tem sprint aberto para visitantes, de graça.</p>
+        <a class="tbtn zap" href="/sprint-aberto/" style="margin-left:0">Ver o próximo sprint aberto</a>
       </section>
       <section class="real" aria-labelledby="realT">
         <p class="lbl">Encontros de verdade</p>
@@ -393,7 +420,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       dP2:'Enquanto isso, você pode participar da turma online e pedir a migração quando houver vaga ou ampliação do presencial. Você continua na lista de espera presencial, na mesma posição. A migração não é imediata nem garantida.'}};
   let txt=null;
   function aplicaModal(){const m=modal();$('ondeOn').hidden=m!=='online';$('ondePres').hidden=m==='online';$('mDica').textContent=DICA[m]||'';
-    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
+    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('inclui').hidden=!m;document.querySelectorAll('#inclui [data-t]').forEach(li=>li.hidden=li.dataset.t!==m);$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
     if(txt){$('tLbl').textContent=txt.lbl;$('tH1').textContent=txt.h1;$('tIntro').textContent=txt.intro;$('okT').textContent=txt.ok;$('send').textContent=txt.btn;
       $('tFacts').innerHTML=txt.facts.map(x=>'<li>'+x+'</li>').join('');document.title=txt.h1+' · Sociedade Arcádia'}
     $('zap').placeholder=m==='online'?'DDD e número (fora do Brasil, comece com +)':'(67) 99999-9999'}
