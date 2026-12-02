@@ -81,3 +81,9 @@ body.tela .chips-n span{font-size:18px;padding:8px 16px}
 body.tela .placar li{font-size:19px;padding:12px 16px}
 body.tela .podio b{font-size:26px}
 body.tela .btn{font-size:17px;padding:14px 24px}
+
+/* regras do quiz */
+.regra{margin:12px 0 0;border:1px solid var(--line,rgba(200,182,240,.25));border-radius:14px;padding:10px 14px;background:rgba(15,8,32,.4);text-align:left}
+.regra summary{cursor:pointer;font-weight:700;color:#e8c98a}
+.regra ul{margin:8px 0 2px;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+body.tela .regra ul{font-size:18px}
