@@ -251,6 +251,42 @@ html{scroll-behavior:smooth}
 .band .moon{width:7%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
+<style>
+/* encontros reais + quem organiza */
+.real{margin:22px 0 4px;text-align:center}
+.real h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:24px;line-height:1.2;margin:2px 0 4px}
+.real .tsub{margin:0 0 12px;color:#e9dcf5;font-size:14px}
+.fotos{list-style:none;margin:0 -20px;padding:0 20px 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.fotos li{flex:0 0 62%;scroll-snap-align:start;text-align:left}
+.fotos li.largo{flex-basis:88%}
+.fotos img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(214,180,108,.5);background:rgba(23,15,51,.6)}
+.fotos span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.3}
+.quem{display:flex;gap:16px;align-items:center;margin:20px 0 4px;padding:16px;border-radius:16px;border:1px solid rgba(214,180,108,.45);background:rgba(23,15,51,.55);text-align:left}
+.quem img{flex:none;width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,170,255,.35)}
+.quem .eyebrow{margin:0}
+.quem h3{margin:2px 0 6px;font:italic 500 22px/1.2 var(--display);color:#fff}
+.quem p{margin:0 0 6px;font-size:14px;color:#e2d6ef;line-height:1.45}
+.quem-foto{flex:none;margin:0;width:120px;text-align:center}.quem-foto figcaption{margin-top:6px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.quem .quem-sub{font-size:12.5px;color:#e8c98a;margin:-2px 0 10px}
+@media (max-width:480px){.quem{flex-direction:column;text-align:center}.quem p:not(.quem-sub):not(.lbl){text-align:left}.quem-foto{width:auto;max-width:240px}}
+/* fotos dos encontros: colagem de polaroides com fita adesiva */
+.fotos.colagem{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;overflow:visible;margin:6px -6px 0;padding:12px 4px 0;scroll-snap-type:none}
+.fotos.colagem li{position:relative;background:#f6efe4;padding:7px 7px 9px;border-radius:2px;box-shadow:0 10px 24px rgba(8,3,18,.55),0 2px 4px rgba(0,0,0,.3);transform:rotate(var(--r,-3deg));margin:0 0 -6px;transition:transform .3s}
+.fotos.colagem li:nth-child(1){--r:-4deg}.fotos.colagem li:nth-child(2){--r:3deg;margin-top:18px}
+.fotos.colagem li:nth-child(3){--r:2deg;order:3}.fotos.colagem li:nth-child(5){--r:-3deg;order:4;margin-top:16px}
+.fotos.colagem li.largo{--r:-2deg;order:5;grid-column:1/-1;width:80%;justify-self:center;margin:10px 0 4px;padding:9px 9px 12px}
+.fotos.colagem li:nth-child(6){--r:4deg;order:6;grid-column:1/-1;width:58%;justify-self:center;margin-top:6px}
+.fotos.colagem li:active{transform:rotate(0) scale(1.03);z-index:3}
+.fotos.colagem img{border:0;border-radius:1px;filter:sepia(.12) saturate(1.05)}
+.fotos.colagem li.largo img{aspect-ratio:4/3;object-fit:cover}
+.fotos.colagem span{display:block;margin:0;padding:6px 2px 0;font:500 17px/1.05 "Caveat","Segoe Print",cursive;color:#3b2a55;text-align:center}
+.fotos.colagem li::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;background:rgba(201,182,242,.62);transform:rotate(calc(var(--r) * -1.5));box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.fotos.colagem li:nth-child(even)::before{background:rgba(232,139,214,.5)}
+.fotos.colagem li.largo::after{content:"";position:absolute;right:-14px;top:-16px;width:52px;height:52px;background:url(/selo-arcadia.png) center/cover;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(12deg)}
+@media (min-width:1000px){.fotos.colagem{grid-template-columns:repeat(3,1fr);gap:0 22px;max-width:860px;margin:10px auto 0}
+  .fotos.colagem li:nth-child(n){order:0;grid-column:auto;width:auto;margin:0 0 18px;justify-self:stretch}.fotos.colagem li:nth-child(even){margin-top:24px}
+  .fotos.colagem li.largo{align-self:center}.fotos.colagem span{font-size:21px}}
+</style>
 <link rel="stylesheet" href="/fx.css">
 </head>
 <body id="topo">
@@ -322,6 +358,31 @@ html{scroll-behavior:smooth}
     <p class="eyebrow">Sobre</p>
     <h2>O clube</h2>
     <p>A Sociedade Arcádia é um clube de leitura para mulheres, com duas turmas: a presencial, em Campo Grande, MS, e a online, para quem mora em qualquer lugar do Brasil ou do mundo. Todo mês um livro de fantasia ou romantasia é escolhido em votação e discutido no encontro de cada turma. Além dele, há leituras coletivas extras de outros gêneros para quem quiser participar.</p>
+  </section>
+
+  <section class="panel reveal" id="encontros">
+    <p class="eyebrow">Encontros de verdade</p>
+    <h2>O clube fora da tela</h2>
+    <p class="muted">Fotos dos encontros da turma presencial, em Campo Grande.</p>
+    <ul class="fotos colagem">
+          <li><img src="/lista-de-espera/encontros/fantasia.webp" alt="Integrantes fantasiadas em um encontro temático, em volta de uma mesa com livros" width="540" height="720" loading="lazy" decoding="async"></li>
+          <li><img src="/lista-de-espera/encontros/livros.webp" alt="Integrantes sorrindo e segurando os livros do mês" width="540" height="720" loading="lazy" decoding="async"></li>
+          <li><img src="/lista-de-espera/encontros/cartas.webp" alt="Integrantes segurando envelopes lacrados com selo de cera" width="540" height="720" loading="lazy" decoding="async"></li>
+          <li class="largo"><img src="/lista-de-espera/encontros/sala.webp" alt="Integrantes sentadas numa sala aconchegante conversando sobre o livro" width="960" height="720" loading="lazy" decoding="async"></li>
+          <li><img src="/lista-de-espera/encontros/grupo.webp" alt="Bia com o grupo do clube ao fundo" width="540" height="720" loading="lazy" decoding="async"></li>
+          <li><img src="/lista-de-espera/encontros/mesa.webp" alt="Integrantes em volta de uma mesa durante um encontro" width="540" height="720" loading="lazy" decoding="async"></li>
+        </ul>
+        <div class="quem">
+          <figure class="quem-foto"><img src="/lista-de-espera/encontros/bia.webp" alt="Bia Martinez caracterizada como Helena Marino, de Alchemised" width="360" height="360" loading="lazy" decoding="async"><figcaption>Caracterizada como Helena Marino, de Alchemised, no encontro temático de fantasia</figcaption></figure>
+          <div>
+            <p class="eyebrow">Quem organiza</p>
+            <h3>Bia Martinez</h3>
+            <p class="quem-sub">Anfitriã da Arcádia e Corvinal de carteirinha · Campo Grande, MS</p>
+            <p>Oi, eu sou a Bia! Criei a Sociedade Arcádia em 2026 porque precisava de gente para surtar comigo depois de um capítulo daqueles, inventar teorias e defender personagem que não merece defesa nenhuma. O clube começou presencial, em Campo Grande, e agora chega ao online para quem mora em qualquer lugar.</p>
+            <p>Leio principalmente fantasia e romantasia, mas sempre aparece um thriller psicológico, um mistério ou um true crime na minha estante. Sou Corvinal com orgulho, Trono de Vidro é o meu favorito da vida e eu montaria um dragão de Quarta Asa sem pensar duas vezes. Harry Potter, Alchemised, As Crônicas de Nárnia e O Senhor dos Anéis completam a lista.</p>
+            <p>Aqui, ler é diversão, não tarefa. Cada uma lê no seu ritmo, pode amar ou odiar o livro do mês, e nenhuma opinião vale menos que a outra. E eu não fico só organizando: sou integrante também e chego aos encontros com teorias prontas e, se o encontro for temático, fantasiada.</p>
+          </div>
+        </div>
   </section>
 
   <section class="panel reveal" id="leitura">
