@@ -70,7 +70,7 @@ window.VENC=(function(){
   const ONL=window.ARCADIA_FIREBASE;window.ARCADIA_FIREBASE=PRES;window.ARCADIA_MODALIDADE=undefined;
   const ler=async(cfg,nome,turma)=>{if(!cfg)return[];try{const s=await firebase.initializeApp(cfg,nome).firestore().collection('vencedoras').get();return s.docs.map(d=>Object.assign({_id:d.id,turma},d.data()))}catch(e){console.warn(e);return[]}};
   const vs=[...await ler(PRES,'p','presencial'),...await ler(ONL,'o','online')].sort((a,b)=>((b.em&&b.em.toMillis?b.em.toMillis():0)-(a.em&&a.em.toMillis?a.em.toMillis():0)));
-  box.innerHTML=vs.length?VENC.lista(vs,esc):'<div class="center"><h2>Em breve</h2><p class="muted">Os prêmios entregues aparecem aqui. Os primeiros sorteios da turma online são em dezembro.</p></div>';
+  box.innerHTML=vs.length?VENC.lista(vs,esc):'<div class="center"><h2>Em breve</h2><p class="muted">Os prêmios entregues pelo clube aparecem aqui.</p></div>';
 })();
 </script>
 

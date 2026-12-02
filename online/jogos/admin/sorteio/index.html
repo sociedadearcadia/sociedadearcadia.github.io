@@ -55,6 +55,8 @@
       <div class="nomes" id="nomes"></div>
       <label style="margin-top:12px">Outros nomes<small>Um por linha (quem não está na lista acima).</small><textarea id="extras" rows="3"></textarea></label>
       <p class="muted small" id="conta" style="margin:10px 0 0"></p>
+      <p class="muted small" style="margin:8px 0 0">Sorteio do Livro do Mês, pelo Código: concorre quem concluiu a leitura e respondeu o questionário até a véspera do encontro, sem precisar estar no encontro. A vencedora do sorteio anterior fica de fora deste.</p>
+      <p class="small" id="ultima" style="margin:8px 0 0;color:#e8c98a" hidden></p>
     </section>
   </div>
 </main>
@@ -86,6 +88,12 @@
         marcados=new Set(M.filter(n=>sl.has(J.slug(n))));nomes();J.toast(marcados.size+' responderam o último questionário')}
       catch(e){console.warn(e);J.toast(admin?'Não foi possível ler o questionário: '+e.code:'Só a administração vê as respostas do questionário.')}};
     nomes();
+    /* vencedora do último sorteio publicado: fica de fora do sorteio seguinte (Código) */
+    let ultima=null;
+    db.collection('vencedoras').where('tipo','==','sorteio').get().then(q=>{
+      const v=q.docs.map(d=>d.data()).sort((a,b)=>((b.em&&b.em.toMillis?b.em.toMillis():0)-(a.em&&a.em.toMillis?a.em.toMillis():0)))[0];if(!v)return;ultima=v;
+      const quem=M.filter(n=>J.slug(n.split(/\s+/)[0])===J.slug(v.nome));quem.forEach(n=>marcados.delete(n));nomes();
+      const u=$('ultima');u.hidden=false;u.textContent='Último sorteio publicado: '+v.nome+' ('+v.titulo+'). '+(quem.length===1?'Ela já foi desmarcada.':quem.length>1?'Há mais de uma integrante com esse nome: desmarque a certa.':'Confira se ela não está nos outros nomes.')}).catch(e=>console.warn(e));
     let venc='';
     $('sortear').onclick=()=>{
       const L=lista();if(L.length<2){J.toast('Marque pelo menos 2 nomes');return}
