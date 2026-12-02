@@ -31,7 +31,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .tag{display:inline-block;font:700 10.5px "Nunito Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(214,180,108,.18);color:#e7c987;margin-left:6px}
 .tag.on{background:rgba(201,182,242,.2);color:#c9b6f2}
 .del{align-self:flex-end;font:600 12px "Nunito Sans",sans-serif;color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
-.msgs{display:flex;flex-wrap:wrap;gap:8px}.item a.boas.vaga{background:linear-gradient(180deg,#e1d2ff,#c9b6f2)}
+.msgs{display:flex;flex-wrap:wrap;gap:8px}.item a.boas.tour{background:linear-gradient(180deg,#f1e7f7,#dccbe9)}.env{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font:600 13px 'Nunito Sans',sans-serif}.env .ok{background:rgba(120,200,140,.18);border:1px solid rgba(120,200,140,.5);border-radius:999px;padding:3px 4px 3px 10px;color:inherit}.env .falta{opacity:.75}.env button{font:inherit;cursor:pointer}.env .desm{background:none;border:0;color:inherit;opacity:.7;padding:0 6px}.env .marca{background:none;border:1px solid currentColor;border-radius:999px;padding:4px 12px;color:inherit}.falta-bar .so-falta{font:700 13px 'Nunito Sans',sans-serif;border:1px solid rgba(214,180,108,.6);background:rgba(23,15,51,.5);color:#e7c987;border-radius:999px;padding:7px 14px;cursor:pointer}.falta-bar .so-falta[aria-pressed="true"]{background:#e7c987;color:#2a1240}.item a.boas.vaga{background:linear-gradient(180deg,#e1d2ff,#c9b6f2)}
 .item a.boas{align-self:flex-start;display:inline-block;margin:4px 0 2px;font:700 14px "Nunito Sans",sans-serif;color:#2a1240;background:linear-gradient(180deg,#f3e3b8,#e8c98a);border-radius:999px;padding:9px 16px;text-decoration:none}
 .visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
@@ -56,7 +56,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   try{await auth.getRedirectResult()}catch(e){console.warn(e)}
   function login(){st.innerHTML='<p>Esta página é só para a administração do clube.</p><div class="row"><button class="btn" id="g">Entrar com Google</button></div>';
     $('g').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else st.insertAdjacentHTML('beforeend','<p class="muted">Não foi possível entrar: '+esc(e.code)+'</p>')}}}
-  let rows=[],podeApagar=false,filtro='todas';
+  let rows=[],podeApagar=false,filtro='todas',soFalta=false;
   /* respostas antigas (antes de existir o online) são do presencial */
   const mod=r=>r.modalidade==='online'?'online':'presencial';
   /* cada administração vê só a sua turma: a presencial lê o Firebase presencial, a online (cópia em /online/) lê o do online */
@@ -81,6 +81,17 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   function boasVindas(r,on){const antes=r.criadoEm&&r.criadoEm.toDate()<new Date('2026-12-02T01:50:00Z');/* inscritas quando a data ainda era 5/12 */const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
     return on?'Oi, '+nome+'! Aqui é a Bia, presidente da Sociedade Arcádia 💜\n\nVi sua inscrição para a turma online.'+(antes?' Um aviso: o início mudou para *10/12*, junto com o primeiro pagamento (antes era 5/12).':' A turma começa em *10/12*.')+'\n\nComo funciona:\n- Um livro por mês, escolhido por votação entre as integrantes\n- Encontros online e sprints de leitura em grupo\n- Bingo, cartas seladas e outras atividades\n- Mensalidade de *R$ 30*, com vencimento no dia 10. Dá para cancelar quando quiser.\n\nPara conhecer o site das integrantes por dentro, fiz um tour (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial agora tem fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nSe quiser entrar, me responde aqui que eu te mando o link de pagamento no dia 10. Qualquer dúvida, pode perguntar ✨'
       :'Oi, '+nome+'! Aqui é a Bia, presidente da Sociedade Arcádia 💜\n\nRecebi sua inscrição na lista de espera da turma presencial, em Campo Grande. As vagas atuais estão preenchidas, mas vamos abrir mais, ainda sem data definida.\n\nVocê pode escolher:\n1. *Continuar na lista do presencial:* seu nome fica guardado e eu te aviso por aqui quando abrir vaga.\n2. *Entrar na turma online*, que começa em *10/12* (mensalidade de *R$ 30*, cancele quando quiser). Você continua na lista do presencial, na mesma posição.\n\nPara conhecer o site das integrantes por dentro, fiz um tour (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial agora tem fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nMe conta o que prefere. Qualquer dúvida, pode perguntar ✨'}
+  /* presencial: já entrou e já recebeu o guia; aviso do tour */
+  function tourAviso(r){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
+    return 'Oi, '+nome+'! Aqui é a Bia, da Sociedade Arcádia 💜\n\nPassando pra te avisar que fiz um tour pelo site das integrantes, pra você ir conhecendo por dentro até o início da turma (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial também tem agora fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nQualquer dúvida, pode me chamar ✨'}
+  /* marcar para quem a mensagem já foi enviada (campo enviadas: {tipo: data}) */
+  const TIPOS={boas:'Boas-vindas',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
+  async function marcar(id,tipo,on){const o={};o['enviadas.'+tipo]=on?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.FieldValue.delete();
+    try{await db.collection('interessadas').doc(id).update(o)}catch(e){console.warn(e);alert('Não consegui marcar: '+(e.code||e.message)+'. Confira se as regras novas estão no Firebase.')}}
+  function enviadas(r){const e=r.enviadas||{},ks=Object.keys(e).filter(k=>TIPOS[k]);
+    const dt=v=>v&&v.toDate?v.toDate().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'agora';
+    return '<div class="env">'+(ks.length?ks.map(k=>'<span class="ok">✓ '+TIPOS[k]+' · '+dt(e[k])+' <button class="desm" data-id="'+esc(r._id)+'" data-t="'+k+'" aria-label="Desmarcar">×</button></span>').join(''):'<span class="falta">Nenhuma mensagem marcada</span><button class="marca" data-id="'+esc(r._id)+'">Já mandei mensagem</button>')+'</div>'}
+  function btn(r,wa,tipo,txt,rot,cls){return '<a class="boas'+(cls?' '+cls:'')+'" data-id="'+esc(r._id)+'" data-t="'+tipo+'" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">'+rot+'</a>'}
   /* presencial: abriu vaga e ela entrou na turma */
   const INGRESSO='https://sociedadearcadia.com.br/online/ingresso/';
   function vaga(r){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
@@ -97,7 +108,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
         await od.collection('interessadas').doc(r._id).set(d);await db.collection('interessadas').doc(r._id).delete()}
       b.textContent='Pronto'}
     catch(e){console.warn(e);b.disabled=false;b.textContent='Mover para a administração online';alert('Não foi possível mover: '+(e.code||e.message)+'. Confira se as regras novas estão nos dois Firebase.')}}
-  function render(){const vs=vis();list.innerHTML=painel()+moverBox()+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+vs.map((r,i)=>{const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
+  function render(){const vs=vis().filter(r=>!soFalta||!Object.keys(r.enviadas||{}).length);list.innerHTML=painel()+moverBox()+'<p class="falta-bar"><button class="so-falta" aria-pressed="'+soFalta+'">'+(soFalta?'Mostrar todas':'Mostrar só quem ainda não recebeu mensagem')+' ('+rows.filter(r=>!Object.keys(r.enviadas||{}).length).length+')</button></p>'+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+vs.map((r,i)=>{const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
     return '<article class="box item"><p class="lbl">#'+(vs.length-i)+' · '+(r.criadoEm?esc(r.criadoEm.toDate().toLocaleString('pt-BR')):'')+'</p><h2>'+esc(r.nome)+'<span class="tag'+(on?' on':'')+'">'+(on?'Online':'Presencial')+'</span></h2><dl>'+
       (r.nascimento?'<dt>Nascimento</dt><dd>'+esc(r.nascimento.split('-').reverse().join('/'))+'</dd>':'')+
       '<dt>WhatsApp</dt><dd><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+esc(r.whatsapp)+'</a></dd>'+
@@ -105,10 +116,14 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd>'+(r.ritmo?'<dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd>':'')+'<dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
       (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
       (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
-      (n?(on?'<a class="boas" href="https://wa.me/'+wa+'?text='+encodeURIComponent(boasVindas(r,on))+'" target="_blank" rel="noopener">Mandar boas-vindas no WhatsApp</a>'
-        :'<div class="msgs"><a class="boas" href="https://wa.me/'+wa+'?text='+encodeURIComponent(boasVindas(r,on))+'" target="_blank" rel="noopener">Ainda na lista: continuar ou ir para o online</a><a class="boas vaga" href="https://wa.me/'+wa+'?text='+encodeURIComponent(vaga(r))+'" target="_blank" rel="noopener">Abriu vaga: entrou na turma</a></div>'):'')+
+      (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+'</div>'
+        :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}).join('');
     if($('mover'))$('mover').onclick=mover;
+    list.querySelectorAll('a.boas[data-t]').forEach(a=>a.addEventListener('click',()=>marcar(a.dataset.id,a.dataset.t,true)));
+    list.querySelectorAll('.marca').forEach(b=>b.onclick=()=>marcar(b.dataset.id,'manual',true));
+    list.querySelectorAll('.desm').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,false));
+    list.querySelectorAll('.so-falta').forEach(b=>b.onclick=()=>{soFalta=!soFalta;render()});
     list.querySelectorAll('.filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
     list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta para sempre?'))return;await db.collection('interessadas').doc(b.dataset.id).delete()})}
   auth.onAuthStateChanged(async u=>{
