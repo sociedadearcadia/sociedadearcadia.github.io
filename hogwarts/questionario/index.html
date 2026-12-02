@@ -118,7 +118,7 @@
       d.querySelector('[data-ok]').onclick=async()=>{d.remove();const bt=$('env');bt.disabled=true;$('erro').hidden=true;
         const env=r.map((x,i)=>P[i].tipo==='texto'?String(x).trim().slice(0,1500):x);
         try{await ref.set({nome:ctx.nome,r:env,uid:ctx.uid,em:firebase.firestore.FieldValue.serverTimestamp()});HG.LS.set(K,null);conclusao(env);scrollTo({top:0,behavior:'smooth'})}
-        catch(e){console.warn(e);bt.disabled=false;$('erro').textContent=e.code==='permission-denied'?'Não deu para enviar. O questionário pode ter fechado, ou você já enviou.':'Não deu para enviar. Confira a internet e tente de novo.';$('erro').hidden=false}}};
+        catch(e){console.warn(e);bt.disabled=false;$('erro').textContent=e.code==='permission-denied'?'Não deu para enviar (sem permissão). Recarregue a página e tente de novo. Se continuar, mande um print para a administração.':'Não deu para enviar. Confira a internet e tente de novo.';$('erro').hidden=false}}};
     scrollTo({top:0,behavior:'smooth'})}
 
   inicio();

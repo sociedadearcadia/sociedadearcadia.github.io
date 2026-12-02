@@ -121,7 +121,10 @@
       if(!pro){$('conf').disabled=true;ops.forEach(o=>o.disabled=true);const k=sel,certa=k===+P.c,id=r+'_'+i;let est=null;
         try{est=await db.runTransaction(async t=>{const eRef=db.collection('hgEstat').doc(id),e=await t.get(eRef),o=e.exists?e.data():{n:0,certas:0};
           t.set(db.collection('hgRespostas').doc(ctx.pid+'_'+id),{pid:ctx.pid,nome:ctx.nome,rodada:r,i,k,certa,em:Date.now()});const nn={n:(o.n||0)+1,certas:(o.certas||0)+(certa?1:0)};t.set(eRef,nn);return nn})}
-        catch(e){console.warn(e);await carregaMinhas();if(minhas[r][i]){HG.toast('Esta pergunta já foi respondida.');return abrir(r)}ops.forEach(o=>o.disabled=false);$('conf').disabled=false;return HG.toast('Não deu para enviar agora. Confira a internet e tente de novo.')}
+        catch(e){console.warn(e);await carregaMinhas();if(minhas[r][i]){HG.toast('Esta pergunta já foi respondida.');return abrir(r)}
+          /* se a contagem anônima falhar, a resposta dela é gravada mesmo assim (só não entra na porcentagem) */
+          try{await db.collection('hgRespostas').doc(ctx.pid+'_'+id).set({pid:ctx.pid,nome:ctx.nome,rodada:r,i,k,certa,em:Date.now()})}
+          catch(e2){console.warn(e2);ops.forEach(o=>o.disabled=false);$('conf').disabled=false;return HG.toast(e2&&e2.code==='permission-denied'?'Não deu para enviar (sem permissão). Mande um print para a administração.':'Não deu para enviar agora. Confira a internet e tente de novo.')}}
         minhas[r][i]={pid:ctx.pid,rodada:r,i,k,certa};ops[+P.c].classList.add('certa');if(!certa)ops[k].classList.add('errada');
         const pct=est&&est.n?Math.round(100*est.certas/est.n):null;
         $('res').innerHTML=`<div class="res ${certa?'ok':'no'} pulo"><p><b>${certa?'Resposta certa!':'Não foi dessa vez.'}</b>${certa?'':` A resposta certa era a ${'ABCD'[+P.c]}.`}</p>${P.e?`<p style="margin-top:6px">${esc(P.e)}</p>`:''}${pct!=null?`<p class="hg-small" style="margin-top:8px">${pct}% das participantes acertaram esta pergunta até agora.</p>`:''}</div>`;
