@@ -20,7 +20,7 @@ DEST = os.path.join(RAIZ, 'online')
 
 # páginas das integrantes que ganham cópia online (uma pasta nova de integrantes: inclua aqui)
 PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ideias', 'estante', 'cartas',
-          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso']
+          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
 FORA = {'sprint'}
@@ -111,6 +111,8 @@ def ideias_online(rel, t):
 def ajustes(rel, t):
     """Ajustes que só valem para o online."""
     t = ideias_online(rel, textos_online(t))
+    # Quem ganhou é uma página pública só (fora de /online/); a administração online publica na turma online
+    t = t.replace("u:'/vencedoras/admin/'", "u:'/vencedoras/admin/?turma=online'")
     if rel.endswith('.html') and '/admin/' not in '/' + rel and not rel.startswith('ingresso/respostas/'):
         t = com_acesso(t)
     if rel == 'hogwarts/hg.js':

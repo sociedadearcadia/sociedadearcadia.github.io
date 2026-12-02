@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Quem ganhou · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="apple-touch-icon" href="/app-icone-apple.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arcádia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="/jogos/jogos.css">
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <a class="back" href="/">← Sociedade Arcádia</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <p class="lbl">Prêmios do clube</p>
+      <h1>Quem ganhou</h1>
+    </div>
+    <p class="muted small center" style="margin:10px 0 0">Sorteios, quizzes e premiações das duas turmas. Para preservar as integrantes, aparece só o primeiro nome.</p>
+  </section>
+  <section class="panel" id="box"><p class="muted" style="margin:0">Carregando…</p></section>
+  <p class="center" style="margin:0"><a class="btn" href="/lista-de-espera/?m=online" style="text-decoration:none;display:inline-block">Quero fazer parte</a></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/config.js"></script>
+<script src="/jogos/base.js"></script>
+<script>
+
+window.VENC=(function(){
+  const IC={sorteio:'<path d="M5 9h14v11H5zM3 6h18v3H3zM12 6v14M12 6c-2-3-6-3-6-.5S10 6 12 6zm0 0c2-3 6-3 6-.5S14 6 12 6z"/>',
+    arcadiana:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
+    bingo:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',outro:'<path d="M12 2.5l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16.8l-5.9 3.7 1.7-6.7-5.3-4.4 6.9-.5z"/>'};
+  const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const mesNome=m=>{const [a,b]=String(m||'').split('-');return (MESES[+b-1]||'')+' de '+a};
+  function lista(vs,esc,apagar){
+    const meses=[...new Set(vs.map(v=>v.mes))].sort().reverse();
+    return meses.map(m=>'<p class="lbl mes">'+esc(mesNome(m))+'</p><ul class="premios">'+vs.filter(v=>v.mes===m).map(v=>
+      '<li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(IC[v.tipo]||IC.outro)+'</svg></span><span class="bd"><b>'+esc(v.nome)+'</b><span class="t">'+esc(v.titulo)+'</span>'+
+      (v.premio?'<span class="pr"> · '+esc(v.premio)+'</span>':'')+'</span><span class="turma">'+(v.turma==='online'?'Online':'Presencial')+'</span>'+
+      (apagar?'<button data-id="'+esc(v._id)+'" data-t="'+esc(v.turma)+'">Apagar</button>':'')+'</li>').join('')+'</ul>').join('')}
+  return {lista,mesNome};
+})();
+(async function(){
+  const J=window.JOGOS,{$,esc}=J,box=$('box');
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const PRES=window.ARCADIA_FIREBASE;
+  try{const FB='10.12.2';await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore-compat.js`);
+    window.ARCADIA_FIREBASE=null;await load('/online/config.js')}catch(e){box.innerHTML='<p class="muted" style="margin:0">Sem conexão agora. Recarregue a página.</p>';return}
+  const ONL=window.ARCADIA_FIREBASE;window.ARCADIA_FIREBASE=PRES;window.ARCADIA_MODALIDADE=undefined;
+  const ler=async(cfg,nome,turma)=>{if(!cfg)return[];try{const s=await firebase.initializeApp(cfg,nome).firestore().collection('vencedoras').get();return s.docs.map(d=>Object.assign({_id:d.id,turma},d.data()))}catch(e){console.warn(e);return[]}};
+  const vs=[...await ler(PRES,'p','presencial'),...await ler(ONL,'o','online')].sort((a,b)=>((b.em&&b.em.toMillis?b.em.toMillis():0)-(a.em&&a.em.toMillis?a.em.toMillis():0)));
+  box.innerHTML=vs.length?VENC.lista(vs,esc):'<div class="center"><h2>Em breve</h2><p class="muted">Os prêmios entregues aparecem aqui. Os primeiros sorteios da turma online são em dezembro.</p></div>';
+})();
+</script>
+
+</body>
+</html>

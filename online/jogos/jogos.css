@@ -1,0 +1,83 @@
+/* Jogos ao vivo: quiz, tier list e sorteio */
+.simb{width:26px;height:26px;flex:none;fill:var(--c);stroke:none;filter:drop-shadow(0 0 6px var(--c))}
+.burst{position:fixed;left:50%;top:42%;width:0;height:0;z-index:40;pointer-events:none}
+.burst i{position:absolute;width:16px;height:16px;margin:-8px;background:#ffecfa;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 6px #f2a8e0);animation:jpop 1.6s ease-out forwards}
+@keyframes jpop{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(140deg)}}
+.center{text-align:center}
+.big{font:italic 500 26px/1.2 var(--display);margin:6px 0 10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.rowb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* opções do quiz */
+.ops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:700 16px/1.3 var(--body);color:var(--cream);padding:14px 16px;border-radius:14px;cursor:pointer;
+  border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:linear-gradient(110deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(23,15,51,.7) 70%)}
+.op:disabled{cursor:default}
+.op.esc{box-shadow:0 0 0 3px var(--c),0 0 24px color-mix(in srgb,var(--c) 60%,transparent)}
+.op.certa{box-shadow:0 0 0 3px #8fe3b0,0 0 26px rgba(143,227,176,.5)}
+.op.apag{opacity:.35}
+.tempo{height:8px;border-radius:99px;background:rgba(23,15,51,.75);border:1px solid var(--line);overflow:hidden;margin:4px 0 14px}
+.tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f6d38d,#e88bd6,#a77ad8);transform-origin:left;transition:transform .25s linear}
+.placar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:p}
+.placar li{counter-increment:p;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(23,15,51,.55)}
+.placar li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);color:var(--night);background:linear-gradient(180deg,#f3e3b8,var(--gold))}
+.placar li.eu{border-color:var(--gold)}
+.placar b{flex:1;font-weight:700}.placar span{color:#e8c98a;font-weight:700}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:10px 0 16px}
+.podio div{flex:1;max-width:190px;text-align:center;padding:12px 8px;border-radius:16px 16px 6px 6px;border:1px solid rgba(214,180,108,.6);background:linear-gradient(180deg,rgba(214,180,108,.22),rgba(23,15,51,.7))}
+.podio div:nth-child(2){padding-top:34px;box-shadow:0 0 30px rgba(246,211,141,.35)}
+.podio .pos{font:700 13px var(--body);color:#e8c98a;letter-spacing:.1em}
+.podio b{display:block;font:italic 500 20px/1.2 var(--display);margin:4px 0}
+.podio span{font-size:13px;color:var(--muted)}
+/* tela do quiz (compartilhada na chamada) */
+body.tela .wrap{max-width:1100px}
+body.tela .q{font:500 clamp(24px,3.4vw,42px)/1.2 var(--display);text-align:center;margin:8px 0 20px}
+body.tela .ops{grid-template-columns:1fr 1fr;gap:14px}
+body.tela .op{font-size:clamp(17px,2vw,24px);padding:18px 20px}
+body.tela .simb{width:36px;height:36px}
+.contagem{font:700 clamp(40px,6vw,72px)/1 var(--display);color:#f6d38d;text-align:center;text-shadow:0 0 24px rgba(246,211,141,.5)}
+.chips-n{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips-n span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(23,15,51,.6);font-weight:700;font-size:14px}
+.barras{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:12px 0}
+.barras div{display:flex;align-items:center;gap:8px;font-weight:700}
+@media (max-width:640px){body.tela .ops{grid-template-columns:1fr}}
+/* tier list */
+.niveis{display:flex;gap:6px;flex-wrap:wrap}
+.niv{font:700 14px var(--body);min-width:38px;padding:7px 10px;border-radius:10px;cursor:pointer;color:var(--cream);border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:rgba(23,15,51,.6)}
+.niv[aria-pressed="true"]{color:var(--night);background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.itens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.itens li{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(23,15,51,.55)}
+.itens b{font-weight:700}
+.quadro{display:flex;flex-direction:column;gap:6px}
+.faixa{display:flex;min-height:54px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.faixa>b{flex:none;width:58px;display:grid;place-items:center;font:700 22px var(--display);color:var(--night);background:var(--c)}
+.faixa>div{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:rgba(23,15,51,.6)}
+.faixa span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:14px}
+.faixa span small{color:var(--muted);font-weight:600;margin-left:4px}
+/* sorteio */
+.roleta{display:grid;place-items:center;min-height:200px;margin:10px 0;border-radius:24px;border:1px solid rgba(214,180,108,.6);
+  background:radial-gradient(circle at 50% 40%,rgba(201,182,242,.25),rgba(23,15,51,.8) 70%);box-shadow:inset 0 0 40px rgba(8,3,18,.6)}
+.roleta p{margin:0;font:italic 500 clamp(30px,6vw,60px)/1.1 var(--display);text-align:center;padding:0 14px;text-shadow:0 0 26px rgba(232,170,255,.55)}
+.roleta.fim p{color:#f6d38d;text-shadow:0 0 30px rgba(246,211,141,.7);animation:jgrow .7s ease}
+@keyframes jgrow{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.nomes{display:flex;flex-wrap:wrap;gap:8px}
+.nomes label{flex-direction:row;align-items:center;gap:6px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(23,15,51,.55);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.burst{display:none}}
+/* Quem ganhou */
+.mes{margin:0 0 8px}
+.premios{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.premios li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid rgba(214,180,108,.4);background:linear-gradient(110deg,rgba(214,180,108,.12),rgba(23,15,51,.6) 60%)}
+.premios .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(23,15,51,.7);border:1px solid rgba(214,180,108,.5)}
+.premios .ic svg{width:22px;height:22px;fill:none;stroke:#e8c98a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.premios .bd{flex:1;min-width:0}
+.premios b{display:block;font:italic 500 19px/1.2 var(--display);color:#fff}
+.premios .t{font-size:13.5px;color:var(--muted)}
+.premios .pr{font-size:14px;color:#e8c98a;font-weight:700}
+.turma{flex:none;font:700 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--lilac)}
+.premios button{flex:none;font:600 12px var(--body);color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
+/* na tela compartilhada tudo um pouco maior, para ler de longe */
+body.tela #box{font-size:19px}
+body.tela #box h2{font-size:30px}
+body.tela .chips-n span{font-size:18px;padding:8px 16px}
+body.tela .placar li{font-size:19px;padding:12px 16px}
+body.tela .podio b{font-size:26px}
+body.tela .btn{font-size:17px;padding:14px 24px}
