@@ -31,6 +31,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .tag{display:inline-block;font:700 10.5px "Nunito Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(214,180,108,.18);color:#e7c987;margin-left:6px}
 .tag.on{background:rgba(201,182,242,.2);color:#c9b6f2}
 .del{align-self:flex-end;font:600 12px "Nunito Sans",sans-serif;color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
+.item a.boas{align-self:flex-start;display:inline-block;margin:4px 0 2px;font:700 14px "Nunito Sans",sans-serif;color:#2a1240;background:linear-gradient(180deg,#f3e3b8,#e8c98a);border-radius:999px;padding:9px 16px;text-decoration:none}
 .visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
 </style>
@@ -70,6 +71,11 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       return '<tr><td>'+dia.split('-').reverse().slice(0,2).join('/')+'</td><td>'+(v.total||0)+'</td><td>'+(v.online||0)+'</td><td>'+(v.anuncio||0)+'</td><td>'+rs.length+'</td><td>'+on+'</td><td>'+an+'</td></tr>'}).join('');
     return '<div class="box visitas"><p class="lbl">Visitas e cadastros por dia</p><div class="tab"><table><thead><tr><th>Dia</th><th>Visitas</th><th>Link online</th><th>Link do anúncio</th><th>Cadastros</th><th>Online</th><th>Do anúncio</th></tr></thead><tbody>'+lin+
       '</tbody></table></div><p class="muted">Visitas contam uma vez por aparelho por dia. "Link do anúncio" só conta quem chegou pelo link com utm_source. Taxa de conversão = cadastros ÷ visitas.</p></div>'}
+  /* mensagem pronta de boas-vindas: abre o WhatsApp da pessoa com o texto preenchido, a Bia só confere e envia */
+  const TOUR='https://sociedadearcadia.com.br/visita-k7q3lua/';
+  function boasVindas(r,on){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
+    return on?'Oi, '+nome+'! Aqui é a Bia, da Sociedade Arcádia 💜\n\nVi sua inscrição para a turma online e fiquei muito feliz!\n\nPara você conhecer o clube por dentro antes de entrar, fiz um tour pelo nosso site das integrantes (os nomes são de exemplo): '+TOUR+'\n\nComo funciona:\n📚 Um livro por mês, escolhido por votação entre todas\n🌙 Encontros online e sprints de leitura juntas\n🎲 Bingo, cartas seladas, tribunal literário e outras atividades\n💳 Assinatura de R$ 30 por mês, que você pode cancelar quando quiser\n\nA turma começa no dia 10/12. Se quiser garantir sua vaga, me responde aqui que eu te mando o link de pagamento. E se tiver qualquer dúvida, é só perguntar ✨'
+      :'Oi, '+nome+'! Aqui é a Bia, da Sociedade Arcádia 💜\n\nRecebi sua inscrição na lista de espera da turma presencial, em Campo Grande. Seu nome está na lista, e eu aviso por aqui quando abrir vaga (ainda não há previsão).\n\nEnquanto isso, você pode entrar na turma online, que começa no dia 10/12 (assinatura de R$ 30 por mês, cancele quando quiser), e continuar na lista do presencial na mesma posição.\n\nPara conhecer o clube por dentro, fiz um tour pelo nosso site das integrantes (os nomes são de exemplo): '+TOUR+'\n\nQualquer dúvida, é só me chamar ✨'}
   function render(){const vs=vis();list.innerHTML=painel()+(rows.length?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+vs.map((r,i)=>{const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
     return '<article class="box item"><p class="lbl">#'+(vs.length-i)+' · '+(r.criadoEm?esc(r.criadoEm.toDate().toLocaleString('pt-BR')):'')+'</p><h2>'+esc(r.nome)+'<span class="tag'+(on?' on':'')+'">'+(on?'Online':'Presencial')+'</span></h2><dl>'+
       (r.nascimento?'<dt>Nascimento</dt><dd>'+esc(r.nascimento.split('-').reverse().join('/'))+'</dd>':'')+
@@ -78,6 +84,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd>'+(r.ritmo?'<dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd>':'')+'<dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
       (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
       (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
+      (n?'<a class="boas" href="https://wa.me/'+wa+'?text='+encodeURIComponent(boasVindas(r,on))+'" target="_blank" rel="noopener">Mandar boas-vindas no WhatsApp</a>':'')+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}).join('');
     list.querySelectorAll('.filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
     list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta para sempre?'))return;await db.collection('interessadas').doc(b.dataset.id).delete()})}
