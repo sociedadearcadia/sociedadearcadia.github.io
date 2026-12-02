@@ -186,6 +186,9 @@ def ajustes(rel, t):
     if rel in ('integrantes/index.html', 'admin/index.html'):
         t, n = re.subn(r"\n[^\n]*u:'/cadastro/(respostas/)?'[^\n]*", '', t)
         assert n == 1, rel + ': ajuste a retirada do Atualize seu cadastro'
+    if rel == 'guia/index.html':
+        t, n = re.subn(r'\n  <section class="panel secao" id="cadastro".*?</section>\n', '\n', t, count=1, flags=re.S)
+        assert n == 1, 'guia: ajuste a retirada do Atualize seu cadastro'
     # etiqueta das páginas de administração: no online diz "Administração online"
     t = t.replace('">Administração presencial</p>', '">Administração online</p>')
     if rel.endswith('.html'):
