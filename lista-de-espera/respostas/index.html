@@ -31,6 +31,8 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .tag{display:inline-block;font:700 10.5px "Nunito Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(214,180,108,.18);color:#e7c987;margin-left:6px}
 .tag.on{background:rgba(201,182,242,.2);color:#c9b6f2}
 .del{align-self:flex-end;font:600 12px "Nunito Sans",sans-serif;color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
+.visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
+.visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -56,18 +58,26 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   /* respostas antigas (antes de existir o online) são do presencial */
   const mod=r=>r.modalidade==='online'?'online':'presencial';
   const vis=()=>filtro==='todas'?rows:rows.filter(r=>mod(r)===filtro);
-  function csv(){const cols=['criadoEm','modalidade','nome','nascimento','whatsapp','instagram','cidade','ritmo','generos','favoritos','clube','expectativas','origem'];
+  function csv(){const cols=['criadoEm','modalidade','nome','nascimento','whatsapp','instagram','cidade','ritmo','generos','favoritos','clube','expectativas','origem','via'];
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const out=[cols.join(';')].concat(vis().map(r=>cols.map(c=>q(c==='generos'?(r.generos||[]).join(', '):c==='criadoEm'?(r.criadoEm?r.criadoEm.toDate().toLocaleString('pt-BR'):''):c==='modalidade'?mod(r):r[c])).join(';')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out.join('\n')],{type:'text/csv'}));a.download='lista-de-espera.csv';a.click()}
-  function render(){const vs=vis();list.innerHTML=(rows.length?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+vs.map((r,i)=>{const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
+  /* visitas por dia (contadas na própria lista de espera) x cadastros do mesmo dia */
+  let visitas=[];
+  const diaDe=r=>{if(!r.criadoEm)return'';const d=r.criadoEm.toDate(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+  function painel(){if(!visitas.length)return'';
+    const lin=visitas.slice(0,14).map(v=>{const dia=v.id.replace('lista-',''),rs=rows.filter(r=>diaDe(r)===dia),on=rs.filter(r=>mod(r)==='online').length,an=rs.filter(r=>r.via||/^Anúncio/.test(r.origem||'')).length;
+      return '<tr><td>'+dia.split('-').reverse().slice(0,2).join('/')+'</td><td>'+(v.total||0)+'</td><td>'+(v.online||0)+'</td><td>'+(v.anuncio||0)+'</td><td>'+rs.length+'</td><td>'+on+'</td><td>'+an+'</td></tr>'}).join('');
+    return '<div class="box visitas"><p class="lbl">Visitas e cadastros por dia</p><div class="tab"><table><thead><tr><th>Dia</th><th>Visitas</th><th>Link online</th><th>Link do anúncio</th><th>Cadastros</th><th>Online</th><th>Do anúncio</th></tr></thead><tbody>'+lin+
+      '</tbody></table></div><p class="muted">Visitas contam uma vez por aparelho por dia. "Link do anúncio" só conta quem chegou pelo link com utm_source. Taxa de conversão = cadastros ÷ visitas.</p></div>'}
+  function render(){const vs=vis();list.innerHTML=painel()+(rows.length?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+vs.map((r,i)=>{const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
     return '<article class="box item"><p class="lbl">#'+(vs.length-i)+' · '+(r.criadoEm?esc(r.criadoEm.toDate().toLocaleString('pt-BR')):'')+'</p><h2>'+esc(r.nome)+'<span class="tag'+(on?' on':'')+'">'+(on?'Online':'Presencial')+'</span></h2><dl>'+
-      '<dt>Nascimento</dt><dd>'+esc((r.nascimento||'').split('-').reverse().join('/'))+'</dd>'+
+      (r.nascimento?'<dt>Nascimento</dt><dd>'+esc(r.nascimento.split('-').reverse().join('/'))+'</dd>':'')+
       '<dt>WhatsApp</dt><dd><a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+esc(r.whatsapp)+'</a></dd>'+
       (r.instagram?'<dt>Instagram</dt><dd><a href="https://instagram.com/'+esc(r.instagram.replace('@',''))+'" target="_blank" rel="noopener">'+esc(r.instagram)+'</a></dd>':'')+
-      '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd><dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd><dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
-      (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>'+
-      (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd></dl>'+
+      '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd>'+(r.ritmo?'<dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd>':'')+'<dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
+      (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
+      (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}).join('');
     list.querySelectorAll('.filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
     list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta para sempre?'))return;await db.collection('interessadas').doc(b.dataset.id).delete()})}
@@ -80,6 +90,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     if(!admin&&!conselho){st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
     st.innerHTML='<div class="row"><span id="cnt" class="muted"></span><button class="btn" id="dl">Baixar planilha (CSV)</button><button class="btn ghost" id="out">Sair</button></div>';
     $('out').onclick=()=>auth.signOut();$('dl').onclick=csv;
+    db.collection('visitas').get().then(s=>{visitas=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(v=>/^lista-/.test(v.id)).sort((a,b)=>a.id<b.id?1:-1);render()}).catch(e=>console.warn('visitas',e));
     db.collection('interessadas').orderBy('criadoEm','desc').onSnapshot(s=>{rows=s.docs.map(d=>Object.assign({_id:d.id},d.data()));$('cnt').textContent=rows.length+' inscrições';render()},
       e=>{st.insertAdjacentHTML('beforeend','<p class="muted">Erro ao ler: '+esc(e.code)+'</p>')})});
 })();
