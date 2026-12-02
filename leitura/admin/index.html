@@ -83,6 +83,8 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
         <p class="muted small" style="margin:-8px 0 0" id="formD">As porcentagens começam do zero e o livro atual vai para os meses anteriores, com as porcentagens guardadas.</p>
         <label>Título<input type="text" id="titulo" maxlength="120" required></label>
         <label>Autora ou autor<input type="text" id="autor" maxlength="120"></label>
+        <label id="antigaL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="antiga" style="width:auto"> É uma leitura antiga, que já terminou</label>
+        <label id="quandoL" hidden>Mês em que foi lida<input type="month" id="quando" min="2024-01"></label>
         <label>Mês<input type="text" id="mes" maxlength="40" placeholder="dezembro de 2026"></label>
         <div class="field">Capa <small class="muted" style="font-weight:400">Opcional. Uma foto ou imagem da capa.</small>
           <div class="preview"><img id="capaPrev" alt="" hidden><input type="file" id="capa" accept="image/*"></div>
@@ -244,6 +246,7 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
     function modo(ed){editando=ed;
       $('formT').textContent=ed?'Corrigir o livro atual':'Começar um novo livro do mês';
       $('formD').textContent=ed?'Só muda os dados do livro. As porcentagens continuam como estão.':'As porcentagens começam do zero e o livro atual vai para os meses anteriores, com as porcentagens guardadas.';
+      $('antiga').checked=false;$('antigaL').hidden=!!ed;$('quandoL').hidden=true;
       $('salvarLivro').textContent=ed?'Salvar correção':'Começar novo livro do mês';$('cancelar').hidden=!ed;
       if(ed&&atual){$('titulo').value=atual.titulo||'';$('autor').value=atual.autor||'';$('mes').value=atual.mes||'';setCapa(atual.capa||null)}
       else{$('livroF').reset();$('mes').value=mesAgora();setCapa(null)}}
@@ -259,9 +262,27 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
         setCapa(d)}
       catch(e){toast('Não consegui abrir essa imagem. Tente outra.');setCapa(null)}};
 
+    const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    /* leitura antiga: entra no histórico com a data do mês escolhido, sem virar o livro do mês */
+    $('antiga').onchange=()=>{const on=$('antiga').checked;$('quandoL').hidden=!on;
+      $('formT').textContent=on?'Adicionar uma leitura antiga':'Começar um novo livro do mês';
+      $('formD').textContent=on?'Vai para os meses anteriores e para a Estante. O livro do mês atual não muda.':'As porcentagens começam do zero e o livro atual vai para os meses anteriores, com as porcentagens guardadas.';
+      $('salvarLivro').textContent=on?'Adicionar leitura antiga':'Começar novo livro do mês'};
+    $('quando').onchange=()=>{const q=$('quando').value;if(q&&!$('mes').value.trim()){const [y,m]=q.split('-').map(Number);$('mes').value=MESES[m-1]+' de '+y}};
+    async function salvarAntiga(v){const q=$('quando').value;if(!q){toast('Escolha o mês em que foi lida');return}
+      const [y,m]=q.split('-').map(Number),d=new Date(y,m-1,1,12);
+      const ini=atual&&atual.inicio&&atual.inicio.toDate?atual.inicio.toDate():null;
+      if(ini&&d>=ini){toast('Esse mês não é anterior ao livro do mês atual. Para começar um livro novo, desmarque "leitura antiga".');return}
+      if(!v.mes)v.mes=MESES[m-1]+' de '+y;
+      v.inicio=firebase.firestore.Timestamp.fromDate(d);
+      const b=$('salvarLivro');b.disabled=true;
+      try{await db.collection('leituras').add(v);toast('Leitura antiga adicionada');$('titulo').value='';$('autor').value='';$('mes').value='';$('quando').value='';setCapa(null)}
+      catch(e){console.warn(e);toast('Não foi possível salvar: '+e.code)}
+      b.disabled=false}
     $('livroF').onsubmit=async ev=>{ev.preventDefault();
       const v={titulo:$('titulo').value.trim(),autor:$('autor').value.trim(),mes:$('mes').value.trim(),capa:capa||''};
       if(!v.titulo){toast('Escreva o título');return}
+      if(!editando&&$('antiga').checked)return salvarAntiga(v);
       if(!editando&&atual&&!confirm('Começar "'+v.titulo+'" como novo livro do mês? As porcentagens de "'+(atual.titulo||'')+'" ficam guardadas no histórico.'))return;
       const b=$('salvarLivro');b.disabled=true;
       try{if(editando&&atual){await db.collection('leituras').doc(atual._id).update(v);toast('Livro corrigido')}
