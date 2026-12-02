@@ -194,8 +194,6 @@ html{scroll-behavior:smooth}
 .nav ul a:hover,.nav ul a:focus-visible{background:rgba(201,182,242,.14);outline:none}
 .nav ul a.hl{background:linear-gradient(180deg,#e1d2ff,var(--lilac));color:var(--night);text-align:center;margin-top:8px;border-radius:999px}
 
-/* vagas ao lado da arte, em telas largas */
-@media (min-width:1100px) and (orientation:landscape){#vagas{width:440px;align-self:center;left:min(26vw,400px)}}
 
 
 /* ---------- profundidade e 3D ---------- */
@@ -221,7 +219,7 @@ html{scroll-behavior:smooth}
 }
 @media (min-width:900px){
   .wrap{max-width:940px;gap:30px}
-  .wrap>#vagas,.wrap>#links,.wrap>footer{width:600px;align-self:center}
+  .wrap>footer{width:600px;align-self:center}
   .panel{padding:30px 34px}
   h2{font-size:30px}
   #leitura .current,#leitura-online .current{grid-template-columns:200px 1fr;gap:30px}
@@ -235,7 +233,18 @@ html{scroll-behavior:smooth}
   .acts.cards .ic{width:42px;height:42px}
   .acts.cards .ic svg{width:22px;height:22px}
 }
-@media (min-width:1100px) and (orientation:landscape){.wrap>#vagas{width:440px}}
+/* computador: tudo centralizado e largo (no celular continua estreito) */
+@media (min-width:900px){
+  .wrap>#vagas{width:auto;align-self:stretch;display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+  #vagas>.eyebrow,#vagas>h2,#vagas>.nota{grid-column:1/-1}
+  #vagas .turma{display:flex;flex-direction:column;padding:4px 0 18px;border-top:0}
+  #vagas .turma+.turma{border-left:1px solid var(--line);padding-left:36px}
+  #vagas .turma .btns{margin-top:auto;padding-top:14px}
+  .wrap>#links{width:auto;align-self:stretch}
+  #links .btns{flex-direction:row;flex-wrap:wrap}
+  #links .btns .btn{flex:1 1 220px}
+}
+@media (min-width:1200px){.wrap{max-width:1120px}}
 
 /* faixa panorâmica com luzes */
 .band .glow{width:5%}
