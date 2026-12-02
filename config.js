@@ -15,4 +15,4 @@ window.ARC_WHATS = "5567981215910";
 // Sprint aberto para visitantes (/sprint-aberto/): todo último sábado do mês, sem ranking.
 // hora = horário de Brasília. sala = link opcional de uma chamada de vídeo (Meet, por exemplo) para a prosa; vazio = sem botão.
 // pular = meses sem sprint aberto, no formato 'AAAA-MM' (ex.: ['2026-12']).
-window.ARC_SPRINT_ABERTO = { hora: 20, minuto: 0, sala: "", pular: [] };
+window.ARC_SPRINT_ABERTO = { hora: 20, minuto: 0, sala: "", pular: ["2026-12"] };
