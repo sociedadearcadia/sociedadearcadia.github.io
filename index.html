@@ -340,6 +340,7 @@ html{scroll-behavior:smooth}
     <li><a href="#sobre">O clube</a></li>
     <li><a href="#leitura">Leitura atual presencial</a></li>
     <li id="menu-leitura-online" hidden><a href="#leitura-online">Leitura atual online</a></li>
+    <li id="menu-estante" hidden><a href="#estante">Nossa estante</a></li>
     <li><a href="#atividades">O que fazemos</a></li>
     <li><a href="#vagas">Inscrições</a></li>
     <li><a href="/integrantes/">Área das integrantes presencial <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
@@ -491,6 +492,13 @@ html{scroll-behavior:smooth}
         <p class="muted em-breve">A primeira leitura será escolhida por votação em dezembro e aparece aqui.</p>
       </div>
     </div>
+  </section>
+
+  <section class="panel reveal" id="estante" hidden>
+    <p class="eyebrow">Já lemos</p>
+    <h2>Nossa estante</h2>
+    <p class="muted">Os livros do mês que o clube já leu, do mais recente ao mais antigo.</p>
+    <div id="estanteLista"></div>
   </section>
 
   <section class="panel reveal" id="atividades">
@@ -725,6 +733,20 @@ document.querySelectorAll('[data-ic]').forEach(e=>{if(window.ARC_ICONE)e.innerHT
   }
   const ir=()=>{turma('/config.js','#leitura','presencial');turma('/online/config.js','#leitura-online','online')};
   if('requestIdleCallback' in window)requestIdleCallback(ir,{timeout:2500});else setTimeout(ir,1200);
+})();
+</script>
+<script>
+/* Nossa estante: livros do mês já lidos (de /leitura/admin), carregados só quando a pessoa chega perto da parte de baixo */
+(function(){
+  let foi=false;
+  const ir=()=>{if(foi)return;foi=true;const s=document.createElement('script');s.src='/estante-publica.js';
+    s.onload=()=>ARC_ESTANTE_PUBLICA(document.getElementById('estanteLista'),{aoCarregar(n){if(!n)return;
+      const el=document.getElementById('estante');el.hidden=false;document.getElementById('menu-estante').hidden=false}});
+    document.body.appendChild(s)};
+  const alvo=document.getElementById('atividades');
+  if(alvo&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ir()}},{rootMargin:'900px 0px'});io.observe(alvo)}
+  else setTimeout(ir,2500);
+  if(location.hash==='#estante')ir();
 })();
 </script>
 </body>

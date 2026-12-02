@@ -21,3 +21,15 @@
 .dar button:active{transform:scale(1.2)}
 .dar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
 .dar[aria-disabled=true] button{opacity:.45}
+
+/* sua leitura de livros anteriores */
+.leu{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.leu .situ button{font-size:12.5px;padding:6px 10px}
+.leu .situ[aria-disabled=true] button{opacity:.45}
+.leu .ate{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--cream)}
+.leu select{font:600 14px var(--body);color:var(--cream);background:rgba(23,15,51,.7);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.grupoLeu{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.grupoLeu a{color:var(--lilac)}
+.leu .ate{flex-direction:row;justify-content:flex-start;text-align:left;font-weight:600}
+.leu .ate select{width:auto;flex:none}
+.lv .semcapa,.lv .cover{align-self:flex-start}

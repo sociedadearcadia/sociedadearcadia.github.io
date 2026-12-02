@@ -64,6 +64,9 @@
         </div>
         <div class="quick" id="quick"><button type="button" data-v="0">0%</button><button type="button" data-v="25">25%</button><button type="button" data-v="50">50%</button><button type="button" data-v="75">75%</button><button type="button" data-v="100">Terminei</button></div>
       </div>
+      <div class="field" id="situF">Situação <small class="muted" style="font-weight:400">Se parou de ler, marque aqui. A porcentagem fica onde você parou.</small>
+        <div class="situ" id="situ" role="group" aria-label="Situação da leitura"><button type="button" data-f="" aria-pressed="true">Estou lendo</button><button type="button" data-f="nao-conclui" aria-pressed="false">Não concluí</button><button type="button" data-f="abandonei" aria-pressed="false">Abandonei</button></div>
+      </div>
       <button class="btn wide" id="salvar" type="submit">Salvar minha leitura</button>
       <button class="btn ghost wide" id="stories" type="button">✦ Gerar imagem para os stories</button>
     </form>
@@ -81,6 +84,7 @@
 
   <section class="panel" id="anteriores" hidden>
     <p class="lbl">Meses anteriores</p>
+    <p class="muted small" style="margin:4px 0 10px">Para marcar quanto você leu de um livro anterior e dar sua nota, use a <a href="/online/estante/">Estante do clube</a>.</p>
     <div id="histList"></div>
   </section>
 
@@ -134,6 +138,13 @@
   $('menos').onclick=()=>{mexeu=true;setPct(+r.value-1)};$('mais').onclick=()=>{mexeu=true;setPct(+r.value+1)};
   $('quick').onclick=e=>{const b=e.target.closest('button');if(b){mexeu=true;setPct(b.dataset.v)}};
   setPct(0);
+  /* situação: '' = lendo (ou terminou, se 100%), 'nao-conclui', 'abandonei' */
+  const FIM={'nao-conclui':'não concluiu','abandonei':'abandonou'},FIMZ={'nao-conclui':'não concluí','abandonei':'abandonei'};
+  let fim='';
+  function setFim(v){fim=v||'';$('situ').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===fim)))}
+  $('situ').onclick=e=>{const b=e.target.closest('button');if(b){mexeu=true;setFim(b.dataset.f)}};
+  r.addEventListener('input',()=>{if(+r.value>=100)setFim('')});
+  $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.v>=100)setFim('')});
 
   /* Firebase */
   const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
@@ -169,7 +180,7 @@
     if(!novo){livro=null;$('semLivro').textContent='O livro do mês ainda não foi definido.';$('semLivro').hidden=false;$('book').hidden=true;$('media').hidden=true;$('minha').hidden=true;$('grupo').hidden=true}
     else{
       if(!livro||livro._id!==novo._id){if(offProg)offProg();prog={};
-        offProg=db.collection('leituras').doc(novo._id).collection('progresso').onSnapshot(p=>{prog={};p.docs.forEach(d=>prog[d.id]=d.data());if(!mexeu&&sel.value){const q=prog[slug(sel.value)];setPct(q?q.pct:0)}render()},e=>console.warn(e))}
+        offProg=db.collection('leituras').doc(novo._id).collection('progresso').onSnapshot(p=>{prog={};p.docs.forEach(d=>prog[d.id]=d.data());if(!mexeu&&sel.value){const q=prog[slug(sel.value)];setPct(q?q.pct:0);setFim(q&&q.fim||'')}render()},e=>console.warn(e))}
       livro=novo;$('semLivro').hidden=true;$('book').hidden=false;$('minha').hidden=false;$('grupo').hidden=false;$('media').hidden=false;
       $('mes').textContent='Livro do mês'+(livro.mes?' · '+livro.mes:'');
       $('titulo').textContent=livro.titulo||'';$('autor').textContent=livro.autor||'';
@@ -178,23 +189,23 @@
     $('anteriores').hidden=!hist.length;renderHist();
   },e=>{console.warn(e);$('semLivro').textContent='Não foi possível carregar agora. Tente recarregar a página.'});
 
-  sel.addEventListener('change',()=>{mexeu=false;const p=prog[slug(sel.value)];setPct(p?p.pct:0);render()});
+  sel.addEventListener('change',()=>{mexeu=false;const p=prog[slug(sel.value)];setPct(p?p.pct:0);setFim(p&&p.fim||'');render()});
 
   function linhas(){return MEMBROS.map(n=>({n,p:prog[slug(n)]||null}))}
   function render(){if(!livro)return;
     const ls=linhas(),feitas=ls.filter(x=>x.p);
     const media=feitas.length?Math.round(feitas.reduce((a,x)=>a+x.p.pct,0)/feitas.length):0;
     $('mediaV').textContent=media+'%';$('mediaB').style.width=media+'%';
-    const fim=feitas.filter(x=>x.p.pct>=100).length;
-    $('mediaN').textContent=feitas.length+' de '+MEMBROS.length+' atualizaram'+(fim?' · '+fim+(fim>1?' terminaram':' terminou'):'');
+    const term=feitas.filter(x=>x.p.pct>=100).length,parou=feitas.filter(x=>x.p.pct<100&&FIM[x.p.fim]).length;
+    $('mediaN').textContent=feitas.length+' de '+MEMBROS.length+' atualizaram'+(term?' · '+term+(term>1?' terminaram':' terminou'):'')+(parou?' · '+parou+(parou>1?' pararam':' parou'):'');
     const eu=slug(sel.value);
     const ord=ls.slice().sort((a,b)=>(b.p?b.p.pct:-1)-(a.p?a.p.pct:-1));
     $('people').innerHTML=ord.map(x=>{const v=x.p?x.p.pct:0;
-      return '<li class="'+(x.p?'':'none ')+(slug(x.n)===eu?'me':'')+'"><span class="n">'+esc(x.n)+(x.p?'<span class="w">'+quando(x.p.em)+'</span>':'')+'</span><span class="v">'+(x.p?v+'%'+(v>=100?' ✓':''):'—')+'</span><div class="bar"><i style="width:'+v+'%"></i></div></li>'}).join('');
+      return '<li class="'+(x.p?'':'none ')+(slug(x.n)===eu?'me':'')+'"><span class="n">'+esc(x.n)+(x.p?'<span class="w">'+quando(x.p.em)+'</span>':'')+'</span><span class="v">'+(x.p?v+'%'+(v>=100?' ✓':''):'—')+(x.p&&v<100&&FIM[x.p.fim]?'<span class="fimTag">'+FIM[x.p.fim]+'</span>':'')+'</span><div class="bar"><i style="width:'+v+'%"></i></div></li>'}).join('');
     $('zap').href='https://wa.me/?text='+encodeURIComponent(texto())}
   function texto(){
     const t=['📚 Atualização de leitura'+(livro.mes?' · '+livro.mes:''),(livro.titulo||'')+(livro.autor?' · '+livro.autor:''),''];
-    linhas().forEach(x=>t.push(x.n+': '+(x.p?x.p.pct+'%'+(x.p.pct>=100?' ✅':''):'')));
+    linhas().forEach(x=>t.push(x.n+': '+(x.p?x.p.pct+'%'+(x.p.pct>=100?' ✅':FIM[x.p.fim]?' ('+FIM[x.p.fim]+')':''):'')));
     t.push('','Atualize em sociedadearcadia.com.br/online/leitura');return t.join('\n')}
   async function copiar(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
     const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);
@@ -206,8 +217,10 @@
   $('f').onsubmit=async ev=>{ev.preventDefault();if(!livro)return;
     if(!sel.value){toast('Escolha seu nome primeiro');sel.focus();return}
     const b=$('salvar');b.disabled=true;
-    try{await db.collection('leituras').doc(livro._id).collection('progresso').doc(slug(sel.value)).set({nome:sel.value,pct:+r.value,em:firebase.firestore.FieldValue.serverTimestamp()});
-      LS.set('leituraNome',sel.value);toast(+r.value>=100?'Parabéns por terminar! ✨':'Leitura salva')}
+    const v={nome:sel.value,pct:+r.value,em:firebase.firestore.FieldValue.serverTimestamp()};
+    if(fim&&v.pct<100)v.fim=fim;
+    try{await db.collection('leituras').doc(livro._id).collection('progresso').doc(slug(sel.value)).set(v);
+      LS.set('leituraNome',sel.value);toast(v.pct>=100?'Parabéns por terminar! ✨':v.fim?'Salvo: '+FIMZ[v.fim]+' em '+v.pct+'%':'Leitura salva')}
     catch(e){console.warn(e);toast('Não foi possível salvar. Tente de novo.')}
     b.disabled=false};
 
@@ -218,7 +231,7 @@
       try{if(!abertos[id]){const s=await db.collection('leituras').doc(id).collection('progresso').get();abertos[id]={};s.docs.forEach(x=>abertos[id][x.id]=x.data())}
         const ps=abertos[id],ls=MEMBROS.map(n=>({n,p:ps[slug(n)]})).filter(x=>x.p).sort((a,b)=>b.p.pct-a.p.pct);
         const m=ls.length?Math.round(ls.reduce((a,x)=>a+x.p.pct,0)/ls.length):0;
-        box.innerHTML='<p class="muted small" style="margin:0">Média final '+m+'% · '+ls.length+' atualizaram</p><ul class="people">'+ls.map(x=>'<li><span class="n">'+esc(x.n)+'</span><span class="v">'+x.p.pct+'%</span><div class="bar"><i style="width:'+x.p.pct+'%"></i></div></li>').join('')+'</ul>'}
+        box.innerHTML='<p class="muted small" style="margin:0">Média final '+m+'% · '+ls.length+' atualizaram</p><ul class="people">'+ls.map(x=>'<li><span class="n">'+esc(x.n)+'</span><span class="v">'+x.p.pct+'%'+(x.p.pct<100&&FIM[x.p.fim]?'<span class="fimTag">'+FIM[x.p.fim]+'</span>':'')+'</span><div class="bar"><i style="width:'+x.p.pct+'%"></i></div></li>').join('')+'</ul>'}
       catch(e){box.innerHTML='<p class="muted small">Não foi possível carregar.</p>'}}))}
 })();
 </script>

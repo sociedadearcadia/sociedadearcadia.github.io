@@ -392,8 +392,8 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
       try{if(!cache[id]){const s=await db.collection('leituras').doc(id).collection('progresso').get();cache[id]=s.docs.map(x=>Object.assign({_id:x.id},x.data()))}
         const ls=cache[id].slice().sort((a,b)=>b.pct-a.pct);const m=ls.length?Math.round(ls.reduce((a,x)=>a+x.pct,0)/ls.length):0;
         const h=hist.find(x=>x._id===id)||{};
-        box.innerHTML=(h.autor?'<p class="muted small" style="margin:0">'+esc(h.autor)+'</p>':'')+'<p class="small" style="margin:0">Média final <b>'+m+'%</b> · '+ls.length+' atualizaram · '+ls.filter(x=>x.pct>=100).length+' terminaram</p>'+
-          '<ul class="people">'+ls.map(x=>'<li><span class="n">'+esc(x.nome)+'</span><span class="v">'+x.pct+'%</span><div class="bar"><i style="width:'+x.pct+'%"></i></div></li>').join('')+'</ul>'+
+        box.innerHTML=(h.autor?'<p class="muted small" style="margin:0">'+esc(h.autor)+'</p>':'')+'<p class="small" style="margin:0">Média final <b>'+m+'%</b> · '+ls.length+' atualizaram · '+ls.filter(x=>x.pct>=100).length+' terminaram'+(()=>{const n=ls.filter(x=>x.pct<100&&x.fim==='nao-conclui').length,a=ls.filter(x=>x.pct<100&&x.fim==='abandonei').length;return (n?' · '+n+' não concluíram':'')+(a?' · '+a+' abandonaram':'')})()+'</p>'+
+          '<ul class="people">'+ls.map(x=>'<li><span class="n">'+esc(x.nome)+'</span><span class="v">'+x.pct+'%'+(x.pct<100&&x.fim?' <small style="color:#f0b6d0">'+(x.fim==='abandonei'?'abandonou':'não concluiu')+'</small>':'')+'</span><div class="bar"><i style="width:'+x.pct+'%"></i></div></li>').join('')+'</ul>'+
           '<button class="del" type="button" data-del="'+esc(id)+'" style="align-self:flex-start">Apagar este livro do histórico</button>';
         box.querySelector('[data-del]').onclick=async()=>{if(!confirm('Apagar "'+(h.titulo||'')+'" e as porcentagens dele para sempre?'))return;
           try{const b=db.batch();cache[id].forEach(x=>b.delete(db.collection('leituras').doc(id).collection('progresso').doc(x._id)));b.delete(db.collection('leituras').doc(id));await b.commit();toast('Apagado')}

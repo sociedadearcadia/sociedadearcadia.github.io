@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/fx.css">
 <link rel="stylesheet" href="/leitura/leitura.css">
 <style>
-/* Visita guiada: só imagens de exemplo. Esta página não usa o Firebase e não tem links para as páginas de verdade. */
+/* Visita guiada: só imagens de exemplo, menos a "Nossa estante", que mostra os livros do mês de verdade (só leitura, sem notas nem nomes). Não tem links para as páginas de verdade. */
 .aviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(232,201,138,.12);border:1px dashed rgba(232,201,138,.6);color:var(--cream);font-size:14px;line-height:1.45;margin:14px 0 0}
 .aviso b{color:#e8c98a}
 .grupo{display:flex;flex-direction:column;gap:10px}
@@ -66,8 +66,14 @@
         <h1>O site por dentro</h1>
       </div>
       <p class="muted" style="text-align:center;margin:12px 0 0">Estas são as páginas que as integrantes da Sociedade Arcádia usam. Toque em uma página para ver como ela é.</p>
-      <p class="aviso"><span aria-hidden="true">✦</span><span><b>Tudo aqui é exemplo.</b> Os nomes, números, respostas e datas foram inventados para a visita. Nada do que aparece aqui é do clube de verdade.</span></p>
+      <p class="aviso"><span aria-hidden="true">✦</span><span><b>As páginas da visita são exemplo.</b> Os nomes, números, respostas e datas foram inventados. Só a Nossa estante, logo abaixo, mostra os livros de verdade do clube.</span></p>
       <button class="btn wide comecar" type="button" id="comecar">Começar a visita</button>
+    </section>
+    <section class="panel" id="estante" hidden>
+      <p class="lbl">De verdade</p>
+      <h2 style="margin:4px 0 6px">Nossa estante</h2>
+      <p class="muted" style="margin:0 0 16px">Esta parte não é exemplo: são os livros do mês que o clube já leu, do mais recente ao mais antigo.</p>
+      <div id="estanteLista"></div>
     </section>
     <div id="grupos" style="display:flex;flex-direction:column;gap:16px"></div>
   </div>
@@ -96,6 +102,8 @@
 <script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
 <script src="/fx.js"></script>
 <script src="/icones.js"></script>
+<script src="/estante-publica.js"></script>
+<script>ARC_ESTANTE_PUBLICA(document.getElementById('estanteLista'),{aoCarregar(n){if(n)document.getElementById('estante').hidden=false}})</script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -116,16 +124,16 @@
     {t:'Leitura do mês',itens:[
       {id:'leitura',ic:'livro',n:'Atualização de leitura',d:'Quanto você já leu do livro do mês',
         tx:'Cada integrante marca a porcentagem que já leu. O grupo vê a média e a leitura de cada uma.',
-        li:['Gera uma imagem pronta para os stories.','Guarda o histórico dos meses anteriores.','Tem um botão para mandar a listinha no WhatsApp.']},
+        li:['Quem parou de ler marca "Não concluí" ou "Abandonei".','Gera uma imagem pronta para os stories.','Guarda o histórico dos meses anteriores.','Tem um botão para mandar a listinha no WhatsApp.']},
       {id:'questionario',ic:'pergunta',n:'Questionário do mês',d:'Perguntas sobre o livro do mês',
         tx:'Perguntas de múltipla escolha e abertas sobre o livro. Cada integrante responde uma vez.',
         li:['As respostas certas aparecem só quando a administração libera.','Vale ponto na Arcadiana do Ano.']},
       {id:'cartas',ic:'lacre',n:'Cartas Seladas',d:'Lacre sua teoria sobre o livro e abra junto com todas',
         tx:'Antes de terminar o livro, cada uma escreve uma teoria e lacra a carta. Ninguém lê antes do dia marcado.',
         li:['Aparece quem já lacrou, mas não o que escreveu.','No dia combinado todas as cartas abrem juntas.']},
-      {id:'estante',ic:'estrela',n:'Estante do clube',d:'Livros já lidos e a nota de cada um',
-        tx:'Todos os livros que o clube já leu, com a nota média do grupo de 1 a 5 estrelas.',
-        li:['Ninguém vê a nota de cada uma, só a média.','Dá para mudar a própria nota depois.']},
+      {id:'estante',ic:'estrela',n:'Estante do clube',d:'Livros já lidos, a nota e quanto cada uma leu',
+        tx:'Todos os livros que o clube já leu, com a nota média do grupo de 1 a 5 estrelas. Em cada livro anterior, a integrante marca se terminou, não concluiu ou abandonou.',
+        li:['Ninguém vê a nota de cada uma, só a média.','Dá para mudar a própria nota depois.','Quem não terminou marca até onde leu.']},
       {id:'votacao',ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',
         tx:'Os livros sorteados ficam abertos para votação por alguns dias. Cada integrante vota uma vez.',
         li:['O resultado não aparece na página: o vencedor é revelado no encontro.']},
