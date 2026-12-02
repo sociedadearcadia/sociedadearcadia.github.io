@@ -78,7 +78,7 @@ body{margin:0;min-height:100vh;color:var(--cream);font-family:var(--body);font-s
 .skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:8;font:600 13px var(--body);color:var(--cream);background:rgba(23,15,51,.55);
   border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .scroll{text-shadow:0 0 10px rgba(12,4,22,.9),0 0 4px rgba(12,4,22,.9);position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;color:var(--lilac);font:600 13px var(--body);text-decoration:none;opacity:0;transition:opacity 1s;
-  display:flex;flex-direction:column;align-items:center;gap:2px}
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 16px 5px;border-radius:999px;background:rgba(20,6,38,.66);border:1px solid rgba(231,201,135,.35);color:#f3e6c4;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .scroll svg{width:22px;height:22px;animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(5px)}}
 .intro.done .scroll{opacity:.9}.intro.done .skip{display:none}
@@ -130,6 +130,7 @@ h3{font-family:var(--display);font-weight:600;font-size:18px;margin:0}
 .cover.vazia{display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#5b2d8f,#26123f 75%);animation:none}
 .cover.vazia .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid rgba(214,180,108,.55)}
 .cover.vazia .ic svg{width:28px;height:28px}
+.aviso-mes{display:flex;gap:10px;align-items:center;margin:4px 0 16px;padding:10px 14px;border:1px solid rgba(231,201,135,.35);border-radius:12px;background:rgba(231,201,135,.08);color:#f3e6c4;font-size:14px}.aviso-mes .ic svg{width:16px;height:16px}.aviso-mes .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid rgba(214,180,108,.55)}
 .em-breve{margin:10px 0 0!important;font-size:14px}
 
 /* atividades */
@@ -387,7 +388,8 @@ html{scroll-behavior:smooth}
 
   <section class="panel reveal" id="leitura">
     <p class="eyebrow">Leitura oficial de novembro</p>
-    <h2>Leitura atual do clube presencial</h2>
+    <h2>Leitura do clube presencial</h2>
+    <p class="aviso-mes"><span class="ic" data-ic="livro"></span>Leitura de dezembro: votação no dia 12. O livro aparece aqui depois.</p>
     <div class="current">
       <img class="cover" src="/capa-leitura-atual.webp" alt="Capa de Academia Arcana, de Elise Kova" width="349" height="527">
       <div>
