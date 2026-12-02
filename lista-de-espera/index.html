@@ -110,11 +110,13 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .fotos img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid rgba(214,180,108,.5);background:rgba(23,15,51,.6)}
 .fotos span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.3}
 .quem{display:flex;gap:16px;align-items:center;margin:20px 0 4px;padding:16px;border-radius:16px;border:1px solid rgba(214,180,108,.45);background:rgba(23,15,51,.55);text-align:left}
-.quem img{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,170,255,.35)}
+.quem img{flex:none;width:110px;height:110px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 18px rgba(232,170,255,.35)}
 .quem .lbl{margin:0}
 .quem h3{margin:2px 0 6px;font:italic 500 22px/1.2 var(--display);color:#fff}
 .quem p{margin:0 0 6px;font-size:14px;color:#e2d6ef;line-height:1.45}
-@media (max-width:480px){.quem{flex-direction:column;text-align:center}}
+.quem-foto{flex:none;margin:0;width:120px;text-align:center}.quem-foto figcaption{margin-top:6px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.quem .quem-sub{font-size:12.5px;color:#e8c98a;margin:-2px 0 10px}
+@media (max-width:480px){.quem{flex-direction:column;text-align:center}.quem p:not(.quem-sub):not(.lbl){text-align:left}.quem-foto{width:auto;max-width:240px}}
 @media (min-width:1000px){.fotos li{flex-basis:31%}.fotos li.largo{flex-basis:46%}.quem{max-width:760px;margin-left:auto;margin-right:auto}}
 /* Conheça nossas leituras */
 .leituras{border-radius:18px;padding:26px 18px 20px}
@@ -196,12 +198,14 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
           <li><img src="/lista-de-espera/encontros/mesa.webp" alt="Integrantes em volta de uma mesa durante um encontro" width="540" height="720" loading="lazy" decoding="async"><span>Debate em volta da mesa.</span></li>
         </ul>
         <div class="quem">
-          <img src="/lista-de-espera/encontros/bia.webp" alt="Foto da Bia Martinez" width="360" height="360" loading="lazy" decoding="async">
+          <figure class="quem-foto"><img src="/lista-de-espera/encontros/bia.webp" alt="Bia Martinez caracterizada como Helena Marino, de Alchemised" width="360" height="360" loading="lazy" decoding="async"><figcaption>Caracterizada como Helena Marino, de Alchemised, no encontro temático de fantasia</figcaption></figure>
           <div>
             <p class="lbl">Quem organiza</p>
             <h3>Bia Martinez</h3>
-            <p>Sou de Mato Grosso do Sul e leio romantasia, alta fantasia, dark academia e thriller psicológico. Amo O Senhor dos Anéis, Nárnia, Harry Potter (Corvinal), Trono de Vidro e Quarta Asa.</p>
-            <p>Participei de clubes do livro que me fizeram muito bem e quis criar um assim. Foi daí que nasceu a Sociedade Arcádia, onde hoje tenho amigas leitoras para surtar comigo a cada livro.</p>
+            <p class="quem-sub">Fundadora da Sociedade Arcádia · leitora e videomaker · Campo Grande, MS</p>
+            <p>Criei a Sociedade Arcádia em 2026 porque queria encontrar mulheres para conversar sobre livros: criar teorias, discutir personagens e ter com quem surtar logo depois de um capítulo marcante. O clube começou presencial, em Campo Grande, e agora chega ao online para quem mora em qualquer lugar.</p>
+            <p>Leio principalmente fantasia e romantasia, mas também thriller psicológico, mistério e true crime. Sou Potterhead da Corvinal, e os meus favoritos são Trono de Vidro, Harry Potter, Quarta Asa, Alchemised, As Crônicas de Nárnia e O Senhor dos Anéis.</p>
+            <p>No clube, ler continua sendo um prazer, não uma obrigação. Cada uma participa no próprio ritmo, e gostar ou não de um livro não faz ninguém ser mais ou menos leitora. E eu não estou lá só para organizar: também sou integrante e quero viver tudo isso junto com vocês.</p>
           </div>
         </div>
       </section>
