@@ -117,7 +117,14 @@
     db.collection('membros').doc(u.uid).get().then(function(d){
       if(d.exists){ls('membroOk',u.uid);return turma(d.data()).then(function(){box.remove();st.remove();liberar()})}
       ls('membroOk',null);
-      return db.collection('pedidosAcesso').doc(u.uid).get().then(function(p){p.exists?aguardando(u,p.data()):pedir(u,ls('foiMembro')===u.uid)})
+      /* a administração não precisa pedir acesso: entra como integrante aprovada na primeira visita */
+      return db.collection('admins').doc(u.uid).get().then(function(a){
+        if(!a.exists)return false;
+        var nome=String(u.displayName||u.email.split('@')[0]).slice(0,30);
+        return db.collection('membros').doc(u.uid).set({email:u.email,nome:nome,casa:'',desejos:'',em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()})
+          .then(function(){ls('membroOk',u.uid);return turma({nome:nome}).then(function(){box.remove();st.remove();liberar()})}).then(function(){return true})
+      }).catch(function(){return false}).then(function(ok){if(ok)return;
+      return db.collection('pedidosAcesso').doc(u.uid).get().then(function(p){p.exists?aguardando(u,p.data()):pedir(u,ls('foiMembro')===u.uid)})})
     }).catch(function(e){console.warn(e);tela('<h2>Sem conexão</h2><p>Verifique a internet e recarregue a página.</p><button type="button" onclick="location.reload()">Recarregar</button>')})}
 
   (async function(){
