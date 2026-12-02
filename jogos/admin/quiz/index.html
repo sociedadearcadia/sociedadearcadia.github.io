@@ -87,14 +87,16 @@
     async function passo(dados){try{await ref.update(dados)}catch(e){console.warn(e);J.toast('Não foi possível: '+e.code)}}
     function proxima(){const i=q.idx+1;if(i>=q.perguntas.length)return passo({fase:'fim'});
       passo({fase:'pergunta',idx:i,revelada:-1,iniciouEm:FV.serverTimestamp()})}
+    /* regra fixa: pontos; desempate por mais acertos e depois menos tempo somado nos acertos */
+    const QUIZ_ORDEM=(a,b)=>b.p-a.p||(b.a||0)-(a.a||0)||(a.ms||0)-(b.ms||0)||a.n.localeCompare(b.n);
     async function revelar(){
       if(q.fase!=='pergunta')return;
       const c=certas[q.idx],P0=P(),ini=q.iniciouEm.toMillis();
-      const pts={};(q.placar||[]).forEach(x=>pts[x.u]={u:x.u,n:x.n,p:x.p});
-      jog.forEach(j=>{if(!pts[j.uid])pts[j.uid]={u:j.uid,n:j.nome,p:0}});
-      daVez().forEach(r=>{if(!pts[r.uid])pts[r.uid]={u:r.uid,n:r.nome,p:0};
-        if(r.r===c){const dt=Math.max(0,(r.em&&r.em.toMillis?r.em.toMillis():ini)-ini)/1000;pts[r.uid].p+=Math.max(500,Math.round(1000-500*dt/P0.t))}});
-      const placar=Object.values(pts).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)).slice(0,60);
+      const pts={};(q.placar||[]).forEach(x=>pts[x.u]={u:x.u,n:x.n,p:x.p,a:x.a||0,ms:x.ms||0});
+      jog.forEach(j=>{if(!pts[j.uid])pts[j.uid]={u:j.uid,n:j.nome,p:0,a:0,ms:0}});
+      daVez().forEach(r=>{if(!pts[r.uid])pts[r.uid]={u:r.uid,n:r.nome,p:0,a:0,ms:0};
+        if(r.r===c){const dt=Math.max(0,(r.em&&r.em.toMillis?r.em.toMillis():ini)-ini)/1000;const x=pts[r.uid];x.p+=Math.max(500,Math.round(1000-500*dt/P0.t));x.a++;x.ms+=Math.round(dt*1000)}});
+      const placar=Object.values(pts).sort(QUIZ_ORDEM).slice(0,60);
       await passo({fase:'resultado',revelada:c,placar})}
 
     function contar(){const n=$('nresp');if(n)n.textContent=daVez().length+' de '+jog.length+' responderam'}
@@ -105,7 +107,7 @@
       if(q.fase==='espera'){
         box.innerHTML=tit+'<div class="center stack"><h2 style="margin:0">Entrem no quiz!</h2><p>Abram <b>'+esc(LINK.replace(/^https?:\/\//,''))+'</b> no celular e escolham o nome.</p>'+
           '<div class="chips-n">'+(jog.length?jog.map(j=>'<span>'+esc(j.nome)+'</span>').join(''):'<span class="muted">Ninguém entrou ainda</span>')+'</div>'+
-          '<p class="muted small">'+jog.length+' na sala · '+tot+' perguntas</p><div class="rowb"><button class="btn" id="go">Começar</button><button class="btn ghost" id="novo">Trocar perguntas</button></div></div>';
+          '<p class="muted small">'+jog.length+' na sala · '+tot+' perguntas</p>'+J.regraQuiz(true)+'<div class="rowb"><button class="btn" id="go">Começar</button><button class="btn ghost" id="novo">Trocar perguntas</button></div></div>';
         $('go').onclick=proxima;$('novo').onclick=()=>{q=null;preparar()};return}
       if(q.fase==='pergunta'){const p=P();
         box.innerHTML=tit+'<p class="muted center small" style="margin:0">Pergunta '+(q.idx+1)+' de '+tot+'</p><p class="q">'+esc(p.p)+'</p><div class="contagem" id="cont"></div><div class="tempo"><i id="tb"></i></div>'+
@@ -124,7 +126,7 @@
         box.innerHTML=tit+'<div class="center"><p class="lbl">Fim do quiz</p><h2>Pódio</h2></div>'+
           (p.length?'<div class="podio">'+[1,0,2].filter(i=>p[i]).map(i=>'<div><p class="pos">'+(i+1)+'º</p><b>'+esc(p[i].n)+'</b><span>'+p[i].p+' pts</span></div>').join('')+'</div>':'<p class="center muted">Ninguém pontuou.</p>')+
           '<ul class="placar">'+p.slice(3).map(x=>'<li><b>'+esc(x.n)+'</b><span>'+x.p+'</span></li>').join('')+'</ul>'+
-          (p.length?'<div class="form stack" style="margin-top:16px"><label>Prêmio da vencedora (opcional)<input type="text" id="premio" maxlength="120" placeholder="Ex.: marcador da Arcádia"></label><button class="btn wide ghost" id="pub">Publicar a vencedora em “Quem ganhou”</button></div>':'')+
+          (p.length>1&&QUIZ_ORDEM(p[0],Object.assign({},p[1],{n:p[0].n}))===0?'<p class="center" style="margin:12px 0 0"><b>Empate total no 1º lugar.</b> Desempate no <a href="/jogos/admin/sorteio/" target="_blank" rel="noopener">Sorteio na tela</a>.</p>':'')+(p.length?'<div class="form stack" style="margin-top:16px"><label>Prêmio da vencedora (opcional)<input type="text" id="premio" maxlength="120" placeholder="Ex.: marcador da Arcádia"></label><button class="btn wide ghost" id="pub">Publicar a vencedora em “Quem ganhou”</button></div>':'')+
           '<div class="rowb" style="margin-top:12px"><button class="btn" id="novo">Novo quiz</button></div>';
         if(p.length)setTimeout(J.brilho,200);
         $('novo').onclick=()=>{q=null;preparar()};

@@ -178,9 +178,12 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         <label class="presencial">Alergias ou restrições alimentares <small>Opcional, para os encontros com comida</small><input id="alergia" maxlength="300"></label>
         </fieldset>
 
-        <fieldset class="par"><legend>Fotos e vídeos</legend>
-        <div class="q"><span class="ql">Você autoriza aparecer em fotos e vídeos dos encontros nas redes do clube?</span>
+        <fieldset class="par"><legend>Uso de imagem e nome</legend>
+        <p class="aviso">O clube só publica fotos, vídeos ou o seu nome com a sua autorização. Você pode mudar de ideia quando quiser: é só avisar a administração.</p>
+        <div class="q"><span class="ql">Você autoriza aparecer em fotos, vídeos e prints dos encontros publicados no Instagram e no site do clube?</span>
           <div class="chips" data-name="imagem" data-one><button type="button" class="chip">Sim, autorizo</button><button type="button" class="chip">Prefiro não aparecer</button></div></div>
+        <div class="q"><span class="ql">Se você ganhar um sorteio, quiz ou prêmio, autoriza que o seu primeiro nome apareça na página Quem ganhou do site e no Instagram do clube?</span>
+          <div class="chips" data-name="nomePublico" data-one><button type="button" class="chip">Sim, autorizo</button><button type="button" class="chip">Prefiro não</button></div></div>
         </fieldset>
 
         <fieldset><legend>Confirmações</legend>
@@ -264,7 +267,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       if(!pick(n).length)return bad(chipsEl(n),msg);
     if(!v('motivo'))return bad($('motivo'),'Conte o que fez você querer participar.');
     if(!v('valer'))return bad($('valer'),'Conte o que faz um clube valer a pena.');
-    for(const [n,msg] of [['origem','Conte como conheceu o clube.'],['encontros','Responda sobre os encontros.'],['horarios','Marque pelo menos um dia e horário.'],['imagem','Responda sobre fotos e vídeos.']])
+    for(const [n,msg] of [['origem','Conte como conheceu o clube.'],['encontros','Responda sobre os encontros.'],['horarios','Marque pelo menos um dia e horário.'],['imagem','Responda sobre fotos e vídeos.'],['nomePublico','Responda sobre o seu nome em Quem ganhou.']])
       if(!pick(n).length)return bad(chipsEl(n),msg);
     const conf=[...document.querySelectorAll('.conf')].filter(visivel);
     const falta=conf.find(c=>!c.checked);if(falta)return bad(falta,'Marque todas as confirmações.');
@@ -275,7 +278,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       endereco:{cep:fora()?(v('cep')||'Exterior').slice(0,12):v('cep'),rua:v('rua'),numero:v('numero'),complemento:v('compl'),bairro:fora()?(v('bairro')||'Exterior'):v('bairro'),cidade:v('cidade'),referencia:v('ref')},
       generos,favoritos:v('fav'),cinco:v('cinco'),ritmo:pick('ritmo')[0],abandona:pick('abandona')[0],formato:pick('formato'),picante:pick('picante')[0],evita:v('evita'),
       motivo:$('motivo').value.trim(),valer:$('valer').value.trim(),origem:pick('origem')[0],encontros:pick('encontros')[0],horarios:pick('horarios'),
-      alergia:visivel($('alergia'))?v('alergia'):'',imagem:pick('imagem')[0]==='Sim, autorizo',confirmacoes:conf.map(c=>c.dataset.k),extra:$('extra').value.trim()}}
+      alergia:visivel($('alergia'))?v('alergia'):'',imagem:pick('imagem')[0]==='Sim, autorizo',nomePublico:pick('nomePublico')[0]==='Sim, autorizo',confirmacoes:conf.map(c=>c.dataset.k),extra:$('extra').value.trim()}}
   function celebrate(){const b=document.createElement('div');b.className='burst';
     for(let i=0;i<40;i++){const s=document.createElement('i'),a=i/40*6.283,r=120+Math.random()*160;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');b.appendChild(s)}
     document.body.appendChild(b);setTimeout(()=>b.remove(),1600)}

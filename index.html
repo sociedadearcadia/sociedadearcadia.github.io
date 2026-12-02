@@ -567,5 +567,29 @@ document.querySelectorAll('[data-ic]').forEach(e=>{if(window.ARC_ICONE)e.innerHT
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   els.forEach(e=>io.observe(e))})();
 </script>
+<script>
+/* Leitura atual: lida de publico/leituraAtual de cada turma (publicada em /leitura/admin). Se falhar, fica o texto fixo da página. */
+(function(){
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const txt=f=>f&&(f.stringValue!=null?f.stringValue:'');
+  async function turma(cfg,sel,nomeTurma){
+    try{const s=await (await fetch(cfg,{cache:'no-store'})).text();
+      const key=(s.match(/apiKey:\s*"([^"]+)"/)||[])[1],pid=(s.match(/projectId:\s*"([^"]+)"/)||[])[1];if(!key||!pid)return;
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/publico/leituraAtual?key='+key);if(!r.ok)return;
+      const f=(await r.json()).fields||{};const ti=txt(f.titulo);if(!ti)return;
+      const det=((f.detalhes&&f.detalhes.arrayValue&&f.detalhes.arrayValue.values)||[]).map(txt).filter(Boolean);
+      const capa=txt(f.capa),sin=txt(f.sinopse),aut=txt(f.autor),autT=txt(f.autoraTexto),autF=txt(f.autoraFoto),mes=txt(f.mes);
+      const el=document.querySelector(sel);if(!el)return;
+      el.innerHTML='<p class="eyebrow">'+(mes?'Leitura oficial de '+esc(mes.replace(/\s+de\s+\d{4}$/,'')):'Leitura oficial')+'</p><h2>Leitura atual do clube '+nomeTurma+'</h2>'+
+        '<div class="current">'+(capa?'<img class="cover" src="'+esc(capa)+'" alt="Capa de '+esc(ti)+(aut?', de '+esc(aut):'')+'">':'<div class="cover vazia" aria-hidden="true"></div>')+
+        '<div><strong class="t">'+esc(ti)+'</strong>'+(aut?'<span class="by">'+esc(aut)+'</span>':'')+(det.length?'<ul class="meta">'+det.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>':'')+'</div></div>'+
+        (sin?'<p class="synopsis">'+esc(sin)+'</p>':'')+
+        (autT?'<div class="author">'+(autF?'<img class="ph" src="'+esc(autF)+'" alt="Foto de '+esc(aut)+'" width="68" height="68">':'')+'<div><h3>Sobre a autora</h3><p class="muted">'+esc(autT)+'</p></div></div>':'');
+    }catch(e){}
+  }
+  const ir=()=>{turma('/config.js','#leitura','presencial');turma('/online/config.js','#leitura-online','online')};
+  if('requestIdleCallback' in window)requestIdleCallback(ir,{timeout:2500});else setTimeout(ir,1200);
+})();
+</script>
 </body>
 </html>

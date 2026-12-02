@@ -70,14 +70,14 @@ h1{font-family:Lora,serif;font-style:italic;font-weight:500;font-size:30px;margi
   function csv(){const cols=[['Enviado',r=>r.criadoEm?r.criadoEm.toDate().toLocaleString('pt-BR'):''],['Nome',r=>r.nome],['Chamar de',r=>r.apelido],['Nascimento',data],['Idade',idade],['WhatsApp',r=>r.whatsapp],['Instagram',r=>r.instagram],['E-mail',r=>r.email],
       ['CEP',r=>(r.endereco||{}).cep],['Rua',r=>(r.endereco||{}).rua],['Número',r=>(r.endereco||{}).numero],['Complemento',r=>(r.endereco||{}).complemento],['Bairro',r=>(r.endereco||{}).bairro],['Cidade',r=>(r.endereco||{}).cidade],['Referência',r=>(r.endereco||{}).referencia],
       ['Gêneros',r=>lista(r.generos)],['Favoritos',r=>r.favoritos],['Última 5 estrelas',r=>r.cinco],['Livros/mês',r=>r.ritmo],['Abandona',r=>r.abandona],['Formato',r=>lista(r.formato)],['Cenas picantes',r=>r.picante],['Não lê',r=>r.evita],
-      ['Por que entrou',r=>r.motivo],['Clube vale a pena',r=>r.valer],['Conheceu por',r=>r.origem],['Encontros',r=>r.encontros],['Dias e horários',r=>lista(r.horarios)],['Alergias',r=>r.alergia],['Fotos',r=>r.imagem?'Autoriza':'Não autoriza'],['Algo mais',r=>r.extra]];
+      ['Por que entrou',r=>r.motivo],['Clube vale a pena',r=>r.valer],['Conheceu por',r=>r.origem],['Encontros',r=>r.encontros],['Dias e horários',r=>lista(r.horarios)],['Alergias',r=>r.alergia],['Fotos',r=>r.imagem?'Autoriza':'Não autoriza'],['Nome em Quem ganhou',r=>r.nomePublico===false?'Não autoriza':r.nomePublico?'Autoriza':'Não respondeu'],['Algo mais',r=>r.extra]];
     const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const out=[cols.map(c=>q(c[0])).join(';')].concat(rows.map(r=>cols.map(c=>q(c[1](r))).join(';')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out.join('\n')],{type:'text/csv'}));a.download='ingresso.csv';a.click()}
   const dd=(t,v)=>v?'<dt>'+t+'</dt><dd>'+v+'</dd>':'';
   function render(){list.innerHTML=rows.length?rows.map((r,i)=>{const w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
     return '<article class="box item" data-i="'+i+'"><p class="lbl">'+(r.criadoEm?esc(r.criadoEm.toDate().toLocaleString('pt-BR')):'')+'</p>'+
-      '<h2>'+esc(r.nome)+(r.imagem?'':'<span class="tag nao">Sem fotos</span>')+'</h2>'+
+      '<h2>'+esc(r.nome)+(r.imagem?'':'<span class="tag nao">Sem fotos</span>')+(r.nomePublico===false?'<span class="tag nao">Sem nome</span>':'')+'</h2>'+
       '<h3>Contato</h3><dl>'+dd('Chamar de',esc(r.apelido))+dd('Nascimento',esc(data(r))+' ('+idade(r)+' anos)')+
         dd('WhatsApp','<a href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+esc(w)+'</a>')+
         dd('Instagram','<a href="https://instagram.com/'+esc(String(r.instagram||'').replace('@',''))+'" target="_blank" rel="noopener">'+esc(r.instagram)+'</a>')+
@@ -87,6 +87,7 @@ h1{font-family:Lora,serif;font-style:italic;font-weight:500;font-size:30px;margi
         dd('Como lê',esc(lista(r.formato)))+dd('Cenas picantes',esc(r.picante))+dd('Não lê',esc(r.evita))+'</dl>'+
       '<h3>Clube e encontros</h3><dl>'+dd('Por que entrou',esc(r.motivo))+dd('Clube vale a pena',esc(r.valer))+dd('Conheceu por',esc(r.origem))+dd('Encontros',esc(r.encontros))+
         dd('Dias e horários',esc(lista(r.horarios)))+dd('Alergias',esc(r.alergia))+dd('Fotos e vídeos',r.imagem?'Autoriza':'<b>Prefere não aparecer</b>')+
+        dd('Nome em Quem ganhou',r.nomePublico===false?'<b>Prefere não</b>':r.nomePublico?'Autoriza':'Não respondeu (formulário antigo)')+
         dd('Confirmou',esc((r.confirmacoes||[]).map(k=>CONF[k]||k).join(', ')))+dd('Algo mais',esc(r.extra))+'</dl>'+
       (podeApagar?'<button class="del" data-del="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}).join('')
     :'<div class="box"><p class="muted" style="margin:0">Nenhuma resposta ainda.</p></div>'}
