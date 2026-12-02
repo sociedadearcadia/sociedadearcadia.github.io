@@ -113,7 +113,7 @@ def ajustes(rel, t):
     t = ideias_online(rel, textos_online(t))
     # Quem ganhou é uma página pública só (fora de /online/); a administração online publica na turma online
     t = t.replace("u:'/vencedoras/admin/'", "u:'/vencedoras/admin/?turma=online'")
-    if rel.endswith('.html') and '/admin/' not in '/' + rel and not rel.startswith('ingresso/respostas/'):
+    if rel.endswith('.html') and '/admin/' not in '/' + rel and not rel.startswith(('ingresso/respostas/', 'lista-de-espera/respostas/')):
         t = com_acesso(t)
     if rel == 'hogwarts/hg.js':
         # turma online: o Salão faz parte do clube (sem senha nem código pessoal). A conta aprovada já identifica a integrante;
