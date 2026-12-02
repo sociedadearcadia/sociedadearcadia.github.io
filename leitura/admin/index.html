@@ -95,6 +95,22 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
       </form>
     </section>
 
+    <!-- página inicial do site: Leitura atual -->
+    <section class="panel" id="homeSec">
+      <p class="lbl">Página inicial do site</p>
+      <p style="margin:0;font-weight:700">Leitura atual na página inicial</p>
+      <p class="muted small" style="margin:4px 0 0">Título, autora e capa vêm do livro do mês. Complete o resto e publique: a página inicial muda sozinha.</p>
+      <form class="form" id="homeF" style="margin-top:12px">
+        <label>Detalhes <small class="muted" style="font-weight:400">Um por linha. Ex.: Livro 1 da série / Editora Arqueiro / 544 páginas</small><textarea id="hDet" rows="3" maxlength="300"></textarea></label>
+        <label>Sinopse <small class="muted" style="font-weight:400">Sem spoilers, até 900 letras</small><textarea id="hSin" rows="5" maxlength="900"></textarea></label>
+        <label>Sobre a autora<textarea id="hAut" rows="3" maxlength="500"></textarea></label>
+        <div class="field">Foto da autora <small class="muted" style="font-weight:400">Opcional</small>
+          <div class="preview"><img id="hFotoPrev" alt="" hidden style="width:68px;height:68px;border-radius:50%;object-fit:cover"><input type="file" id="hFoto" accept="image/*"></div>
+          <button type="button" class="del" id="hTiraFoto" hidden style="align-self:flex-start">Tirar a foto</button></div>
+        <div class="row"><button class="btn" type="submit" id="hPub">Publicar na página inicial</button><span class="muted small" id="hSt"></span></div>
+      </form>
+    </section>
+
     <!-- questionário de leitura -->
     <section class="panel" id="quizSec">
       <p class="lbl">Questionário de leitura</p>
@@ -252,6 +268,27 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
         else{v.inicio=FV.serverTimestamp();await db.collection('leituras').add(v);toast('Novo livro do mês salvo')}
         modo(false)}
       catch(e){console.warn(e);toast('Não foi possível salvar: '+e.code)}
+      b.disabled=false};
+
+    /* ---------- página inicial: Leitura atual (publico/leituraAtual, qualquer pessoa lê) ---------- */
+    let hFoto=null;const hRef=db.collection('publico').doc('leituraAtual');
+    function setFoto(d){hFoto=d;$('hFotoPrev').hidden=!d;if(d)$('hFotoPrev').src=d;$('hTiraFoto').hidden=!d;if(!d)$('hFoto').value=''}
+    $('hTiraFoto').onclick=()=>setFoto(null);
+    $('hFoto').onchange=async()=>{const f=$('hFoto').files[0];if(!f)return;
+      try{const url=URL.createObjectURL(f);const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+        const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=160;
+        c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(url);setFoto(c.toDataURL('image/jpeg',.82))}
+      catch(e){toast('Não consegui abrir essa imagem. Tente outra.');setFoto(null)}};
+    hRef.get().then(s=>{if(!s.exists)return;const h=s.data();
+      $('hDet').value=(h.detalhes||[]).join('\n');$('hSin').value=h.sinopse||'';$('hAut').value=h.autoraTexto||'';setFoto(h.autoraFoto||null);
+      $('hSt').textContent='Publicado: '+(h.titulo||'')}).catch(e=>console.warn(e));
+    $('homeF').onsubmit=async ev=>{ev.preventDefault();
+      if(!atual){toast('Defina o livro do mês primeiro');return}
+      const v={titulo:atual.titulo||'',autor:atual.autor||'',mes:atual.mes||'',capa:atual.capa||'',
+        detalhes:$('hDet').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,6),sinopse:$('hSin').value.trim(),autoraTexto:$('hAut').value.trim(),autoraFoto:hFoto||'',em:FV.serverTimestamp()};
+      const b=$('hPub');b.disabled=true;
+      try{await hRef.set(v);$('hSt').textContent='Publicado: '+v.titulo;toast('Página inicial atualizada')}
+      catch(e){console.warn(e);toast('Não foi possível publicar: '+e.code)}
       b.disabled=false};
 
     /* ---------- questionário de leitura ---------- */
