@@ -27,3 +27,4 @@ ol.passos li::before{content:counter(p);position:absolute;left:0;top:0;width:24p
 .dica::before{content:"Dica: ";font-weight:700;color:#f6d38d}
 .secao p.txt{margin:8px 0 6px;font-size:14.5px}
 .nada{text-align:center}
+ul.regras{margin:10px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}

@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#170f33">
 <meta property="og:title" content="Sociedade Arcádia">
 <meta property="og:description" content="Clube de leitura para mulheres, presencial em Campo Grande, MS, e online. Fantasia e romantasia.">
-<meta property="og:image" content="https://sociedadearcadia.com.br/selo-arcadia.png">
+<meta property="og:image" content="https://sociedadearcadia.com.br/previa-link.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo dourada da Sociedade Arcádia sobre a arte do clube">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/selo-arcadia.png">
 <link rel="apple-touch-icon" href="/app-icone-apple.png">
 <link rel="preload" as="image" href="/dragao.webp">
@@ -255,20 +259,28 @@ html{scroll-behavior:smooth}
 .mes .eyebrow{margin:0 0 6px}
 .mes h2{margin:0 0 22px}
 .mes ol{list-style:none;margin:0 auto;padding:0;max-width:440px;display:grid;gap:4px;text-align:left;counter-reset:p}
-.mes li{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;padding:10px 0;position:relative}
+.mes ol li{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;padding:10px 0;position:relative}
 .mes .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--gold);border:1px solid rgba(214,180,108,.6);background:rgba(23,15,51,.85);position:relative;z-index:1}
 .mes .ic svg{width:22px;height:22px}
-.mes li:not(:last-child)::before{content:"";position:absolute;left:24px;top:58px;bottom:-14px;border-left:1px dashed rgba(214,180,108,.45)}
+.mes ol li:not(:last-child)::before{content:"";position:absolute;left:24px;top:58px;bottom:-14px;border-left:1px dashed rgba(214,180,108,.45)}
 .mes h3{margin:0;font:400 21px var(--display);color:var(--cream)}
 .mes h3 small{font:600 11px var(--body);letter-spacing:.2em;color:var(--gold);display:block;margin-bottom:2px;text-transform:uppercase}
 .mes p{margin:2px 0 0;font-size:15px;color:var(--muted)}
 @media (min-width:900px){
   .mes{padding:64px 32px 56px}
   .mes ol{grid-template-columns:repeat(4,1fr);max-width:1080px;gap:28px;text-align:center}
-  .mes li{grid-template-columns:1fr;justify-items:center;align-items:start;align-content:start;gap:12px}
+  .mes ol li{grid-template-columns:1fr;justify-items:center;align-items:start;align-content:start;gap:12px}
   .mes .ic{width:62px;height:62px}.mes .ic svg{width:27px;height:27px}
-  .mes li:not(:last-child)::before{left:calc(50% + 44px);right:calc(-50% + 30px);top:31px;bottom:auto;border-left:0;border-top:1px dashed rgba(214,180,108,.45)}
+  .mes ol li:not(:last-child)::before{left:calc(50% + 44px);right:calc(-50% + 30px);top:31px;bottom:auto;border-left:0;border-top:1px dashed rgba(214,180,108,.45)}
 }
+.mes .ainda{max-width:440px;margin:26px auto 0;padding-top:22px;border-top:1px solid rgba(214,180,108,.35)}
+.mes .ainda-t{margin:0 0 14px;font:italic 400 21px var(--display);color:var(--cream)}
+.mes .ainda ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.mes .ainda li{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:1px solid rgba(214,180,108,.3);background:rgba(23,15,51,.5);font-size:13.5px;line-height:1.25;color:#e9dcf5}
+.mes .ainda li .ic{flex:none;width:30px;height:30px;border-width:1px}
+.mes .ainda li .ic svg{width:16px;height:16px}
+.mes .ainda-mais{display:inline-block;margin-top:16px;font-weight:700;font-size:14px;color:#e8c98a;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){.mes .ainda{max-width:1080px;margin-top:40px}.mes .ainda ul{grid-template-columns:repeat(4,1fr);gap:12px}.mes .ainda li{font-size:14.5px;padding:11px 14px}}
 /* botão no meio da faixa panorâmica (só computador) */
 .band .band-cta{display:none}
 @media (min-width:900px){.band .band-cta{display:flex;flex-direction:column;align-items:center;gap:12px;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;width:max-content}
@@ -426,6 +438,20 @@ html{scroll-behavior:smooth}
       <li><span class="ic" data-ic="lanterna"></span><div><h3><small>Passo 3</small>Encontro</h3><p>Conversa sobre o livro, com quiz e jogos.</p></div></li>
       <li><span class="ic" data-ic="presente"></span><div><h3><small>Passo 4</small>Sorteio</h3><p>Quem termina a leitura e responde o questionário concorre a um livro.</p></div></li>
     </ol>
+    <div class="ainda">
+      <p class="ainda-t">E durante o mês também tem</p>
+      <ul>
+        <li><span class="ic" data-ic="ampulheta"></span>Sprints de leitura em grupo</li>
+        <li><span class="ic" data-ic="estante"></span>Leituras coletivas extras</li>
+        <li><span class="ic" data-ic="lacre"></span>Cartas Seladas com teorias</li>
+        <li><span class="ic" data-ic="cartela"></span>Bingo dos Reinos</li>
+        <li><span class="ic" data-ic="balao"></span>Tribunal da Arcádia</li>
+        <li><span class="ic" data-ic="lanterna"></span>Oficinas e encontros temáticos</li>
+        <li><span class="ic" data-ic="bolo"></span>Mural de aniversários</li>
+        <li><span class="ic" data-ic="coroa"></span>Arcadiana do Ano</li>
+      </ul>
+      <a class="ainda-mais" href="#atividades">Ver como funciona cada uma</a>
+    </div>
   </section>
 
   <section class="panel reveal" id="leitura">
@@ -476,6 +502,9 @@ html{scroll-behavior:smooth}
       <li><span class="ic" data-ic="carta"></span><div><h3>Sorteio do mês</h3><p>Todo mês, entre as integrantes que terminam a leitura e respondem o questionário, uma é sorteada e ganha um livro da sua lista de desejos.</p></div></li>
       <li><span class="ic" data-ic="estante"></span><div><h3>Leituras coletivas extras</h3><p>LCs de outros gêneros, além da leitura oficial, com reuniões online para conversar sobre cada livro.</p></div></li>
       <li><span class="ic" data-ic="lanterna"></span><div><h3>Encontros extras</h3><p>Encontros além do Livro do Mês, sem obrigação de participar.</p></div></li>
+      <li><span class="ic" data-ic="ampulheta"></span><div><h3>Sprints de leitura</h3><p>Sessões de leitura com cronômetro, sozinha ou junto com a turma, com chat e ranking de minutos lidos.</p></div></li>
+      <li><span class="ic" data-ic="cartela"></span><div><h3>Bingo dos Reinos</h3><p>Cartela com 25 desafios de leitura, em ciclos de quatro meses, com sorteio de um prêmio no fim de cada ciclo.</p></div></li>
+      <li><span class="ic" data-ic="lacre"></span><div><h3>Cartas Seladas e Tribunal</h3><p>Teorias lacradas durante a leitura e abertas no fim, e debates sobre as decisões dos personagens.</p></div></li>
       <li><span class="ic" data-ic="coroa"></span><div><h3>Arcadiana do Ano</h3><p>Premiação anual para a integrante com mais participação ao longo do ano.</p></div></li>
     </ul>
   </section>
