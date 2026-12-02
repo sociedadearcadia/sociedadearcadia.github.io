@@ -82,6 +82,16 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 .cond .resumo{margin:0;font-size:14px;color:#e2d6ef}
 .cond summary{cursor:pointer;color:var(--lilac);font-weight:700;font-size:13.5px;margin:0 0 8px}
 .foot a{color:inherit}
+/* tour: o que existe dentro do clube (só na turma online) */
+.tour{margin:18px 0 4px;text-align:center}
+.tour h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:24px;line-height:1.2;margin:2px 0 4px}
+.tour .tsub{margin:0 0 12px;color:#e9dcf5;font-size:14px}
+.tlist{list-style:none;margin:0 -22px;padding:0 22px 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.tlist li{flex:0 0 46%;scroll-snap-align:start}
+.tlist a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--cream);text-align:left}
+.tlist img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:top;border-radius:12px;border:1px solid rgba(214,180,108,.5);background:rgba(23,15,51,.6)}
+.tlist b{font-size:14px;line-height:1.25}.tlist span{font-size:12.5px;color:var(--muted);line-height:1.3}
+.tbtn{display:inline-block;margin:12px 0 0;font:700 14px var(--body);color:var(--night);background:linear-gradient(180deg,#f3e3b8,var(--gold));border-radius:999px;padding:10px 18px;text-decoration:none}
 /* Conheça nossas leituras */
 .leituras{border-radius:18px;padding:26px 18px 20px}
 .leituras h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:28px;line-height:1.15;margin:4px 0 0;text-align:center;text-shadow:0 0 18px rgba(232,170,255,.4)}
@@ -128,6 +138,13 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 
     <div id="formBox">
       <p class="intro" id="tIntro">Escolha a turma no formulário abaixo.</p>
+      <section class="tour" id="tour" hidden aria-labelledby="tourT">
+        <p class="lbl">Por dentro do clube</p>
+        <h2 id="tourT">O que você encontra lá dentro</h2>
+        <p class="tsub">O clube tem um site só das integrantes. Veja algumas telas (com nomes de exemplo):</p>
+        <ul class="tlist"><li><a href="/visita-k7q3lua/#sprint"><img src="/lista-de-espera/tour/sprint.webp" alt="Tela Sprint de leitura" width="360" height="540" loading="lazy" decoding="async"><b>Sprint de leitura</b><span>Ler junto, ao mesmo tempo, com cronômetro e ranking.</span></a></li><li><a href="/visita-k7q3lua/#votacao"><img src="/lista-de-espera/tour/votacao.webp" alt="Tela Votação do livro do mês" width="360" height="540" loading="lazy" decoding="async"><b>Votação do livro do mês</b><span>Todas votam no próximo livro.</span></a></li><li><a href="/visita-k7q3lua/#agenda"><img src="/lista-de-espera/tour/agenda.webp" alt="Tela Agenda dos encontros" width="360" height="540" loading="lazy" decoding="async"><b>Agenda dos encontros</b><span>Datas dos encontros online e confirmação de presença.</span></a></li><li><a href="/visita-k7q3lua/#bingo"><img src="/lista-de-espera/tour/bingo.webp" alt="Tela Bingo literário" width="360" height="540" loading="lazy" decoding="async"><b>Bingo literário</b><span>Desafios de leitura com prêmios.</span></a></li><li><a href="/visita-k7q3lua/#cartas"><img src="/lista-de-espera/tour/cartas.webp" alt="Tela Cartas seladas" width="360" height="540" loading="lazy" decoding="async"><b>Cartas seladas</b><span>Cartas entre integrantes, abertas na data marcada.</span></a></li><li><a href="/visita-k7q3lua/#estante"><img src="/lista-de-espera/tour/estante.webp" alt="Tela Estante do clube" width="360" height="540" loading="lazy" decoding="async"><b>Estante do clube</b><span>Notas e opiniões sobre cada livro lido.</span></a></li></ul>
+        <a class="tbtn" href="/visita-k7q3lua/">Ver o tour completo pelo site</a>
+      </section>
       <div class="migra" id="migra"><b>Aguardando vaga presencial?</b> Você pode participar da turma online e pedir a migração quando houver vaga ou ampliação do presencial. A migração não é imediata nem garantida. Quem entra no online continua na lista de espera presencial, na mesma posição.</div>
       <a class="ir" href="#leituras">Conheça nossas leituras ↓</a>
       <form id="f" novalidate>
@@ -196,7 +213,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         </fieldset>
 
         <fieldset class="cond" id="condOn" hidden><legend>Valor e condições</legend>
-          <p class="resumo"><b>R$ 30 por mês.</b> Você pode cancelar quando quiser.</p>
+          <p class="resumo"><b>Assinatura mensal de R$ 30</b>, cobrada todo mês. Você pode cancelar quando quiser.</p>
           <details><summary>Ler todas as condições</summary>
           <ul>
             <li><b>Mensalidade:</b> R$ 30 por mês, desde dezembro de 2026.</li>
@@ -218,7 +235,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
             <li><b>Prêmios físicos:</b> entregues em endereços no Brasil.</li>
           </ul>
         </fieldset>
-        <label class="check" id="aceiteL" hidden><input type="checkbox" id="aceite"> Tenho 18 anos ou mais e aceito o valor e as condições da turma online.</label>
+        <label class="check" id="aceiteL" hidden><input type="checkbox" id="aceite"> Tenho 18 anos ou mais e aceito a assinatura mensal de R$ 30 e as condições da turma online.</label>
         <label class="check"><input type="checkbox" id="ok"> <span id="okT">Autorizo o contato pelo WhatsApp sobre as vagas do clube.</span></label>
         <p class="err" id="err" role="alert"></p>
         <button type="submit" class="send" id="send">Enviar</button>
@@ -268,8 +285,8 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   const DICA={presencial:'Encontros presenciais em Campo Grande, MS.',online:'Encontros online, para quem mora em qualquer lugar do Brasil ou do mundo.'};
   const modal=()=>{const c=document.querySelector('.chips[data-name="modalidade"] .chip[aria-pressed="true"]');return c?c.dataset.m:''};
   const TXT={
-    online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Começa em 5/12/2026','R$ 30 por mês','Mulheres 18+'],
-      intro:'A Sociedade Arcádia Online começa em 5 de dezembro de 2026. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. Mensalidade de R$ 30 por mês, desde dezembro de 2026. A primeira leitura será escolhida por votação em dezembro.',
+    online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Começa em 5/12/2026','Assinatura de R$ 30/mês','Mulheres 18+'],
+      intro:'A Sociedade Arcádia Online começa em 5 de dezembro de 2026. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. É uma assinatura mensal de R$ 30, cobrada todo mês, e dá para cancelar quando quiser. A primeira leitura será escolhida por votação em dezembro.',
       ok:'Autorizo o contato pelo WhatsApp sobre a minha inscrição.',btn:'Quero fazer parte',
       dLbl:'Cadastro recebido',dH2:'Que bom ter você!',dP:'A administração vai falar com você pelo WhatsApp para confirmar a sua entrada e enviar o pagamento. O acesso é liberado depois que o pagamento é confirmado.',
       dP2:'Plataforma e horários dos encontros saem na agenda do clube. A primeira leitura será escolhida por votação em dezembro.'},
@@ -280,7 +297,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       dP2:'Enquanto isso, você pode participar da turma online e pedir a migração quando houver vaga ou ampliação do presencial. Você continua na lista de espera presencial, na mesma posição. A migração não é imediata nem garantida.'}};
   let txt=null;
   function aplicaModal(){const m=modal();$('ondeOn').hidden=m!=='online';$('ondePres').hidden=m==='online';$('mDica').textContent=DICA[m]||'';
-    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
+    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
     if(txt){$('tLbl').textContent=txt.lbl;$('tH1').textContent=txt.h1;$('tIntro').textContent=txt.intro;$('okT').textContent=txt.ok;$('send').textContent=txt.btn;
       $('tFacts').innerHTML=txt.facts.map(x=>'<li>'+x+'</li>').join('');document.title=txt.h1+' · Sociedade Arcádia'}
     $('zap').placeholder=m==='online'?'DDD e número (fora do Brasil, comece com +)':'(67) 99999-9999'}
@@ -303,7 +320,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
     const onde=$('onde').value.trim().replace(/\s+/g,' ');if(md==='online'&&onde.length<2)return bad($('onde'),'Conte onde você mora.');
     for(const [n,msg] of [...(curto?[]:[['cidade','Conte se você mora em Campo Grande.'],['ritmo','Escolha quantos livros você lê por mês.']]),['generos','Marque pelo menos um gênero.'],...(curto?[]:[['clube','Conte se já participou de um clube.']]),['origem','Conte como conheceu o clube.']])
       if(!pick(n).length)return bad(chipsEl(n),msg);
-    if(curto&&!$('aceite').checked)return bad($('aceite'),'Marque que tem 18 anos ou mais e aceita o valor e as condições.');
+    if(curto&&!$('aceite').checked)return bad($('aceite'),'Marque que tem 18 anos ou mais e aceita a assinatura e as condições.');
     if(!$('ok').checked)return bad($('ok'),'Marque a autorização de contato pelo WhatsApp.');
     const pad=n=>String(n).padStart(2,'0');
     let ig=$('insta').value.trim();if(ig&&ig[0]!=='@')ig='@'+ig;
