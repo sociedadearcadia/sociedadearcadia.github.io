@@ -70,7 +70,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   /* visitas por dia (contadas na própria lista de espera) x cadastros do mesmo dia */
   let visitas=[];
   const diaDe=r=>{if(!r.criadoEm)return'';const d=r.criadoEm.toDate(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
-  function painel(){if(!visitas.length)return'';
+  function painel(){if(!visitas.length)return '<div class="box visitas"><p class="lbl">Visitas e cadastros por dia</p><p class="muted">Ainda não há visitas contadas nesta administração. Quem abre a lista de espera pelo link da turma online conta na administração online; o resto conta na presencial.</p></div>';
     const lin=visitas.slice(0,14).map(v=>{const dia=v.id.replace('lista-',''),rs=rows.filter(r=>diaDe(r)===dia),on=rs.filter(r=>mod(r)==='online').length,an=rs.filter(r=>r.via||/^Anúncio/.test(r.origem||'')).length;
       return '<tr><td>'+dia.split('-').reverse().slice(0,2).join('/')+'</td><td>'+(v.total||0)+'</td><td>'+(v.online||0)+'</td><td>'+(v.anuncio||0)+'</td><td>'+rs.length+'</td><td>'+on+'</td><td>'+an+'</td></tr>'}).join('');
     return '<div class="box visitas"><p class="lbl">Visitas e cadastros por dia</p><div class="tab"><table><thead><tr><th>Dia</th><th>Visitas</th><th>Link online</th><th>Link do anúncio</th><th>Cadastros</th><th>Online</th><th>Do anúncio</th></tr></thead><tbody>'+lin+
