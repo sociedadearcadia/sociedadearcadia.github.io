@@ -481,7 +481,10 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   /* contagem de visitas (só a administração vê, em /lista-de-espera/respostas/): uma por aparelho por dia,
      sem carregar o Firebase inteiro, alguns segundos depois de a página abrir */
   setTimeout(async()=>{try{
-    const C=window.ARCADIA_FIREBASE||{},d=new Date(),z=n=>String(n).padStart(2,'0'),dia=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+    /* turma online: a visita conta no Firebase do online, para aparecer na administração online junto com as inscrições */
+    let C=window.ARCADIA_FIREBASE||{};
+    if(new URLSearchParams(location.search).get('m')==='online'){try{const s=await (await fetch('/online/config.js',{cache:'no-store'})).text(),w={};new Function('window',s)(w);if(w.ARCADIA_FIREBASE&&w.ARCADIA_FIREBASE.projectId)C=w.ARCADIA_FIREBASE}catch(e){}}
+    const d=new Date(),z=n=>String(n).padStart(2,'0'),dia=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
     try{if(localStorage.getItem('arcVisita')===dia)return}catch(e){}
     const campos=['total'];if(new URLSearchParams(location.search).get('m')==='online')campos.push('online');if(VIA)campos.push('anuncio');
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+C.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
