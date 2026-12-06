@@ -310,8 +310,8 @@ html{scroll-behavior:smooth}
 .depo li::before{content:"\201C";position:absolute;top:-6px;left:12px;font:italic 600 52px/1 Lora,Georgia,serif;color:var(--gold);opacity:.8}
 .depo blockquote{margin:0}
 .depo blockquote p{margin:0;font:italic 400 15px/1.55 Lora,Georgia,serif;color:#efe4f7}
-.depo cite{display:block;margin-top:10px;font:normal 13px "EB Garamond",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#e8c98a}
-.depo cite::before{content:"✦ ";color:var(--gold)}
+.depo li{display:flex;flex-direction:column}.depo cite{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;font:normal 13px "EB Garamond",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:#e8c98a}
+.depo cite img{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 12px rgba(232,170,255,.3)}
 @media (min-width:760px){.depo ul{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1000px){.depo{max-width:980px;margin-left:auto;margin-right:auto}}
 .quem{display:flex;gap:16px;align-items:center;margin:20px 0 4px;padding:16px;border-radius:16px;border:1px solid rgba(214,180,108,.45);background:rgba(23,15,51,.55);text-align:left}
@@ -442,7 +442,7 @@ html{scroll-behavior:smooth}
         <div class="depo" id="depoimentos">
           <p class="eyebrow">Depoimentos</p>
           <h3>O que dizem as integrantes</h3>
-          <ul><li><blockquote><p>Acho que uma das coisas mais bonitas na Arcádia é perceber que uma história nunca termina exatamente quando fechamos o livro. Ela continua nas conversas, nas teorias e até nas amizades que surgem pelo caminho. Gosto de poder conhecer novos universos e encontrar outras pessoas tão dispostas a se perder neles quanto eu. 💜</p></blockquote><cite>Michaela Piccelli</cite></li><li><blockquote><p>É um lugar incrível, onde podemos ser nós mesmas sem nos preocupar com o julgamento de ninguém. Poder compartilhar livros, ideias e pensamentos é o que torna o grupo melhor, e essa aura de amizade e companheirismo é só a cereja do bolo.</p></blockquote><cite>Jéssica Nogueira</cite></li><li><blockquote><p>A Arcádia deixou minhas leituras muito mais divertidas! Encontrei um espaço superacolhedor para trocar ideias, criar teorias e conhecer gente que ama livros tanto quanto eu. Fazer parte do clube tem sido muito especial! 🤎💜</p></blockquote><cite>Carol Ornellas</cite></li></ul>
+          <ul><li><blockquote><p>Acho que uma das coisas mais bonitas na Arcádia é perceber que uma história nunca termina exatamente quando fechamos o livro. Ela continua nas conversas, nas teorias e até nas amizades que surgem pelo caminho. Gosto de poder conhecer novos universos e encontrar outras pessoas tão dispostas a se perder neles quanto eu. 💜</p></blockquote><cite><img src="/lista-de-espera/depoimentos/michaela.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span>Michaela Piccelli</span></cite></li><li><blockquote><p>É um lugar incrível, onde podemos ser nós mesmas sem nos preocupar com o julgamento de ninguém. Poder compartilhar livros, ideias e pensamentos é o que torna o grupo melhor, e essa aura de amizade e companheirismo é só a cereja do bolo.</p></blockquote><cite><img src="/lista-de-espera/depoimentos/jessica.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span>Jéssica Nogueira</span></cite></li><li><blockquote><p>A Arcádia deixou minhas leituras muito mais divertidas! Encontrei um espaço superacolhedor para trocar ideias, criar teorias e conhecer gente que ama livros tanto quanto eu. Fazer parte do clube tem sido muito especial! 🤎💜</p></blockquote><cite><img src="/lista-de-espera/depoimentos/carol.webp" alt="" width="120" height="120" loading="lazy" decoding="async"><span>Carol Ornellas</span></cite></li></ul>
         </div>
   </section>
 
