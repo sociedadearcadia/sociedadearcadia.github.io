@@ -224,7 +224,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
           <li><b>Área das integrantes</b> no site, com agenda, votação, estante e ferramentas do clube.</li>
         </ul>
         <p class="obs">O sorteio é de um livro por mês para todo o grupo, não um livro para cada integrante. Nem todo jogo tem prêmio: muitos valem destaque e postagem nos canais do clube. A compra dos livros das leituras não está incluída.</p>
-        <p class="sf">Sem fidelidade: cancele quando quiser. Não existe pausa: quem cancela libera a vaga para a lista de espera, e a volta depende de ter vaga.</p>
+        <p class="sf">Sem fidelidade: cancele quando quiser. Quem cancela libera a vaga para a lista de espera, e a volta depende de ter vaga.</p>
       </section>
       <section class="tour" id="tour" hidden aria-labelledby="tourT">
         <p class="lbl">Por dentro do clube</p>
@@ -330,15 +330,15 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
         </fieldset>
 
         <fieldset class="cond" id="condOn" hidden><legend>Valor e condições</legend>
-          <p class="resumo"><b>Assinatura mensal de R$ 30</b>, cobrada todo mês. Você pode cancelar quando quiser, mas não dá para pausar a assinatura.</p>
+          <p class="resumo"><b>Assinatura mensal de R$ 30</b>, cobrada todo mês. Você pode cancelar quando quiser.</p>
           <details><summary>Ler todas as condições</summary>
           <ul>
             <li><b>Mensalidade:</b> R$ 30 por mês, com vencimento todo dia 10.</li>
             <li><b>Como entrar:</b> cadastro, aceite destas condições e confirmação do pagamento. O acesso é liberado depois que o pagamento é confirmado.</li>
             <li><b>Pagamento:</b> cobrança recorrente por plataforma de pagamento. Meios de pagamento, vencimento e renovação são informados na contratação. Atrasos podem ter multa e juros, informados antes, dentro dos limites legais. O acesso pode ser suspenso em caso de falta de pagamento.</li>
             <li><b>O que não está incluído:</b> a compra dos livros (físicos ou digitais), materiais específicos e atividades extras pagas.</li>
-            <li><b>Cancelamento:</b> a qualquer momento, pelos canais oficiais do clube. As cobranças seguintes param e o acesso vai até o fim do período já pago. Direito de arrependimento de 7 dias, quando aplicável.</li>
-            <li><b>Sem pausa:</b> não é possível pausar a assinatura em um mês e voltar depois. Quem cancela libera a vaga para a lista de espera. Para voltar, é preciso entrar de novo pela lista de espera, e a volta depende de ter vaga.</li>
+            <li><b>Cancelamento:</b> a qualquer momento, pelos canais oficiais do clube. As cobranças seguintes param e o acesso vai até o fim do período já pago. Desistência em até 7 dias depois do primeiro pagamento, com devolução integral do valor pago.</li>
+            <li><b>Pausa:</b> quem precisar se afastar pode pausar por até 3 meses, continuando a pagar a mensalidade para manter a vaga. Não existe pausa sem pagamento: quem cancela libera a vaga para a lista de espera. Para voltar, é preciso entrar de novo pela lista de espera, e a volta depende de ter vaga.</li>
             <li><b>Já leu o livro do mês?</b> O livro é escolhido por votação entre três sorteados, e quem já leu pode participar do encontro normalmente. Durante o mês também há leituras coletivas de outros gêneros (romance, suspense e outros).</li>
             <li><b>Prêmios físicos:</b> entrega garantida em endereços no Brasil. Para quem mora fora, a entrega é combinada caso a caso e não é garantida.</li>
             <li><b>Encontros:</b> online. Plataforma e horários saem na agenda do clube. A primeira leitura será escolhida por votação em dezembro.</li>
@@ -351,6 +351,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
             <li><b>Mensalidade:</b> R$ 30 a partir de janeiro de 2027, com vencimento no dia 10, sem multa ou juros por atraso.</li>
             <li><b>O que não está incluído:</b> a compra dos livros, alimentação, ingressos, locações e eventos extras.</li>
             <li><b>Cancelamento:</b> a qualquer momento, pelos canais oficiais do clube. As cobranças seguintes param e o acesso vai até o fim do período já pago. Quem cancela libera a vaga para a lista de espera, e a volta depende de ter vaga.</li>
+            <li><b>Pausa:</b> até 3 meses, continuando a pagar a mensalidade para manter a vaga.</li>
             <li><b>Prêmios físicos:</b> entregues em endereços no Brasil.</li>
           </ul>
         </fieldset>
@@ -415,7 +416,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   const modal=()=>{const c=document.querySelector('.chips[data-name="modalidade"] .chip[aria-pressed="true"]');return c?c.dataset.m:''};
   const TXT={
     online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Começa em 10/12/2026','Assinatura de R$ 30/mês','Mulheres 18+'],
-      intro:'A Sociedade Arcádia Online começa em 10 de dezembro de 2026. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. É uma assinatura mensal de R$ 30, cobrada todo mês, e dá para cancelar quando quiser (não existe pausa: quem cancela libera a vaga para a lista de espera). A primeira leitura será escolhida por votação em dezembro.',
+      intro:'A Sociedade Arcádia Online começa em 10 de dezembro de 2026. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. É uma assinatura mensal de R$ 30, cobrada todo mês, e dá para cancelar quando quiser (quem cancela libera a vaga para a lista de espera). A primeira leitura será escolhida por votação em dezembro.',
       ok:'Autorizo o contato pelo WhatsApp sobre a minha inscrição.',btn:'Quero fazer parte',
       dLbl:'Cadastro recebido',dH2:'Que bom ter você!',dP:'A administração vai falar com você pelo WhatsApp para confirmar a sua entrada e enviar o pagamento. O acesso é liberado depois que o pagamento é confirmado.',
       dP2:'Plataforma e horários dos encontros saem na agenda do clube. A primeira leitura será escolhida por votação em dezembro.'},
