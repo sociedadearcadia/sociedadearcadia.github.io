@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pendências · Administração · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="apple-touch-icon" href="/app-icone-apple.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<style>
+<style>
+.wrap{max-width:720px}
+.abertos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.abertos li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(23,15,51,.55);border:1px solid var(--line)}
+.abertos .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.35}
+.abertos .tx small{display:block;color:var(--muted);font-size:12.5px}
+.abertos b.n{font:500 24px/1 var(--display);color:#fff;flex:none;min-width:30px;text-align:center}
+.mini{flex:none;font:700 12.5px var(--body);color:var(--cream);background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pessoas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pcard{border-radius:16px;background:rgba(23,15,51,.6);border:1px solid var(--line);overflow:hidden}
+.pcard:has(.pess[open]){border-color:rgba(214,180,108,.6)}
+.pess summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;flex-direction:column;gap:8px}
+.pess summary::-webkit-details-marker{display:none}
+.pess .l1{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.pess .nm{font:600 18px var(--display);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pess .cob{font-size:12.5px;color:var(--muted);flex:none;text-align:right}
+.pess .cob.hoje{color:#b9e6c4;font-weight:700}
+.sel{display:flex;flex-wrap:wrap;gap:6px}
+.sel span{font:600 12.5px var(--body);padding:4px 10px;border-radius:999px;border:1px solid rgba(242,160,184,.45);color:#f6c3d3;background:rgba(23,15,51,.5)}
+.det{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.det h3{font:600 13px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#e8c98a;margin:0 0 6px}
+.det ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.det li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed rgba(200,182,240,.15);padding:4px 0}
+.det li button{flex:none;font:600 12.5px var(--body);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px}
+.det textarea{min-height:170px;font-size:15px;line-height:1.45;resize:vertical}
+.det .tel{display:flex;gap:8px;align-items:center}
+.det .tel input{flex:1}
+.zap{background:linear-gradient(180deg,#c9f0d3,#8fd6a6)!important;color:#0f2a19!important}
+.aviso{font-size:13px;color:var(--muted);margin:0}
+.ok-lista{font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <p class="turma-adm" style="align-self:center;width:max-content;max-width:100%;margin:0 auto 4px;padding:5px 14px;border:1px solid rgba(214,180,108,.55);border-radius:999px;font:700 12px/1.3 'Nunito Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e7c987;background:rgba(23,15,51,.6)">Administração presencial</p>
+  <a class="back" href="/admin/">← Painel da administração</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="" width="72" height="72">
+      <p class="lbl">Só você vê</p>
+      <h1>Pendências das integrantes</h1>
+      <p class="muted" style="margin:8px 0 0">O site confere sozinho o que cada uma ainda não fez. Você só toca em <b>Cobrar no WhatsApp</b>.</p>
+    </div>
+    <div id="state" style="margin-top:14px;text-align:center"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <div id="area" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel" id="espera" hidden>
+      <p class="lbl">Esperando você</p>
+      <ul class="abertos" id="esperaLista" style="margin-top:8px"></ul>
+    </section>
+
+    <section class="panel">
+      <p class="lbl">O que está aberto agora</p>
+      <ul class="abertos" id="abertos" style="margin-top:8px"></ul>
+      <p class="aviso" style="margin-top:10px"><b>Lembrete no grupo</b> abre o WhatsApp com um aviso geral, sem citar nomes, para você escolher o grupo.</p>
+    </section>
+
+    <section class="panel">
+      <div class="filtros" id="filtros" role="group" aria-label="Mostrar"></div>
+      <label class="small muted" style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400"><input type="checkbox" id="escHoje"> Esconder quem eu já cobrei hoje</label>
+      <ul class="pessoas" id="lista" style="margin-top:14px"></ul>
+      <p class="ok-lista" id="emDia" style="margin-top:14px"></p>
+    </section>
+
+    <p class="aviso" style="text-align:center">Toque no nome para ver e mudar a mensagem antes de enviar. O número do WhatsApp vem do cadastro ou do formulário de ingresso; se não achar, o WhatsApp abre para você escolher o contato (ou escreva o número uma vez e ele fica guardado neste aparelho). <b>Já resolveu</b> tira o item da lista neste aparelho, para quando ela te avisar por fora.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="recarregar">Conferir de novo</button></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/config.js"></script>
+<script src="/sprint/config.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id),st=$('state');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+  const DIA=864e5,z=n=>(n<10?'0':'')+n;
+  const ms=v=>v==null?0:typeof v==='number'?v:v.toMillis?v.toMillis():+v||0;
+  const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+  const diaISO=iso=>{const p=String(iso||'').split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1)};
+  const dataLonga=iso=>diaISO(iso).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'numeric'});
+  const dataBR=t=>{const d=new Date(t);return z(d.getDate())+'/'+z(d.getMonth()+1)};
+  const ONLINE=window.ARCADIA_MODALIDADE==='online';
+  const SITE='https://sociedadearcadia.com.br';
+  let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+
+  /* memória deste aparelho: números digitados, quem já foi cobrada e itens resolvidos por fora */
+  const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('arcadia:pend:'+k));return v==null?d:v}catch(e){return d}},
+    set(k,v){try{localStorage.setItem('arcadia:pend:'+k,JSON.stringify(v))}catch(e){}}};
+  let telMan=LS.get('tel',{}),cobradas=LS.get('cobradas',{}),resolvidos=LS.get('resolvidos',{});
+
+  const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  const FBV='10.12.2';
+  try{await load(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-compat.js`)}
+  catch(e){st.innerHTML='<p class="muted">Sem conexão agora. Recarregue a página.</p>';return}
+  const app=firebase.initializeApp(window.ARCADIA_FIREBASE,'admin');const auth=app.auth(),db=app.firestore();
+  try{await auth.getRedirectResult()}catch(e){console.warn(e)}
+
+  function login(){$('area').hidden=true;
+    st.innerHTML='<p>Esta parte é só para a administração do clube.</p><button class="btn" id="g">Entrar com Google</button>';
+    $('g').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}
+      catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p)}}}
+
+  let falhas=[],itens=[],pessoas=[],filtro='todas';
+  const pegar=async(nome,fn)=>{try{return await fn()}catch(e){console.warn(nome,e);falhas.push(nome);return null}};
+  const docs=s=>s?s.docs.map(d=>Object.assign({_id:d.id},d.data())):[];
+
+  /* número do WhatsApp no formato do wa.me (Brasil sem +55 ganha 55) */
+  function numero(t){const s=String(t||'').trim();let d=s.replace(/\D/g,'');if(!d)return'';
+    if(s[0]==='+'||d.length>11)return d.replace(/^00/,'');if(d[0]==='0')d=d.replace(/^0+/,'');return d.length>=10?'55'+d:''}
+
+  async function carregar(){
+    st.innerHTML='<p class="muted small" style="margin:0">Conferindo cada integrante…</p>';falhas=[];
+    const hj=hojeISO(),ate=new Date(Date.now()+21*DIA);const ateISO=ate.getFullYear()+'-'+z(ate.getMonth()+1)+'-'+z(ate.getDate());
+    const [membrosS,turmaD,leitS,votS,evS,cadS,ingS,pedS]=await Promise.all([
+      pegar('integrantes',()=>db.collection('membros').get()),
+      pegar('turma',()=>db.collection('turma').doc('publico').get()),
+      pegar('leitura',()=>db.collection('leituras').orderBy('inicio','desc').limit(1).get()),
+      pegar('votação',()=>db.collection('votacoes').get()),
+      pegar('agenda',()=>db.collection('eventos').where('data','>=',hj).get()),
+      ONLINE?null:pegar('cadastros',()=>db.collection('cadastros').get()),
+      pegar('ingresso',()=>db.collection('ingressos').get()),
+      ONLINE?pegar('pedidos de acesso',()=>db.collection('pedidosAcesso').get()):null]);
+
+    /* quem é integrante (a Bia fica de fora: é quem cobra) */
+    const P={};
+    const pessoa=(nome,extra)=>{const k=slug(nome);if(!k||k==='bia')return null;if(!P[k])P[k]={k,nome:String(nome).trim(),pend:[],tels:[],emails:[]};
+      if(extra&&extra.email)P[k].emails.push(String(extra.email).toLowerCase());return P[k]};
+    if(!ONLINE)((window.ARCADIA_CONFIG||{}).membros||[]).forEach(n=>pessoa(n));
+    const lista=turmaD&&turmaD.exists?(turmaD.data().lista||[]):[];
+    lista.forEach(x=>pessoa(typeof x==='string'?x:x&&x.nome));
+    docs(membrosS).forEach(m=>{if(m.nome)pessoa(m.nome,m)});
+
+    /* contatos: cadastro (presencial) e formulário de ingresso, ligados pelo apelido, primeiro nome ou e-mail */
+    const chaves=r=>{const n=String(r.nome||'').trim();return [slug(r.apelido),slug(n),slug(n.split(' ')[0])].filter(Boolean)};
+    const acha=r=>{const em=String(r.email||'').toLowerCase();
+      return Object.values(P).find(p=>em&&p.emails.includes(em))||chaves(r).map(k=>P[k]).find(Boolean)||null};
+    const fezCad=new Set(),fezIng=new Set();
+    docs(cadS).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm)).forEach(r=>{const p=acha(r);if(!p)return;fezCad.add(p.k);if(r.whatsapp)p.tels.push(r.whatsapp)});
+    docs(ingS).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm)).forEach(r=>{const p=acha(r);if(!p)return;fezIng.add(p.k);if(r.whatsapp)p.tels.push(r.whatsapp)});
+
+    itens=[];
+    const add=(it,falta)=>{it.faltam=0;Object.values(P).forEach(p=>{if(falta(p)&&!resolvidos[it.id+'|'+p.k]){p.pend.push(it);it.faltam++}});itens.push(it)};
+
+    /* 1) agenda: encontros dos próximos 21 dias sem resposta */
+    const evs=docs(evS).filter(e=>e.data&&e.data<=ateISO).sort((a,b)=>a.data.localeCompare(b.data));
+    const pres=await Promise.all(evs.map(e=>pegar('agenda',()=>db.collection('eventos').doc(e._id).collection('presencas').get())));
+    evs.forEach((e,i)=>{const resp=new Set(docs(pres[i]).map(x=>slug(x.nome||x._id)));const link=SITE+'/agenda/#'+e._id;
+      add({id:'agenda:'+e._id,tipo:'agenda',curto:'Presença: '+(e.titulo||'encontro'),titulo:'Confirmar presença em '+(e.titulo||'encontro'),sub:dataLonga(e.data),link,
+        linha:'Confirmar presença no *'+(e.titulo||'encontro')+'* ('+dataLonga(e.data)+'): '+link,
+        grupo:'Meninas, 💜 quem ainda não respondeu se vai no *'+(e.titulo||'encontro')+'* ('+dataLonga(e.data)+'), é só marcar na agenda: '+link+' ✨'},p=>!resp.has(p.k))});
+
+    /* 2) livro do mês: leitura marcada e questionário (se estiver aberto) */
+    const livro=docs(leitS)[0];
+    if(livro){const tit=livro.titulo||'livro do mês';
+      const [pr,qd,qr]=await Promise.all([
+        pegar('leitura',()=>db.collection('leituras').doc(livro._id).collection('progresso').get()),
+        pegar('questionário',()=>db.collection('questionarios').doc(livro._id).get()),
+        pegar('questionário',()=>db.collection('questionarios').doc(livro._id).collection('respostas').get())]);
+      if(pr){const marcou=new Set(docs(pr).map(x=>slug(x.nome||x._id)));const link=SITE+'/leitura/';
+        add({id:'leitura:'+livro._id,tipo:'leitura',curto:'Leitura do mês',titulo:'Marcar a leitura de '+tit,sub:'Ainda não marcaram em que parte estão',link,
+          linha:'Marcar em que parte de _'+tit+'_ você está: '+link,
+          grupo:'Meninas, 💜 quem ainda não marcou em que parte de _'+tit+'_ está, é só atualizar aqui: '+link+' ✨'},p=>!marcou.has(p.k))}
+      if(qd&&qd.exists&&qd.data().aberto){const resp=new Set(docs(qr).map(x=>slug(x.nome||x._id)));const link=SITE+'/leitura/questionario/';
+        add({id:'quiz:'+livro._id,tipo:'quiz',curto:'Questionário',titulo:'Responder o questionário de '+tit,sub:'Questionário aberto',link,
+          linha:'Responder o *questionário* de _'+tit+'_: '+link,
+          grupo:'Meninas, 💜 o *questionário* de _'+tit+'_ está aberto. Quem ainda não respondeu: '+link+' ✨'},p=>!resp.has(p.k))}}
+
+    /* 3) votação do livro aberta agora */
+    const agora=Date.now();
+    const vt=docs(votS).filter(v=>agora>=ms(v.abreEm)&&agora<=ms(v.fechaEm)).sort((a,b)=>ms(b.abreEm)-ms(a.abreEm))[0];
+    if(vt){const vs=await pegar('votos',()=>db.collection('votacoes').doc(vt._id).collection('votos').get());
+      if(vs){const votou=new Set(docs(vs).map(x=>slug(x.nome||x._id)));const link=SITE+'/votacao/',ate=dataBR(ms(vt.fechaEm));
+        add({id:'voto:'+vt._id,tipo:'voto',curto:'Votação',titulo:'Votar: '+(vt.titulo||'livro do mês'),sub:'Aberta até '+ate,link,
+          linha:'Votar no *livro do mês* (a votação vai até '+ate+'): '+link,
+          grupo:'Meninas, 💜 a *votação do livro do mês* vai até '+ate+'. Quem ainda não votou: '+link+' ✨'},p=>!votou.has(p.k))}}
+
+    /* 4) cadastro (presencial, temporário) e formulário de ingresso (online) */
+    if(!ONLINE&&cadS){const link=SITE+'/cadastro/';
+      add({id:'cadastro',tipo:'cadastro',curto:'Cadastro',titulo:'Atualizar o cadastro',sub:'Contatos, endereço e autorizações',link,
+        linha:'*Atualizar o cadastro* (contatos, endereço e autorizações): '+link,
+        grupo:'Meninas, 💜 quem ainda não atualizou o *cadastro*, é por aqui: '+link+' ✨'},p=>!fezCad.has(p.k)&&!fezIng.has(p.k))}
+    if(ONLINE&&ingS){const link=SITE+'/ingresso/';
+      add({id:'ingresso',tipo:'ingresso',curto:'Ingresso',titulo:'Preencher o formulário de ingresso',sub:'Contatos, endereço e perfil de leitora',link,
+        linha:'Preencher o *formulário de ingresso*: '+link,
+        grupo:'Meninas, 💜 quem ainda não preencheu o *formulário de ingresso*, é por aqui: '+link+' ✨'},p=>!fezIng.has(p.k))}
+
+    /* esperando a Bia: pedidos de acesso (online) */
+    const peds=docs(pedS);
+    $('espera').hidden=!peds.length;
+    $('esperaLista').innerHTML=peds.length?'<li><b class="n">'+peds.length+'</b><span class="tx">Pedido'+(peds.length>1?'s':'')+' de acesso para aprovar<small>'+esc(peds.map(p=>p.nome||p.email).join(', '))+'</small></span><a class="mini" href="/admin/acesso/">Abrir</a></li>':'';
+
+    pessoas=Object.values(P);
+    st.innerHTML=falhas.length?'<p class="muted small" style="margin:0">Algumas partes não carregaram ('+esc([...new Set(falhas)].join(', '))+'). O resto está certo.</p>'
+      :'<p class="muted small" style="margin:0">Conferido às '+z(new Date().getHours())+':'+z(new Date().getMinutes())+'</p>';
+    desenhar();$('area').hidden=false}
+
+  function mensagem(p){const ap=p.nome.split(' ')[0];
+    if(p.pend.length===1)return 'Oi, '+ap+'! 💜\n\nPassando para lembrar: '+p.pend[0].linha.replace(/^(\*?)(.)/,(m,a,c)=>a+c.toLowerCase())+'\n\nQualquer dúvida, me chama. ✨';
+    return 'Oi, '+ap+'! 💜\n\nPassando para lembrar o que ainda falta no site:\n'+p.pend.map(i=>'• '+i.linha).join('\n')+'\n\nQualquer dúvida, me chama. ✨'}
+  const telDe=p=>numero(telMan[p.k]||p.tels[0]||'');
+  const hojeK=hojeISO();
+
+  function desenhar(){
+    $('abertos').innerHTML=itens.length?itens.map((it,i)=>'<li><b class="n">'+it.faltam+'</b><span class="tx">'+esc(it.titulo)+'<small>'+esc(it.sub)+' · '+(it.faltam?'falta'+(it.faltam>1?'m':'')+' '+it.faltam:'todas fizeram')+'</small></span>'+
+      (it.faltam?'<a class="mini" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(it.grupo)+'">Lembrete no grupo</a>':'')+'</li>').join('')
+      :'<li><span class="tx">Nada aberto agora: sem encontro nos próximos 21 dias, sem questionário ou votação abertos.</span></li>';
+    const tipos=[...new Map(itens.filter(i=>i.faltam).map(i=>[i.tipo,i.tipo==='agenda'?'Agenda':i.curto])).entries()];
+    if(filtro!=='todas'&&!tipos.some(t=>t[0]===filtro))filtro='todas';
+    $('filtros').innerHTML=[['todas','Todas']].concat(tipos).map(([k,n])=>'<button class="chip" type="button" data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+esc(n)+'</button>').join('');
+    const esconder=$('escHoje').checked;
+    const L=pessoas.filter(p=>p.pend.length&&(filtro==='todas'||p.pend.some(i=>i.tipo===filtro))&&!(esconder&&cobradas[p.k]&&cobradas[p.k].d===hojeK))
+      .sort((a,b)=>b.pend.length-a.pend.length||a.nome.localeCompare(b.nome,'pt-BR'));
+    $('lista').innerHTML=L.length?L.map(p=>{const c=cobradas[p.k];const tel=telDe(p);
+      return '<li class="pcard"><details class="pess" data-k="'+p.k+'"><summary>'+
+        '<div class="l1"><span class="nm">'+esc(p.nome)+'</span><span class="cob'+(c&&c.d===hojeK?' hoje':'')+'">'+(c?(c.d===hojeK?'Cobrada hoje':'Cobrada em '+dataBR(diaISO(c.d))):p.pend.length+' pendência'+(p.pend.length>1?'s':''))+'</span></div>'+
+        '<div class="sel">'+p.pend.map(i=>'<span>'+esc(i.curto)+'</span>').join('')+'</div>'+
+        '<span class="aviso">Toque para ver e mudar a mensagem</span></summary><div class="det">'+
+        '<div><h3>Falta</h3><ul>'+p.pend.map(i=>'<li><span>'+esc(i.titulo)+'</span><button type="button" data-res="'+esc(i.id)+'|'+p.k+'">Já resolveu</button></li>').join('')+'</ul></div>'+
+        '<div><h3>Mensagem</h3><textarea data-msg="'+p.k+'" aria-label="Mensagem para '+esc(p.nome)+'">'+esc(mensagem(p))+'</textarea>'+
+        '<div class="row" style="margin-top:8px"><button class="mini" type="button" data-copiar="'+p.k+'">Copiar mensagem</button></div></div>'+
+        '<div><h3>WhatsApp</h3><div class="tel"><input type="text" inputmode="tel" data-tel="'+p.k+'" value="'+esc(telMan[p.k]||p.tels[0]||'')+'" placeholder="(67) 99999-9999"></div>'+
+        '<p class="aviso" style="margin-top:6px">'+(tel?(telMan[p.k]?'Número que você escreveu neste aparelho.':'Número do '+(ONLINE?'formulário de ingresso':'cadastro')+'.'):'Sem número: o WhatsApp abre para você escolher o contato.')+'</p></div>'+
+        '</div></details><div class="row" style="padding:0 14px 14px;margin-top:-4px"><a class="btn zap" style="padding:10px 16px;font-size:14px;text-decoration:none" data-zap="'+p.k+'" target="_blank" rel="noopener" href="#">Cobrar no WhatsApp</a></div></li>'}).join('')
+      :'<li class="aviso" style="text-align:center;padding:10px">'+(pessoas.some(p=>p.pend.length)?'Ninguém neste filtro.':'Nenhuma pendência agora. ✨')+'</li>';
+    const emDia=pessoas.filter(p=>!p.pend.length).map(p=>p.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    $('emDia').innerHTML=emDia.length&&itens.length?'<b style="color:#b9e6c4">Em dia com tudo:</b> '+esc(emDia.join(', ')):'';
+  }
+  function linkZap(k){const p=pessoas.find(x=>x.k===k);const ta=document.querySelector('[data-msg="'+k+'"]');
+    const txt=ta?ta.value:mensagem(p),n=telDe(p);return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(txt)}
+
+  document.addEventListener('click',async e=>{
+    const f=e.target.closest('[data-f]');if(f){filtro=f.dataset.f;desenhar();return}
+    const zp=e.target.closest('[data-zap]');if(zp){e.stopPropagation();zp.href=linkZap(zp.dataset.zap);
+      cobradas[zp.dataset.zap]={d:hojeK};LS.set('cobradas',cobradas);setTimeout(desenhar,400);return}
+    const r=e.target.closest('[data-res]');if(r){resolvidos[r.dataset.res]=Date.now();LS.set('resolvidos',resolvidos);
+      const [id,k]=r.dataset.res.split('|');const p=pessoas.find(x=>x.k===k);if(p)p.pend=p.pend.filter(i=>i.id!==id);
+      const it=itens.find(i=>i.id===id);if(it)it.faltam=Math.max(0,it.faltam-1);toast('Tirado da lista');desenhar();return}
+    const cp=e.target.closest('[data-copiar]');if(cp){const ta=document.querySelector('[data-msg="'+cp.dataset.copiar+'"]');
+      try{await navigator.clipboard.writeText(ta.value);toast('Mensagem copiada')}catch(x){ta.select();toast('Selecione e copie')}}});
+  document.addEventListener('change',e=>{const t=e.target.closest('[data-tel]');if(!t)return;const v=t.value.trim();
+    if(v)telMan[t.dataset.tel]=v;else delete telMan[t.dataset.tel];LS.set('tel',telMan);toast(v?'Número guardado neste aparelho':'Número apagado')});
+  $('escHoje').onchange=desenhar;
+  $('recarregar').onclick=()=>carregar();
+
+  let iniciado=false;
+  auth.onAuthStateChanged(async u=>{
+    if(!u||u.isAnonymous)return login();
+    let admin=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
+    if(!admin){$('area').hidden=true;st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>. Esta página é só da administração principal.</p><a class="btn ghost" href="/admin/">Voltar ao painel</a>';return}
+    if(!iniciado){iniciado=true;carregar()}});
+})();
+</script>
+</body>
+</html>
