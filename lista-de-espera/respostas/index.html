@@ -84,8 +84,10 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   /* presencial: já entrou e já recebeu o guia; aviso do tour */
   function tourAviso(r){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
     return 'Oi, '+nome+'! Aqui é a Bia, da Sociedade Arcádia 💜\n\nPassando pra te avisar que fiz um tour pelo site das integrantes, pra você ir conhecendo por dentro até o início da turma (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial também tem agora fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nQualquer dúvida, pode me chamar ✨'}
+  /* online que já receberam mensagem: aviso dos áudios explicativos (texto da Bia, 2026-12-06) */
+  const AUDIOS='Bom dia! 💜\nGravei uns áudios com o resumo de como funciona a turma online, para ficar tudo num lugar só.\nUma coisa mudou desde a minha última mensagem: o vencimento. Não é mais dia 10, agora é na data do primeiro pagamento. Te explico melhor no último áudio. ✨';
   /* marcar para quem a mensagem já foi enviada (campo enviadas: {tipo: data}) */
-  const TIPOS={boas:'Boas-vindas',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
+  const TIPOS={boas:'Boas-vindas',audios:'Aviso dos áudios',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
   async function marcar(id,tipo,on){const o={};o['enviadas.'+tipo]=on?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.FieldValue.delete();
     try{await db.collection('interessadas').doc(id).update(o)}catch(e){console.warn(e);alert('Não consegui marcar: '+(e.code||e.message)+'. Confira se as regras novas estão no Firebase.')}}
   function enviadas(r){const e=r.enviadas||{},ks=Object.keys(e).filter(k=>TIPOS[k]);
@@ -116,7 +118,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd>'+(r.ritmo?'<dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd>':'')+'<dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
       (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
       (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
-      (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+'</div>'
+      (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+(Object.keys(r.enviadas||{}).length?btn(r,wa,'audios',AUDIOS,'Já recebeu mensagem: aviso dos áudios','tour'):'')+'</div>'
         :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}
   function render(){const tem=r=>Object.keys(r.enviadas||{}).length>0,todas=vis(),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
