@@ -80,7 +80,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   const TOUR='https://sociedadearcadia.com.br/visita-k7q3lua/';
   const HOME='https://sociedadearcadia.com.br/#encontros';
   function boasVindas(r,on){const antes=r.criadoEm&&r.criadoEm.toDate()<new Date('2026-12-02T01:50:00Z');/* inscritas quando a data ainda era 5/12 */const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
-    return on?'Oi, '+nome+'! Aqui é a Bia, presidente da Sociedade Arcádia 💜\n\nVi sua inscrição para a turma online.'+(antes?' Um aviso: o início mudou para *10/12*, junto com o primeiro pagamento (antes era 5/12).':' A turma começa em *10/12*.')+'\n\nComo funciona:\n- Um livro por mês, escolhido por votação entre as integrantes\n- Encontros online e sprints de leitura em grupo\n- Bingo, cartas seladas e outras atividades\n- Mensalidade de *R$ 30*, cobrada todo mês no mesmo dia do seu primeiro pagamento. Dá para cancelar quando quiser. Quem precisar se afastar pode pausar por até 3 meses, pagando a mensalidade para manter a vaga. Quem cancela libera a vaga para a lista de espera, e a volta depende de ter vaga.\n\nPara conhecer o site das integrantes por dentro, fiz um tour (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial agora tem fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nSe quiser entrar, me responde aqui que eu te mando o link de pagamento. Qualquer dúvida, pode perguntar ✨'
+    return on?'Oi, '+nome+'! Aqui é a Bia, presidente da Sociedade Arcádia 💜\n\nVi sua inscrição para a turma online.'+(antes?' Um aviso: o início mudou para *10/12*, junto com o primeiro pagamento (antes era 5/12).':' A turma começa em *10/12*.')+'\n\nComo funciona:\n- Um livro por mês, escolhido por votação entre as integrantes, com foco em fantasia e romantasia, e LCs de romance, true crime e outros gêneros\n- Encontros online e sprints de leitura em grupo\n- Bingo, cartas seladas e outras atividades\n- Mensalidade de *R$ 30*, cobrada todo mês no dia do seu primeiro pagamento. Dá para cancelar quando quiser.\n- Se desistir em até 7 dias depois do primeiro pagamento, devolvo o valor.\n\nPara conhecer o site das integrantes por dentro, fiz um tour (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial agora tem fotos dos encontros e quem organiza o clube:\n'+HOME
       :'Oi, '+nome+'! Aqui é a Bia, presidente da Sociedade Arcádia 💜\n\nRecebi sua inscrição na lista de espera da turma presencial, em Campo Grande. As vagas atuais estão preenchidas, mas vamos abrir mais, ainda sem data definida.\n\nVocê pode escolher:\n1. *Continuar na lista do presencial:* seu nome fica guardado e eu te aviso por aqui quando abrir vaga.\n2. *Entrar na turma online*, que começa em *10/12* (mensalidade de *R$ 30*, cancele quando quiser). Você continua na lista do presencial, na mesma posição.\n\nPara conhecer o site das integrantes por dentro, fiz um tour (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial agora tem fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nMe conta o que prefere. Qualquer dúvida, pode perguntar ✨'}
   /* presencial: já entrou e já recebeu o guia; aviso do tour */
   function tourAviso(r){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
@@ -91,10 +91,12 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   const CORTE=new Date('2026-12-06T14:15:00Z');
   const CONTATO=['boas','manual','lista','vaga','tour'];
   function contatada(r){const e=r.enviadas||{};return CONTATO.some(k=>e[k]&&(!e[k].toDate||e[k].toDate()<CORTE))}
-  const P1='Que bom que você chegou! 💜\nVou te mandar uns áudios curtos explicando como funciona a Sociedade Arcádia, pra tirar as dúvidas mais comuns. São rápidos, prometo. ✨';
+  /* textos da Bia, 2026-12-06 (ela ajustou ao enviar) */
+  const P1='Vou te mandar uns áudios curtos explicando como funciona a Sociedade Arcádia, pra tirar as dúvidas mais comuns. São rápidos, prometo. ✨';
   const P2='Agora, os encontros e como funciona a entrada.';
-  const P3='E, por último, a mensalidade e a inscrição.',P3J='A parte da lista de espera você já fez, foi assim que eu cheguei até você.';
-  const FIM='Quando quiser entrar, me avisa que eu te mando o link do pagamento. 💜✨';
+  const P3='E, por último, a mensalidade e a inscrição. A parte da lista de espera você já fez, foi assim que eu cheguei até você. ✨';
+  /* até a entrada abrir (10/12), avisa a data; depois, só pede para avisar */
+  const FIM=new Date()<new Date('2026-12-10T03:00:00Z')?'A entrada abre em *10/12*. Se quiser entrar, me avisa que em *10/12* eu te mando o link do pagamento. 💜✨':'Se quiser entrar, me avisa que eu te mando o link do pagamento. 💜✨';
   function passo(r,wa,tipo,txt,rot,depois){const e=r.enviadas||{};
     return '<li'+(e[tipo]?' class="feito"':'')+'>'+(txt?btn(r,wa,tipo,txt,rot,'aud'):'<button class="marca-p" data-id="'+esc(r._id)+'" data-t="'+tipo+'">'+rot+'</button>')+(depois?'<span class="dep">'+depois+'</span>':'')+'</li>'}
   function audios(r,wa){const c=contatada(r);
@@ -102,7 +104,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       (c?'<li'+((r.enviadas||{}).audios?' class="feito"':'')+'>'+btn(r,wa,'audios',AUDIOS,'Botão 0 · Aviso: vencimento mudou','tour')+'<span class="dep">Só para quem você já tinha falado.</span></li>':'')+
       passo(r,wa,'parte1',c?'':P1,c?'Botão 1 · Marcar como enviado':'Botão 1 · Abertura','Depois, encaminhe o <b>áudio 1</b> e o <b>áudio 2</b>.')+
       passo(r,wa,'parte2',P2,'Botão 2 · Encontros e convivência','Depois, encaminhe o <b>áudio 3</b> e o <b>áudio 4</b>.')+
-      passo(r,wa,'parte3',P3+'\n\n'+P3J,'Botão 3 · Mensalidade','Depois, encaminhe o <b>áudio 5</b>.')+
+      passo(r,wa,'parte3',P3,'Botão 3 · Mensalidade','Depois, encaminhe o <b>áudio 5</b>.')+
       passo(r,wa,'fecho',FIM,'Fechamento','Fim da sequência.')+'</ol></div>'}
   /* marcar para quem a mensagem já foi enviada (campo enviadas: {tipo: data}) */
   const TIPOS={boas:'Boas-vindas',audios:'Aviso do vencimento',parte1:'Áudios 1 e 2',parte2:'Áudios 3 e 4',parte3:'Áudio 5',fecho:'Fechamento',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
