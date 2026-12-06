@@ -187,10 +187,12 @@
         add({id:'leitura:'+livro._id,tipo:'leitura',curto:'Leitura do mês',titulo:'Marcar a leitura de '+tit,sub:'Ainda não marcaram em que parte estão',link,
           linha:'Marcar em que parte de _'+tit+'_ você está: '+link,
           grupo:'Meninas, 💜 quem ainda não marcou em que parte de _'+tit+'_ está, é só atualizar aqui: '+link+' ✨'},p=>!marcou.has(p.k))}
-      if(qd&&qd.exists&&qd.data().aberto){const resp=new Set(docs(qr).map(x=>slug(x.nome||x._id)));const link=SITE+'/leitura/questionario/';
-        add({id:'quiz:'+livro._id,tipo:'quiz',curto:'Questionário',titulo:'Responder o questionário de '+tit,sub:'Questionário aberto',link,
+      /* questionário: só cobra de quem marcou 100% na atualização de leitura (quem não concluiu ou abandonou não entra) */
+      if(pr&&qd&&qd.exists&&qd.data().aberto){const resp=new Set(docs(qr).map(x=>slug(x.nome||x._id)));const link=SITE+'/leitura/questionario/';
+        const terminou=new Set(docs(pr).filter(x=>Number(x.pct)>=100).map(x=>slug(x.nome||x._id)));
+        add({id:'quiz:'+livro._id,tipo:'quiz',curto:'Questionário',titulo:'Responder o questionário de '+tit,sub:'Terminou o livro (100%) e ainda não respondeu',link,
           linha:'Responder o *questionário* de _'+tit+'_: '+link,
-          grupo:'Meninas, 💜 o *questionário* de _'+tit+'_ está aberto. Quem ainda não respondeu: '+link+' ✨'},p=>!resp.has(p.k))}}
+          grupo:'Meninas, 💜 quem já terminou _'+tit+'_ e ainda não respondeu o *questionário*: '+link+' ✨'},p=>terminou.has(p.k)&&!resp.has(p.k))}}
 
     /* 3) votação do livro aberta agora */
     const agora=Date.now();
