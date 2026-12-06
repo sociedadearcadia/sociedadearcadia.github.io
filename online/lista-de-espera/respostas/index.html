@@ -32,6 +32,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .tag.on{background:rgba(201,182,242,.2);color:#c9b6f2}
 .del{align-self:flex-end;font:600 12px "Nunito Sans",sans-serif;color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
 .msgs{display:flex;flex-wrap:wrap;gap:8px}h3.sec{font:700 15px 'Nunito Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e7c987;margin:18px 0 8px}details.feitas{margin-top:22px}details.feitas>summary{cursor:pointer;font:700 15px 'Nunito Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e7c987;padding:10px 0}details.feitas[open]>summary{margin-bottom:8px}.item a.boas.tour{background:linear-gradient(180deg,#f1e7f7,#dccbe9)}.env{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;font:600 13px 'Nunito Sans',sans-serif}.env .ok{background:rgba(120,200,140,.18);border:1px solid rgba(120,200,140,.5);border-radius:999px;padding:3px 4px 3px 10px;color:inherit}.env .falta{opacity:.75}.env button{font:inherit;cursor:pointer}.env .desm{background:none;border:0;color:inherit;opacity:.7;padding:0 6px}.env .marca{background:none;border:1px solid currentColor;border-radius:999px;padding:4px 12px;color:inherit}.falta-bar .so-falta{font:700 13px 'Nunito Sans',sans-serif;border:1px solid rgba(214,180,108,.6);background:rgba(23,15,51,.5);color:#e7c987;border-radius:999px;padding:7px 14px;cursor:pointer}.falta-bar .so-falta[aria-pressed="true"]{background:#e7c987;color:#2a1240}.item a.boas.vaga{background:linear-gradient(180deg,#e1d2ff,#c9b6f2)}
+.seq{margin:12px 0 4px;border-top:1px solid rgba(214,180,108,.3);padding-top:10px}.seq ol{margin:6px 0 0;padding-left:22px}.seq li{margin:0 0 8px}.seq li.feito{opacity:.55}.seq .dep{display:block;font:600 13px 'Nunito Sans',sans-serif;opacity:.85;margin-top:2px}.item a.boas.aud{background:linear-gradient(180deg,#efe2ff,#d8c3f3)}.marca-p,.copiar{font:700 14px 'Nunito Sans',sans-serif;border:1px solid currentColor;background:none;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer}details.info>summary{cursor:pointer;font-weight:700}details.info .cp{margin:12px 0;padding-top:10px;border-top:1px solid rgba(214,180,108,.25)}details.info .txt{margin:4px 0 8px}
 .item a.boas{align-self:flex-start;display:inline-block;margin:4px 0 2px;font:700 14px "Nunito Sans",sans-serif;color:#2a1240;background:linear-gradient(180deg,#f3e3b8,#e8c98a);border-radius:999px;padding:9px 16px;text-decoration:none}
 .visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
@@ -86,8 +87,30 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     return 'Oi, '+nome+'! Aqui é a Bia, da Sociedade Arcádia 💜\n\nPassando pra te avisar que fiz um tour pelo site das integrantes, pra você ir conhecendo por dentro até o início da turma (os nomes são de exemplo):\n'+TOUR+'\n\nNa página inicial também tem agora fotos dos encontros e quem organiza o clube:\n'+HOME+'\n\nQualquer dúvida, pode me chamar ✨'}
   /* online que já receberam mensagem: aviso dos áudios explicativos (texto da Bia, 2026-12-06) */
   const AUDIOS='Bom dia! 💜\nGravei uns áudios com o resumo de como funciona a turma online, para ficar tudo num lugar só.\nUma coisa mudou desde a minha última mensagem: o vencimento. Não é mais dia 10, agora é na data do primeiro pagamento. Te explico melhor no último áudio. ✨';
+  /* sequência dos 5 áudios (roteiro da Bia, 2026-12-06). O link do WhatsApp só leva texto: cada botão abre o texto da parte e a Bia encaminha os áudios em seguida */
+  const CORTE=new Date('2026-12-06T14:15:00Z');
+  const CONTATO=['boas','manual','lista','vaga','tour'];
+  function contatada(r){const e=r.enviadas||{};return CONTATO.some(k=>e[k]&&(!e[k].toDate||e[k].toDate()<CORTE))}
+  const P1='Que bom que você chegou! 💜\nVou te mandar uns áudios curtos explicando como funciona a Sociedade Arcádia, pra tirar as dúvidas mais comuns. São rápidos, prometo. ✨';
+  const P2='Agora, os encontros e como funciona a entrada.';
+  const P3='E, por último, a mensalidade e a inscrição.',P3J='A parte da lista de espera você já fez, foi assim que eu cheguei até você.';
+  const FIM='Quando quiser entrar, me avisa que eu te mando o link do pagamento. 💜✨';
+  const FIM_INFO='É isso! Pra entrar, é só se inscrever na lista de espera: sociedadearcadia.com.br/lista-de-espera/?m=online\nQualquer dúvida que os áudios não responderam, me chama aqui. 💜✨';
+  function passo(r,wa,tipo,txt,rot,depois){const e=r.enviadas||{};
+    return '<li'+(e[tipo]?' class="feito"':'')+'>'+(txt?btn(r,wa,tipo,txt,rot,'aud'):'<button class="marca-p" data-id="'+esc(r._id)+'" data-t="'+tipo+'">'+rot+'</button>')+(depois?'<span class="dep">'+depois+'</span>':'')+'</li>'}
+  function audios(r,wa){const c=contatada(r);
+    return '<div class="seq"><p class="lbl">Áudios explicativos, nesta ordem</p><ol>'+
+      (c?'<li'+((r.enviadas||{}).audios?' class="feito"':'')+'>'+btn(r,wa,'audios',AUDIOS,'Botão 0 · Aviso: vencimento mudou','tour')+'<span class="dep">Só para quem você já tinha falado.</span></li>':'')+
+      passo(r,wa,'parte1',c?'':P1,c?'Botão 1 · Marcar como enviado':'Botão 1 · Abertura','Depois, encaminhe o <b>áudio 1</b> e o <b>áudio 2</b>.')+
+      passo(r,wa,'parte2',P2,'Botão 2 · Encontros e convivência','Depois, encaminhe o <b>áudio 3</b> e o <b>áudio 4</b>.')+
+      passo(r,wa,'parte3',P3+'\n\n'+P3J,'Botão 3 · Mensalidade','Depois, encaminhe o <b>áudio 5</b>.')+
+      passo(r,wa,'fecho',FIM,'Fechamento','Fim da sequência.')+'</ol></div>'}
+  /* quem só pediu informação no WhatsApp (não está na lista): textos para copiar */
+  function infoBox(){if(TURMA!=='online')return'';const it=[['Abertura (antes dos áudios 1 e 2)',P1],['Antes dos áudios 3 e 4',P2],['Antes do áudio 5',P3],['Fechamento',FIM_INFO]];
+    return '<details class="box info"><summary>Quem só pediu informação no WhatsApp (não está na lista)</summary><p class="muted">Copie cada texto e mande na conversa, com os áudios na ordem indicada.</p>'+it.map(([t,x],i)=>'<div class="cp"><p class="lbl">'+t+'</p><p class="txt">'+esc(x).replace(/\n/g,'<br>')+'</p><button class="copiar" data-i="'+i+'">Copiar</button></div>').join('')+'</details>'}
+  const INFO_TXT=[P1,P2,P3,FIM_INFO];
   /* marcar para quem a mensagem já foi enviada (campo enviadas: {tipo: data}) */
-  const TIPOS={boas:'Boas-vindas',audios:'Aviso dos áudios',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
+  const TIPOS={boas:'Boas-vindas',audios:'Aviso do vencimento',parte1:'Áudios 1 e 2',parte2:'Áudios 3 e 4',parte3:'Áudio 5',fecho:'Fechamento',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
   async function marcar(id,tipo,on){const o={};o['enviadas.'+tipo]=on?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.FieldValue.delete();
     try{await db.collection('interessadas').doc(id).update(o)}catch(e){console.warn(e);alert('Não consegui marcar: '+(e.code||e.message)+'. Confira se as regras novas estão no Firebase.')}}
   function enviadas(r){const e=r.enviadas||{},ks=Object.keys(e).filter(k=>TIPOS[k]);
@@ -118,13 +141,15 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       '<dt>'+(on?'Mora em':'Campo Grande')+'</dt><dd>'+esc(r.cidade)+'</dd>'+(r.ritmo?'<dt>Livros/mês</dt><dd>'+esc(r.ritmo)+'</dd>':'')+'<dt>Gêneros</dt><dd>'+esc((r.generos||[]).join(', '))+'</dd>'+
       (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
       (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
-      (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+(Object.keys(r.enviadas||{}).length?btn(r,wa,'audios',AUDIOS,'Já recebeu mensagem: aviso dos áudios','tour'):'')+'</div>'
+      (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+'</div>'+audios(r,wa)
         :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}
   function render(){const tem=r=>Object.keys(r.enviadas||{}).length>0,todas=vis(),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
-    list.innerHTML=painel()+moverBox()+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+'<h3 class="sec">Falta mandar mensagem ('+falta.length+')</h3>'+(falta.length?falta.map((r,i)=>card(r,i,falta)).join(''):'<p class="muted">Todas já receberam mensagem.</p>')+(feitas.length?'<details class="feitas"'+(abertas?' open':'')+'><summary>Já receberam mensagem ('+feitas.length+')</summary>'+feitas.map((r,i)=>card(r,i,feitas)).join('')+'</details>':'');
+    list.innerHTML=painel()+moverBox()+infoBox()+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+'<h3 class="sec">Falta mandar mensagem ('+falta.length+')</h3>'+(falta.length?falta.map((r,i)=>card(r,i,falta)).join(''):'<p class="muted">Todas já receberam mensagem.</p>')+(feitas.length?'<details class="feitas"'+(abertas?' open':'')+'><summary>Já receberam mensagem ('+feitas.length+')</summary>'+feitas.map((r,i)=>card(r,i,feitas)).join('')+'</details>':'');
     if($('mover'))$('mover').onclick=mover;
     list.querySelectorAll('a.boas[data-t]').forEach(a=>a.addEventListener('click',()=>marcar(a.dataset.id,a.dataset.t,true)));
+    list.querySelectorAll('.marca-p').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,true));
+    list.querySelectorAll('.copiar').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(INFO_TXT[+b.dataset.i]);b.textContent='Copiado'}catch(e){b.textContent='Não deu: selecione e copie'}});
     list.querySelectorAll('.marca').forEach(b=>b.onclick=()=>marcar(b.dataset.id,'manual',true));
     list.querySelectorAll('.desm').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,false));
     list.querySelectorAll('details.feitas').forEach(d=>d.addEventListener('toggle',()=>{abertas=d.open}));
