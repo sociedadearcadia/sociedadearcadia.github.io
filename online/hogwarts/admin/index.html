@@ -306,5 +306,6 @@ async function correio(){const [cs,cr,cm]=await Promise.all([lista('hgCartas'),l
   C().querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar este comentário?'))return;try{await col('hgComentarios').doc(b.dataset.x).delete();correio()}catch(e){toast('Não deu.')}})}
 })();
 </script>
+<script src="/troca-turma.js" defer></script>
 </body>
 </html>
