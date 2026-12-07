@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/fx.css">
 <link rel="stylesheet" href="/leitura/leitura.css">
 <link rel="stylesheet" href="/jogos/jogos.css">
-<link rel="stylesheet" href="/parceiras/parceiras.css?v=2">
+<link rel="stylesheet" href="/parceiras/parceiras.css?v=3">
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
@@ -53,7 +53,7 @@
 <script src="/config.js"></script>
 <script src="/icones.js"></script>
 <script src="/jogos/base.js"></script>
-<script src="/parceiras/comum.js?v=2"></script>
+<script src="/parceiras/comum.js?v=3"></script>
 <script>
 (async function(){
   const J=window.JOGOS,{$}=J,box=$('box');
@@ -61,7 +61,9 @@
   PARC.copiar(box,J.toast);
   /* Parceiras fixas ficam aqui na página (não dependem do banco nem de arquivo guardado no celular) */
   const FIXAS=[
-    {nome:'Panda Prints',tipo:'loja',foto:'/parceiras/panda-prints.webp',texto:'Loja de impressão 3D, com peças personalizadas sob encomenda. Os produtos disponíveis ficam no feed do Instagram, e em breve também na Shopee.',instagram:'pandaprints.cg',whatsapp:'5567998324685',visivel:true,ordem:-1}];
+    {nome:'Panda Prints',tipo:'loja',foto:'/parceiras/panda-prints.webp',texto:'Loja de impressão 3D, com peças personalizadas sob encomenda. Os produtos disponíveis ficam no feed do Instagram, e em breve também na Shopee.',instagram:'pandaprints.cg',whatsapp:'5567998324685',visivel:true,ordem:-1,
+     /* posts de produtos no Instagram (mais novos primeiro). Para trocar: só o pedaço depois de instagram.com/ */
+     posts:['p/DgnioYZjoh9','p/DgnimAnjmXy','p/Dgm-lKMCfgh','p/Dgm-jFCiUfA','p/DgiSHj4j2QY','p/DgiR4wOj1wC','p/DgiRQfxDw11','reel/DgiP7PWPDkI','p/DgItE_RBfhq','p/DgIs4A9gEWg','p/DgIspRah4Aa','p/DgIsPWJh3h7','p/DgIsFenBBv7','p/DgIr8OfB2c2','p/DgIrv9gtKuG','p/DgIrmd3vFHC','p/DgIrZ4IB40u','p/DgIrRzmPpKE','p/DgIrHbvh67M','p/DgIq3t5BQCc','p/DgIqkGUNjt4','p/DgIqar8hywS']}];
   const chave=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
   const tipoDe=p=>PARC.TIPOS[p.tipo]?p.tipo:'outro';
   let ps=[],filtro='';
@@ -72,6 +74,15 @@
       f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===filtro)))}}
   $('filtros').onclick=e=>{const b=e.target.closest('button');if(b)mostra(b.dataset.t)};
   function junta(cad){ps=FIXAS.filter(f=>!cad.some(p=>chave(p.nome)===chave(f.nome))).concat(cad).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'));mostra(filtro)}
+  /* janela "Ver produtos": os posts só carregam quando a pessoa toca no botão */
+  box.addEventListener('click',e=>{const b=e.target.closest('.pc-ver');if(!b)return;const p=ps.find(x=>x.nome===b.dataset.nome);if(!p||!p.posts)return;
+    const ig=PARC.arroba(p.instagram),j=document.createElement('div');j.className='jan';j.setAttribute('role','dialog');j.setAttribute('aria-modal','true');j.setAttribute('aria-label','Produtos de '+p.nome);
+    j.innerHTML='<div class="caixa"><header><h2>Produtos · '+PARC.esc(p.nome)+'</h2><button type="button" class="fechar" aria-label="Fechar">×</button></header>'+
+      '<div class="grade">'+p.posts.map(x=>'<iframe src="https://www.instagram.com/'+x+'/embed/" loading="lazy" title="Post do Instagram" allowtransparency="true"></iframe>').join('')+'</div>'+
+      (ig?'<p class="rod" style="margin:0">Para comprar ou encomendar, fale com '+PARC.esc(p.nome)+' pelo <a href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">Instagram</a>'+(p.whatsapp?' ou pelo <a href="https://wa.me/'+PARC.zap(p.whatsapp)+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'.</p>':'')+'</div>';
+    const fecha=()=>{j.remove();document.documentElement.style.overflow='';document.removeEventListener('keydown',esc_)};const esc_=ev=>{if(ev.key==='Escape')fecha()};
+    j.addEventListener('click',ev=>{if(ev.target===j||ev.target.closest('.fechar'))fecha()});document.addEventListener('keydown',esc_);
+    document.documentElement.style.overflow='hidden';document.body.appendChild(j);j.querySelector('.fechar').focus()});
   junta([]); /* mostra as fixas na hora, antes do banco responder */
   try{const FB='10.12.2';await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore-compat.js`);
     const db=firebase.initializeApp(window.ARCADIA_FIREBASE||(window.ARCADIA_CONFIG||{}).firebase,'parc').firestore();
