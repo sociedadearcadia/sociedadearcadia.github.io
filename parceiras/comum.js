@@ -1,6 +1,9 @@
 /* Parceiras da Sociedade Arcádia: desenho do card (página pública e prévia da administração). */
 window.PARC=(function(){
   const TIPOS={autora:{n:'Autora',pl:'Autoras',ic:'pena'},loja:{n:'Loja',pl:'Lojas',ic:'sacola'},marca:{n:'Marca',pl:'Marcas',ic:'brilho'},perfil:{n:'Perfil literário',pl:'Perfis literários',ic:'livro'},outro:{n:'Parceria',pl:'Outras',ic:'estrela'}};
+  /* Parceiras fixas no código: aparecem sempre. Se a mesma parceira for cadastrada em /parceiras/admin, vale o cadastro. */
+  const FIXAS=[
+    {nome:'Panda Print',tipo:'loja',texto:'Loja parceira da Sociedade Arcádia em Campo Grande (MS). Fale com ela pelo Instagram ou pelo WhatsApp.',instagram:'pandaprints.cg',whatsapp:'5567998324685',visivel:true,ordem:-1}];
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ic=k=>window.ARC_ICONE?window.ARC_ICONE(k):'';
   const arroba=s=>String(s||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'');
@@ -21,5 +24,5 @@ window.PARC=(function(){
       '</article>'}
   function copiar(raiz,toast){raiz.addEventListener('click',async e=>{const b=e.target.closest('.pc-copiar');if(!b)return;
     try{await navigator.clipboard.writeText(b.dataset.c);toast('Cupom copiado')}catch(x){toast('Cupom: '+b.dataset.c)}})}
-  return {TIPOS,card,copiar,arroba,url,zap,esc};
+  return {TIPOS,FIXAS,card,copiar,arroba,url,zap,esc};
 })();

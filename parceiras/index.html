@@ -64,7 +64,9 @@
     const db=firebase.initializeApp(window.ARCADIA_FIREBASE||(window.ARCADIA_CONFIG||{}).firebase,'parc').firestore();
     const s=await db.collection('parceiras').where('visivel','==',true).get();
     ps=s.docs.map(d=>d.data()).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'))}
-  catch(e){console.warn(e);box.innerHTML='<section class="panel"><p class="muted" style="margin:0">Sem conexão agora. Recarregue a página.</p></section>';return}
+  catch(e){console.warn(e)}
+  const chave=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
+  ps=PARC.FIXAS.filter(f=>!ps.some(p=>chave(p.nome)===chave(f.nome))).concat(ps).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'));
   if(!ps.length){box.innerHTML='<section class="panel center" ><h2>Em breve</h2><p class="muted" style="margin:0">As parceiras do clube aparecem aqui.</p></section>';return}
   const tipos=[...new Set(ps.map(p=>PARC.TIPOS[p.tipo]?p.tipo:'outro'))];
   const mostra=t=>{box.innerHTML=ps.filter(p=>!t||(PARC.TIPOS[p.tipo]?p.tipo:'outro')===t).map(PARC.card).join('');
