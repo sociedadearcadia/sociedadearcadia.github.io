@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/fx.css">
 <link rel="stylesheet" href="/leitura/leitura.css">
 <link rel="stylesheet" href="/jogos/jogos.css">
-<link rel="stylesheet" href="/parceiras/parceiras.css">
+<link rel="stylesheet" href="/parceiras/parceiras.css?v=2">
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
@@ -53,28 +53,31 @@
 <script src="/config.js"></script>
 <script src="/icones.js"></script>
 <script src="/jogos/base.js"></script>
-<script src="/parceiras/comum.js"></script>
+<script src="/parceiras/comum.js?v=2"></script>
 <script>
 (async function(){
   const J=window.JOGOS,{$}=J,box=$('box');
   const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   PARC.copiar(box,J.toast);
-  let ps=[];
+  /* Parceiras fixas ficam aqui na página (não dependem do banco nem de arquivo guardado no celular) */
+  const FIXAS=[
+    {nome:'Panda Print',tipo:'loja',texto:'Loja parceira da Sociedade Arcádia em Campo Grande (MS). Fale com ela pelo Instagram ou pelo WhatsApp.',instagram:'pandaprints.cg',whatsapp:'5567998324685',visivel:true,ordem:-1}];
+  const chave=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
+  const tipoDe=p=>PARC.TIPOS[p.tipo]?p.tipo:'outro';
+  let ps=[],filtro='';
+  function mostra(t){filtro=t||'';
+    box.innerHTML=ps.length?ps.filter(p=>!filtro||tipoDe(p)===filtro).map(PARC.card).join(''):'<section class="panel center"><h2>Em breve</h2><p class="muted" style="margin:0">As parceiras do clube aparecem aqui.</p></section>';
+    const tipos=[...new Set(ps.map(tipoDe))],f=$('filtros');f.hidden=tipos.length<2;
+    if(tipos.length>1){f.innerHTML='<button class="chip" data-t="">Todas</button>'+tipos.map(t=>'<button class="chip" data-t="'+t+'">'+PARC.esc(PARC.TIPOS[t].pl||PARC.TIPOS[t].n)+'</button>').join('');
+      f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===filtro)))}}
+  $('filtros').onclick=e=>{const b=e.target.closest('button');if(b)mostra(b.dataset.t)};
+  function junta(cad){ps=FIXAS.filter(f=>!cad.some(p=>chave(p.nome)===chave(f.nome))).concat(cad).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'));mostra(filtro)}
+  junta([]); /* mostra as fixas na hora, antes do banco responder */
   try{const FB='10.12.2';await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore-compat.js`);
     const db=firebase.initializeApp(window.ARCADIA_FIREBASE||(window.ARCADIA_CONFIG||{}).firebase,'parc').firestore();
     const s=await db.collection('parceiras').where('visivel','==',true).get();
-    ps=s.docs.map(d=>d.data()).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'))}
+    junta(s.docs.map(d=>d.data()))}
   catch(e){console.warn(e)}
-  const chave=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
-  ps=PARC.FIXAS.filter(f=>!ps.some(p=>chave(p.nome)===chave(f.nome))).concat(ps).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'));
-  if(!ps.length){box.innerHTML='<section class="panel center" ><h2>Em breve</h2><p class="muted" style="margin:0">As parceiras do clube aparecem aqui.</p></section>';return}
-  const tipos=[...new Set(ps.map(p=>PARC.TIPOS[p.tipo]?p.tipo:'outro'))];
-  const mostra=t=>{box.innerHTML=ps.filter(p=>!t||(PARC.TIPOS[p.tipo]?p.tipo:'outro')===t).map(PARC.card).join('');
-    $('filtros').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===(t||''))))};
-  if(tipos.length>1){const f=$('filtros');f.hidden=false;
-    f.innerHTML='<button class="chip" data-t="">Todas</button>'+tipos.map(t=>'<button class="chip" data-t="'+t+'">'+PARC.esc(PARC.TIPOS[t].pl)+'</button>').join('');
-    f.onclick=e=>{const b=e.target.closest('button');if(b)mostra(b.dataset.t)}}
-  mostra('');
 })();
 </script>
 
