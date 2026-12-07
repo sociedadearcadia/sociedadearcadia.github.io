@@ -142,6 +142,18 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
       </details>
     </section>
 
+    <!-- comentários por capítulos -->
+    <section class="panel" id="capSec">
+      <p class="lbl">Comentários por capítulos</p>
+      <h2 id="cT">Partes do livro do mês</h2>
+      <p class="muted small" style="margin:-6px 0 12px">Separe o livro em partes. Cada integrante só vê os comentários das partes que já leu. Escreva uma parte por linha: <b>1-6</b> vira "Capítulos 1 a 6". Também pode escrever do seu jeito, como <b>Prólogo</b> ou <b>Epílogo</b>.</p>
+      <textarea id="cTxt" rows="6" placeholder="1-6&#10;7-12&#10;13-20&#10;21-28&#10;Epílogo"></textarea>
+      <p class="muted small" id="cPrev" style="margin:8px 0 0"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" type="button" id="cSalvar">Salvar partes</button><a class="btn ghost" href="../capitulos/" style="padding:10px 16px;font-size:14px">Ver a página</a></div>
+      <p class="muted small" style="margin:10px 0 0">Mudar a ordem ou tirar partes depois que já tiver comentário bagunça onde cada comentário aparece. Acrescentar partes no fim não tem problema.</p>
+      <details style="margin-top:16px"><summary id="cComT">Comentários</summary><div id="cCom" style="margin-top:10px"><p class="muted small">Nenhum ainda.</p></div></details>
+    </section>
+
     <!-- sorteio do livro -->
     <section class="panel">
       <p class="lbl">Sorteio</p>
@@ -241,7 +253,7 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
       $('atual').hidden=!atual;
       if(atual){$('atualTitulo').textContent=atual.titulo||'';$('atualAutor').textContent=atual.autor||'';
         if(atual.capa){$('atualCapa').src=atual.capa;$('atualCapa').hidden=false}else $('atualCapa').hidden=true}
-      renderHist();quizLivro(atual)},e=>{console.warn(e);toast('Erro ao ler os livros: '+e.code)});
+      renderHist();quizLivro(atual);capLivro(atual)},e=>{console.warn(e);toast('Erro ao ler os livros: '+e.code)});
 
     function modo(ed){editando=ed;
       $('formT').textContent=ed?'Corrigir o livro atual':'Começar um novo livro do mês';
@@ -315,6 +327,30 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
     /* ---------- questionário de leitura ---------- */
     const Q=window.QUIZ;
     let qLivro=null,qDoc=null,qCertas=null,qResp={},qOff=[];
+    /* ---------- comentários por capítulos ---------- */
+    let cLivro=null,cOff=null,cComs=[];
+    const cRot=l=>{l=l.trim().replace(/\s+/g,' ');let m=l.match(/^(?:cap[a-zíi.]*\s*)?(\d+)\s*(?:-|–|—|a|ao|até)\s*(\d+)$/i);if(m)return 'Capítulos '+m[1]+' a '+m[2];
+      m=l.match(/^(?:cap[a-zíi.]*\s*)?(\d+)$/i);if(m)return 'Capítulo '+m[1];return l.slice(0,60)};
+    const cLista=()=>$('cTxt').value.split('\n').map(cRot).filter(Boolean).slice(0,40);
+    $('cTxt').oninput=()=>{const l=cLista();$('cPrev').textContent=l.length?'Vai aparecer assim: '+l.join(' · '):''};
+    function capLivro(l){if(!l){cLivro=null;$('cT').textContent='Nenhum livro definido';return}
+      const mudou=!cLivro||cLivro._id!==l._id;cLivro=l;$('cT').textContent='Partes de '+(l.titulo||'livro do mês');
+      if(mudou||document.activeElement!==$('cTxt')){$('cTxt').value=(Array.isArray(l.trechos)?l.trechos:[]).join('\n');$('cTxt').oninput()}
+      if(mudou){if(cOff)cOff();cOff=db.collection('leituras').doc(l._id).collection('comentarios').orderBy('em').onSnapshot(s=>{cComs=s.docs.map(d=>Object.assign({_id:d.id},d.data({serverTimestamps:'estimate'})));cRender()},e=>{console.warn(e);$('cCom').innerHTML='<p class="muted small">Não foi possível ler os comentários: '+esc(e.code)+'</p>'})}
+      else cRender()}
+    function cRender(){const T=cLivro&&Array.isArray(cLivro.trechos)?cLivro.trechos:[];
+      $('cComT').textContent='Comentários ('+cComs.length+')';
+      if(!cComs.length){$('cCom').innerHTML='<p class="muted small">Nenhum ainda.</p>';return}
+      const grupos={};cComs.forEach(c=>(grupos[c.trecho]=grupos[c.trecho]||[]).push(c));
+      $('cCom').innerHTML=Object.keys(grupos).sort((a,b)=>a-b).map(k=>'<p class="lbl" style="margin:12px 0 6px">'+esc(T[k]||('Parte '+(+k+1)+' (não existe mais)'))+'</p><ul class="mini">'+grupos[k].map(c=>'<li style="flex-direction:column;align-items:flex-start;gap:2px"><span><b>'+esc(c.nome)+'</b> <span class="muted small">'+data(c.em)+'</span></span><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(c.texto)+'</span><button class="del" type="button" data-capdel="'+esc(c._id)+'">Apagar</button></li>').join('')+'</ul>').join('')}
+    $('cCom').onclick=async e=>{const b=e.target.closest('[data-capdel]');if(!b||!cLivro)return;if(!confirm('Apagar este comentário?'))return;
+      try{await db.collection('leituras').doc(cLivro._id).collection('comentarios').doc(b.dataset.capdel).delete();toast('Comentário apagado')}catch(err){console.warn(err);toast('Não foi possível apagar: '+err.code)}};
+    $('cSalvar').onclick=async()=>{if(!cLivro){toast('Defina o livro do mês primeiro');return}
+      const l=cLista(),b=$('cSalvar');b.disabled=true;
+      try{await db.collection('leituras').doc(cLivro._id).update({trechos:l});toast(l.length?'Partes salvas':'Partes apagadas')}
+      catch(e){console.warn(e);toast('Não foi possível salvar: '+e.code)}
+      b.disabled=false};
+
     function quizLivro(l){
       if((l&&l._id)===(qLivro&&qLivro._id)){qLivro=l;qRender();return}
       qOff.forEach(f=>f());qOff=[];qLivro=l;qDoc=null;qCertas=null;qResp={};$('qTxt').value='';$('qPrev').innerHTML='';$('qErr').hidden=true;
