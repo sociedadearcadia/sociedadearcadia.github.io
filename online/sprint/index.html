@@ -1271,6 +1271,7 @@ spMostra();
     await load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
     await load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`);
     await load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`);
+    /* com o login individual (/acesso.js) a integrante já chega com a própria conta: não troca por uma anônima */
     if(!firebase.apps.length)firebase.initializeApp(fb);
     const cred={user:firebase.auth().currentUser||(await firebase.auth().signInAnonymously()).user};
     uid=cred.user.uid;db=firebase.firestore();

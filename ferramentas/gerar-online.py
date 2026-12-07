@@ -20,7 +20,7 @@ DEST = os.path.join(RAIZ, 'online')
 
 # páginas das integrantes que ganham cópia online (uma pasta nova de integrantes: inclua aqui)
 PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ideias', 'estante', 'cartas',
-          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos']
+          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos', 'lcs']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
 FORA = {'sprint', 'cadastro'}  # cadastro: temporário, só presencial
@@ -62,6 +62,7 @@ def projeto_online():
 
 def com_acesso(t):
     """Entrada com Google + aprovação (online/acesso.js) logo depois do config."""
+    t = t.replace('<script src="/acesso.js"></script>\n', '').replace('<script src="/acesso.js"></script>', '')  # o do presencial
     if '/online/acesso.js' in t:
         return t
     for cfg in ('<script src="/online/config.js"></script>', '<script src="/online/sprint/config.js"></script>'):
@@ -163,6 +164,9 @@ def ajustes(rel, t):
     if rel == 'votacao/admin/index.html':
         t = t.replace('<small>Dia do encontro presencial.</small>', '<small>Dia do encontro online.</small>')
         t = t.replace('</head>', '<style>.presencial{display:none!important}</style>\n</head>', 1)
+    if rel == 'lcs/admin/index.html':
+        # Salão de Hogwarts no online: sem as datas do presencial
+        t = t.replace("estado:'aberta',inicio:'2026-11-25',fim:'2026-12-27',", "estado:'aberta',inicio:'',fim:'',")
     if rel == 'hogwarts/admin/index.html':
         t = re.sub(r"\n  if\(!\(await lista\('hgEncontros'\)\)\.length\)\{[^\n]*", '', t, count=1)
     if rel == 'admin/index.html':
@@ -171,7 +175,8 @@ def ajustes(rel, t):
         # turma online: o acesso das integrantes entra no processo de entrada, logo depois do formulário de ingresso
         a = "u:'/online/ingresso/respostas/',c:1},\n"
         assert a in t, 'admin/index.html mudou: ajuste o lugar do acesso online'
-        t = t.replace(a, a + "      {ic:'conselho',n:'Acesso das integrantes',d:'3. Aprovar pedidos de entrada e remover acessos',u:'/online/admin/acesso/'},\n", 1)
+        if "u:'/online/admin/acesso/'" not in t:  # o presencial já tem a linha (vira /online/admin/acesso/ na cópia)
+            t = t.replace(a, a + "      {ic:'conselho',n:'Acesso das integrantes',d:'3. Aprovar pedidos de entrada e remover acessos',u:'/online/admin/acesso/'},\n", 1)
         t = t.replace("d:'3. Colar ou atualizar o texto do Código'", "d:'4. Colar ou atualizar o texto do Código'")
         t = t.replace("d:'Na ordem do processo: interesse, ingresso e combinados'", "d:'Na ordem do processo: interesse, ingresso, acesso e combinados'")
         pid = projeto_online()
@@ -203,6 +208,8 @@ def copiar_pasta(p, todas):
         for a in arquivos:
             src = os.path.join(dirpath, a)
             rel = os.path.relpath(src, RAIZ)
+            if rel.replace(os.sep, '/') in PROPRIOS:  # o online tem a sua própria versão (ex.: admin/acesso)
+                continue
             dst = os.path.join(DEST, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             if a.endswith(TEXTO):
