@@ -180,7 +180,11 @@ html{scroll-behavior:smooth}
 .nav.solid .brand{opacity:1}
 .nav .brand img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px var(--gold)}
 /* botão de três pontinhos + aba lateral */
-.nav .tg{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;margin-left:auto;position:relative;z-index:2;
+.nav .acts{margin-left:auto;display:flex;gap:6px;position:relative;z-index:2}
+.nav .acts a{font:700 13px var(--body);padding:9px 13px;border-radius:999px;text-decoration:none;color:var(--cream);background:rgba(23,12,42,.6);border:1px solid rgba(214,180,108,.5);white-space:nowrap}
+.nav .acts a.hl{background:linear-gradient(180deg,#e1d2ff,var(--lilac));color:var(--night);border-color:transparent}
+@media (max-width:520px){.nav .brand .bt{display:none}.nav .acts a{padding:8px 11px;font-size:12.5px}}
+.nav .tg{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;margin-left:8px;position:relative;z-index:2;
   background:rgba(23,15,51,.6);border:1px solid rgba(214,180,108,.55);border-radius:50%;cursor:pointer;color:var(--gold);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(8,3,18,.45);transition:background .25s,transform .25s}
 .nav .tg:hover,.nav .tg:focus-visible{background:rgba(74,31,122,.75);outline:none}
@@ -344,23 +348,19 @@ html{scroll-behavior:smooth}
 </head>
 <body id="topo">
 <nav class="nav" id="nav" aria-label="Menu">
-  <a class="brand" href="#topo"><img src="/selo-arcadia.png" alt="" width="30" height="30">Sociedade Arcádia</a>
+  <a class="brand" href="#topo"><img src="/selo-arcadia.png" alt="" width="30" height="30"><span class="bt">Sociedade Arcádia</span></a>
+  <div class="acts"><a href="/entrar/">Integrantes</a><a class="hl" href="/lista-de-espera/">Quero entrar</a></div>
   <button class="tg" id="tg" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i></button>
   <div class="veu" id="veu"></div>
   <ul id="menu">
     <li><a href="#sobre">O clube</a></li>
-    <li><a href="#leitura">Leitura atual presencial</a></li>
-    <li id="menu-leitura-online" hidden><a href="#leitura-online">Leitura atual online</a></li>
+    <li><a href="#leitura">Leitura atual</a></li>
     <li id="menu-estante" hidden><a href="#estante">Nossa estante</a></li>
     <li><a href="#atividades">O que fazemos</a></li>
     <li><a href="#vagas">Inscrições</a></li>
     <li><a href="/parceiras/">Parceiras</a></li>
-    <li><a href="/integrantes/">Área das integrantes presencial <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
-    <li><a href="/online/integrantes/">Área das integrantes online <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
-    <li><a href="lista-de-espera/?m=presencial">Lista de espera presencial</a></li>
-    <li><a class="hl" href="lista-de-espera/?m=online">Quero fazer parte (online)</a></li>
-    <li><a href="/admin/">Administração presencial <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
-    <li><a href="/online/admin/">Administração online <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
+    <li><a href="/entrar/">Área das integrantes <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
+    <li><a class="hl" href="/lista-de-espera/">Quero fazer parte</a></li>
   </ul>
 </nav>
 <div class="scene" id="scene" aria-hidden="true"><div class="art" id="art"></div></div>
@@ -588,7 +588,7 @@ html{scroll-behavior:smooth}
     </div>
   </section>
 
-  <footer>Sociedade Arcádia · Campo Grande, MS e online · <a href="/privacidade/" style="color:inherit">Privacidade</a></footer>
+  <footer>Sociedade Arcádia · Campo Grande, MS e online · <a href="/privacidade/" style="color:inherit">Privacidade</a> · <a href="/admin/?ultima=1" style="color:inherit;opacity:.7">Administração</a></footer>
 </main>
 
 <script src="/fx.js"></script>

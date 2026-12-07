@@ -19,6 +19,14 @@
 <link rel="stylesheet" href="/leitura/leitura.css">
 <style>
 .grupo{display:flex;flex-direction:column;gap:10px}
+details.grupo{display:block}
+details.grupo>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font:600 19px var(--display,Lora,Georgia,serif);color:var(--cream)}
+details.grupo>summary::-webkit-details-marker{display:none}
+details.grupo>summary .gt{flex:1}
+details.grupo>summary .gq{font:700 12px var(--body,'Nunito Sans',sans-serif);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+details.grupo>summary::after{content:'›';font-size:22px;color:var(--gold,#d6b46c);transform:rotate(90deg);transition:transform .2s}
+details.grupo:not([open])>summary::after{transform:rotate(0)}
+details.grupo[open]>summary{margin-bottom:12px}
 .grupo h2{margin:0 0 2px}
 .atalhos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .atalhos a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream);padding:13px 14px;border-radius:14px;
@@ -83,6 +91,11 @@
     <div id="cEncontro"></div>
     <div id="abertosBox" hidden><p class="lbl" style="margin:4px 0 8px">Aberto agora</p><ul class="abertos" id="abertos"></ul></div>
   </section>
+  <section class="panel painel" id="dadosAviso" hidden>
+    <p class="lbl">Falta só uma coisa</p>
+    <p style="margin:0 0 12px">Confira os seus dados (contatos, endereço e aniversário) uma vez. Leva uns 2 minutos e depois é só corrigir quando algo mudar.</p>
+    <a class="btn" href="/meus-dados/" style="text-decoration:none">Conferir meus dados</a>
+  </section>
   <section class="panel painel" id="passosP" hidden>
     <p class="lbl">Primeiros passos</p>
     <p class="muted small" style="margin:-4px 0 0">Acabou de chegar? Comece por aqui. Cada item fica marcado quando você abre.</p>
@@ -90,6 +103,7 @@
     <button class="btn ghost" type="button" id="passosFim">Já conheço tudo, esconder</button>
   </section>
   <div id="grupos" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+  <p class="muted small" style="text-align:center;margin:4px 0 0"><a href="/entrar/?trocar=1" style="color:var(--lilac)">Trocar de turma</a></p>
 </main>
 
 <div class="gate" id="gate" hidden>
@@ -119,52 +133,54 @@
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const LS={get(k,d){try{const v=localStorage.getItem('arcadia:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arcadia:'+k,JSON.stringify(v))}catch(e){}}};
-  /* para incluir uma página nova, coloque uma linha no grupo certo */
+  /* para incluir uma página nova, coloque uma linha no grupo certo (grupos do menu proposto na auditoria de dez/2026) */
   const GRUPOS=[
-    {t:'Atualize seu cadastro',itens:[{ic:'adicionar',n:'Atualize seu cadastro',d:'Contatos, endereço, aniversário e autorização de fotos e nome. Leva 2 minutos',u:'/cadastro/'}]}, /* temporário, só presencial */
-    {t:'Nosso clube',itens:[
-      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'Nossos combinados e como o clube funciona',u:'/codigo/'}]},
-    {t:'Leitura do mês',itens:[
+    {t:'Leituras',itens:[
       {ic:'livro',n:'Atualização de leitura',d:'Quanto você já leu do livro do mês',u:'/leitura/'},
       {ic:'pergunta',n:'Questionário do mês',d:'Perguntas sobre o livro do mês',u:'/leitura/questionario/'},
+      {ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',u:'/votacao/'},
       {ic:'lacre',n:'Cartas Seladas',d:'Lacre sua teoria sobre o livro e abra junto com todas',u:'/cartas/'},
       {ic:'estrela',n:'Estante do clube',d:'Livros já lidos e a nota de cada um',u:'/estante/'},
-      {ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',u:'/votacao/'},
       {ic:'estante',n:'Livros sugeridos',d:'Lista para o sorteio e as LCs fixas',u:'/livros/'},
       {ic:'vassoura',n:'Limpeza da lista de livros',d:'Marque os livros que você não leria',u:'/limpeza/',limpeza:1}]},
-    {t:'Só seu',itens:[
-      {ic:'pergaminho',n:'Meu diário de leitura',d:'Anotações de qualquer livro. Só você lê',u:'/diario/'},
-      {ic:'estrela',n:'Desafio do mês',d:'Um desafio para todas, tenha lido o livro do mês ou não',u:'/desafio/'}]},
-    {t:'Encontros e leituras juntas',itens:[
-      {ic:'calendario',n:'Agenda',d:'Encontros e confirmação de presença',u:'/agenda/'},
-      {ic:'ampulheta',n:'Sprint de leitura',d:'Ler junto com o cronômetro e o ranking',u:'/sprint/'},
-      {ic:'lanterna',n:'Ideias de encontros',d:'Sugira oficinas e encontros extras',u:'/ideias/'}]},
     {t:'Leituras coletivas',itens:[
       {ic:'pena',n:'Central de LCs',d:'Todas as LCs do clube: datas, encontros, comentários por capítulos e questionário',u:'/lcs/'},
       {ic:'chama',n:'Salão Principal de Hogwarts',d:'LC Especial de Natal — Harry Potter e a Pedra Filosofal. Um espaço exclusivo para nossas missões, sprints e atividades de leitura.',u:'/hogwarts/',hg:1}]},
-    {t:'Jogos',itens:[
+    {t:'Sprint e encontros',itens:[
+      {ic:'ampulheta',n:'Sprint de leitura',d:'Ler junto com o cronômetro e o ranking',u:'/sprint/'},
+      {ic:'calendario',n:'Agenda',d:'Encontros e confirmação de presença',u:'/agenda/'},
+      {ic:'lanterna',n:'Ideias de encontros',d:'Sugira oficinas e encontros extras',u:'/ideias/'}]},
+    {t:'Jogos e desafios',itens:[
+      {ic:'estrela',n:'Desafio do mês',d:'Um desafio para todas, tenha lido o livro do mês ou não',u:'/desafio/'},
       {ic:'cartela',n:'Bingo',d:'Sua cartela e os desafios',u:'/bingo/'},
       {ic:'coroa',n:'Arcadiana do Ano',d:'Ranking de pontos do ano',u:'/arcadiana/'},
       {ic:'pergunta',n:'Quiz ao vivo',d:'Responda pelo celular durante o encontro',u:'/jogos/quiz/'},
       {ic:'estrela',n:'Tier list coletiva',d:'Dê nível aos personagens e veja o resultado de todas',u:'/jogos/tierlist/'}]},
-    {t:'Divulgação',itens:[
-      {ic:'brilho',n:'Sugestões para as redes',d:'Mande ideias para o Instagram',u:'/redes/'},
-      {ic:'moldura',n:'Artes do clube',d:'Baixar artes e montar stories',u:'/artes/'}]},
-    {t:'Presentes',itens:[
+    {t:'Espaço criativo',itens:[
+      {ic:'moldura',n:'Artes do clube',d:'Baixar artes e montar stories',u:'/artes/'},
+      {ic:'brilho',n:'Sugestões para as redes',d:'Mande ideias para o Instagram',u:'/redes/'}]},
+    {t:'Meu perfil',itens:[
+      {ic:'adicionar',n:'Meus dados',d:'Contatos, endereço, aniversário e autorizações. Corrija quando algo mudar',u:'/meus-dados/'},
+      {ic:'pergaminho',n:'Meu diário de leitura',d:'Anotações de qualquer livro. Só você lê',u:'/diario/'},
       {ic:'presente',n:'Minha lista de desejos',d:'Os livros que você quer ganhar. Só você e a Bia veem',u:'/desejos/'},
       {ic:'bolo',n:'Mural de aniversário',d:'Datas e listas de presentes de todas',u:'/aniversarios/'}]},
-    {t:'Ajuda',itens:[
-      {ic:'balao',n:'Fale com a administração',d:'Elogio, reclamação ou problema, com ou sem nome',u:'/mensagem/'},
+    {t:'Nosso clube e ajuda',itens:[
+      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'Nossos combinados e como o clube funciona',u:'/codigo/'},
       {ic:'bussola',n:'Guia do site',d:'Passo a passo de cada página',u:'/guia/'},
+      {ic:'balao',n:'Fale com a administração',d:'Elogio, reclamação ou problema, com ou sem nome',u:'/mensagem/'},
       {ic:'lacre',n:'Aviso de privacidade',d:'Quais dados o clube guarda e quem vê',u:'/privacidade/'}]}
   ];
   let limpezaAberta=false;
   /* Salão Principal de Hogwarts: botão sempre visível (a entrada continua protegida pela senha do Salão e o código pessoal) */
   function desenhar(){
+    /* grupos que abrem e fecham: o aparelho lembra quais ficaram abertos (o primeiro começa aberto) */
+    const abertos=LS.get('gruposAbertos',null)||[GRUPOS[0].t];
     $('grupos').innerHTML=GRUPOS.map(g=>{const its=g.itens.filter(i=>(!i.limpeza||limpezaAberta));if(!its.length)return'';
-      return '<section class="panel grupo"><p class="lbl">'+esc(g.t)+'</p><ul class="atalhos">'+its.map(i=>
+      return '<details class="panel grupo" data-g="'+esc(g.t)+'"'+(abertos.includes(g.t)?' open':'')+'><summary><span class="gt">'+esc(g.t)+'</span><span class="gq">'+its.length+'</span></summary><ul class="atalhos">'+its.map(i=>
         '<li><a href="'+esc(i.u)+'"><span class="ic" aria-hidden="true">'+ARC_ICONE(i.ic)+'</span><span class="tx"><b>'+esc(i.n)+'</b><small>'+esc(i.d)+'</small></span>'+
-        (i.limpeza?'<span class="novo">Aberta</span>':'')+'<span class="seta" aria-hidden="true">›</span></a></li>').join('')+'</ul></section>'}).join('')}
+        (i.limpeza?'<span class="novo">Aberta</span>':'')+'<span class="seta" aria-hidden="true">›</span></a></li>').join('')+'</ul></details>'}).join('');
+    $('grupos').querySelectorAll('details.grupo').forEach(d=>d.addEventListener('toggle',()=>{
+      LS.set('gruposAbertos',[...$('grupos').querySelectorAll('details.grupo[open]')].map(x=>x.dataset.g))}))}
 
   const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
   let db,uid;
@@ -194,6 +210,8 @@
   const veterana=!!LS.get('integrante',0);/* quem já usava a área antes não vê os primeiros passos */
   LS.set('integrante',1);
   $('estado').textContent='Escolha para onde quer ir.';
+  /* Meus dados: quem ainda não conferiu com esta conta vê o aviso (some depois de salvar) */
+  if(LS.get('dadosOk','')!==uid)db.collection('dados').doc(uid).get().then(d=>{if(d.exists)LS.set('dadosOk',uid);else $('dadosAviso').hidden=false}).catch(()=>{});
   desenhar();$('grupos').hidden=false;
   if(window.ARC_INSTALAR)ARC_INSTALAR($('grupos'));
   /* a limpeza da lista só aparece enquanto estiver aberta */
