@@ -165,6 +165,7 @@ li.me .rn{color:var(--lilac)}
 .meta form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .meta form button{font:600 13px var(--body);color:var(--lilac);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
 .meta form button[aria-pressed=true]{border-color:var(--gold);color:#fff;background:rgba(214,180,108,.16)}
+.porlivro summary{cursor:pointer;color:var(--lilac);font:600 14px var(--body);padding:6px 0}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:84px}
 .bar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .bar i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--rose),var(--plum));min-height:3px}
@@ -392,6 +393,10 @@ body.leve *{-webkit-backdrop-filter:none !important;backdrop-filter:none !import
     <span class="muted">Minutos de leitura nos últimos 7 dias</span>
     <div class="week" id="week"></div>
     <ul class="hist" id="hist"></ul>
+    <details class="porlivro" id="porLivroBox" hidden>
+      <summary>Minutos por livro</summary>
+      <ul class="hist" id="porLivro"></ul>
+    </details>
     <div class="row">
       <button class="pill" id="storyBtn">Criar imagem para os stories</button>
       <button class="pill" id="copyBtn">Copiar resumo para o grupo</button>
@@ -970,7 +975,7 @@ function drawGrim(){const today=dayKey(Date.now()),now=new Date();
     li.querySelector('small').textContent=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+' · '+pad(dt.getHours())+':'+pad(dt.getMinutes())+(e.pages?` · ${e.pages} págs.`:'')+(e.bib?' · Biblioteca de Hogwarts':'');
     li.querySelector('.mn').textContent=hMin(e.min);h.appendChild(li)});
   const tm=todays.reduce((a,e)=>a+e.min,0);
-  drawMeta();
+  drawMeta();drawPorLivro();
   $('todayLine').innerHTML=todays.length?`<b>${todays.length}</b> ${todays.length===1?'sprint':'sprints'} hoje · <b>${hMin(tm)}</b> lidos`:'Nenhum sprint hoje ainda.'}
 
 function periodStats(p){const now=new Date();let from;
@@ -1174,6 +1179,16 @@ function drawMeta(){const now=new Date(),ini=new Date(now.getFullYear(),now.getM
   const pct=Math.min(100,Math.round(feito/metaMin*100)),diasRest=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1,falta=Math.max(0,metaMin-feito);
   $('metaVer').innerHTML='<div class="mt"><b>'+hMin(feito)+' de '+hMin(metaMin)+'</b><span class="muted">'+pct+'%</span></div><div class="barra"><i style="width:'+pct+'%"></i></div>'+
     '<p class="muted" style="margin:0">'+(falta?'Faltam '+hMin(falta)+'. Dá uns '+hMin(Math.ceil(falta/diasRest))+' por dia até o fim do mês.':'Meta do mês cumprida! ✨')+'</p>'}
+/* minutos, páginas e sprints somados por livro (tudo o que está no histórico) */
+function drawPorLivro(){const m=new Map();
+  log.forEach(e=>{const b=String(e.book||'').trim();if(!b)return;const k=b.toLowerCase();const x=m.get(k)||{b,min:0,pages:0,n:0,ult:0};
+    x.min+=+e.min||0;x.pages+=+e.pages||0;x.n++;if(e.t>x.ult){x.ult=e.t;x.b=b}m.set(k,x)});
+  const ls=[...m.values()].sort((a,b)=>b.ult-a.ult);$('porLivroBox').hidden=!ls.length;
+  $('porLivro').innerHTML='';ls.slice(0,40).forEach(x=>{const li=document.createElement('li');
+    li.innerHTML='<span class="bk"><b></b><small></small></span><span class="mn"></span>';
+    li.querySelector('b').textContent=x.b;
+    li.querySelector('small').textContent=x.n+(x.n===1?' sprint':' sprints')+(x.pages?' · '+x.pages+' págs.':'')+' · último em '+new Date(x.ult).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    li.querySelector('.mn').textContent=hMin(x.min);$('porLivro').appendChild(li)})}
 function metaRef(){const k=hKey();return db&&k?db.collection('metas').doc(k):null}
 function metaInit(){const k=hKey();if(!db||!k||k===metaKeyAt)return;metaKeyAt=k;if(metaUnsub)metaUnsub();
   metaUnsub=metaRef().onSnapshot(s=>{if(metaKeyAt!==k)return;const x=s.exists?s.data():null;metaMin=x?(+x.min||0):0;LS.set('metaMin',metaMin);drawMeta()},err=>console.warn('meta',err))}
