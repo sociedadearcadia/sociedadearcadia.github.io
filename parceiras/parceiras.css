@@ -24,3 +24,16 @@
 .pc-bts .btn{padding:9px 14px;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-bts .arc-ic{width:18px;height:18px;flex:none}
 .filtros{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.pc-ver{width:100%}.pc-ver .arc-ic{width:18px;height:18px;stroke:#2a1240;filter:none}.pc-ver .arc-ic .f{fill:#2a1240}
+/* janela de produtos (posts do Instagram da parceira) */
+.jan{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));background:rgba(12,5,26,.82)}
+.jan .caixa{position:relative;width:100%;max-width:1000px;max-height:100%;display:flex;flex-direction:column;border:1px solid rgba(214,180,108,.55);border-radius:18px;background:linear-gradient(180deg,rgba(43,23,72,.96),rgba(28,13,50,.98));overflow:hidden}
+.jan header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.jan h2{margin:0;font-style:italic;font-size:20px}
+.jan .fechar{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(23,15,51,.7);color:var(--cream);font:700 20px var(--body);cursor:pointer}
+.jan .grade{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:700px){.jan .grade{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.jan .grade{grid-template-columns:1fr 1fr 1fr}}
+.jan iframe{width:100%;height:560px;border:0;border-radius:12px;background:#fff}
+.jan .rod{padding:10px 14px;border-top:1px solid var(--line);text-align:center;font-size:13.5px}
+.jan .rod a{color:#f6d38d}

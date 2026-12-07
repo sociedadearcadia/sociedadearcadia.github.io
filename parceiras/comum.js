@@ -18,6 +18,7 @@ window.PARC=(function(){
       (p.texto?'<p class="pc-txt">'+esc(p.texto)+'</p>':'')+
       (p.encontro?'<p class="pc-enc">'+ic('calendario')+esc(p.encontro)+'</p>':'')+
       (p.cupom?'<div class="pc-cupom"><span class="pc-cl">'+ic('cupom')+'<span><b>'+esc(p.cupom)+'</b>'+(p.cupomTexto?'<small>'+esc(p.cupomTexto)+'</small>':'')+'</span></span><button type="button" class="pc-copiar" data-c="'+esc(p.cupom)+'">Copiar</button></div>':'')+
+      (p.posts&&p.posts.length?'<button type="button" class="btn pc-ver" data-nome="'+esc(p.nome)+'">'+ic('sacola')+'Ver produtos ('+p.posts.length+')</button>':'')+
       ((ig||lk||wa)?'<div class="pc-bts">'+(ig?'<a class="btn ghost" href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">'+ic('instagram')+'@'+esc(ig)+'</a>':'')+
         (wa?'<a class="btn ghost" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">'+ic('balao')+'WhatsApp</a>':'')+
         (lk?'<a class="btn ghost" href="'+esc(lk)+'" target="_blank" rel="noopener">'+ic('link')+esc(p.linkTexto||'Visitar')+'</a>':'')+'</div>':'')+
