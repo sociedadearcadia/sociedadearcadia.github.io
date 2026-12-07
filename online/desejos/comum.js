@@ -49,7 +49,9 @@
   }
 
   /* Caixa "Quem é você": escolhe o nome e cria ou digita o código. Chama pronto(nome, dados) quando a lista abre. */
-  function acesso(box,db,uid,pronto){
+  function acesso(box,db,uid,pronto,txt){
+    /* txt (opcional): textos para outras páginas que usam o mesmo código (ex.: Diário de leitura) */
+    const T=Object.assign({protege:'Ele protege a sua lista e serve para abrir em outro celular. Guarde bem.',criar:'Criar minha lista',abrir:'Digite o seu código de 4 números para abrir a sua lista neste aparelho.',saiu:'Pronto, este aparelho saiu da sua lista.'},txt||{});
     const FV=firebase.firestore.FieldValue;
     let nome='';
     const pinInput=(id,rot)=>'<label>'+rot+'<input type="password" id="'+id+'" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="pin" placeholder="••••"></label>';
@@ -69,9 +71,9 @@
     function voltar(){const b=$('aVoltar');if(b)b.onclick=()=>escolher()}
     function criar(){
       box.innerHTML='<p class="passo"><b>'+esc(nome)+'</b>, é a sua primeira vez aqui.</p>'+
-        '<p class="muted small" style="margin:0 0 12px">Crie um código de 4 números. Ele protege a sua lista e serve para abrir em outro celular. Guarde bem.</p>'+
+        '<p class="muted small" style="margin:0 0 12px">Crie um código de 4 números. '+esc(T.protege)+'</p>'+
         '<form class="form" id="aCriar">'+pinInput('p1','Código de 4 números')+pinInput('p2','Repita o código')+
-        '<p class="err" id="aErr" hidden></p><button class="btn wide" type="submit" id="aBtn">Criar minha lista</button>'+
+        '<p class="err" id="aErr" hidden></p><button class="btn wide" type="submit" id="aBtn">'+esc(T.criar)+'</button>'+
         '<button class="btn ghost wide" type="button" id="aVoltar">Não sou '+esc(nome)+'</button></form>';
       voltar();setTimeout(()=>$('p1').focus(),60);
       $('aCriar').onsubmit=async ev=>{ev.preventDefault();const a=$('p1').value.trim(),b=$('p2').value.trim(),err=$('aErr');
@@ -88,7 +90,7 @@
           err.textContent='Não foi possível criar agora. Tente de novo.';err.hidden=false;$('aBtn').disabled=false}}}
     function digitar(msg){
       box.innerHTML='<p class="passo">Olá, <b>'+esc(nome)+'</b>!</p>'+
-        '<p class="muted small" style="margin:0 0 12px">'+esc(msg||'Digite o seu código de 4 números para abrir a sua lista neste aparelho.')+'</p>'+
+        '<p class="muted small" style="margin:0 0 12px">'+esc(msg||T.abrir)+'</p>'+
         '<form class="form" id="aEntrar">'+pinInput('p1','Seu código')+
         '<p class="err" id="aErr" hidden></p><button class="btn wide" type="submit" id="aBtn">Abrir</button>'+
         '<button class="btn ghost wide" type="button" id="aVoltar">Não sou '+esc(nome)+'</button></form>'+
@@ -104,7 +106,7 @@
       if(n){nome=n;let r=null;try{r=await situacao(db,n)}catch(e){}if(r&&r.st==='minha')return pronto(n,r.dados)}
       escolher()})();
     return {
-      sair:async()=>{try{await db.collection('desejosAcesso').doc(uid).delete()}catch(e){}LS.del('desejosNome');escolher('Pronto, este aparelho saiu da sua lista.')},
+      sair:async()=>{try{await db.collection('desejosAcesso').doc(uid).delete()}catch(e){}LS.del('desejosNome');escolher(T.saiu)},
       trocar:async(novo)=>{const p=await prova(nome,novo),k=slug(nome),bt=db.batch();
         bt.update(db.collection('desejos').doc(k),{pin:p,em:FV.serverTimestamp()});
         bt.set(db.collection('desejosAcesso').doc(uid),{nome:k,prova:p,em:FV.serverTimestamp()});

@@ -157,6 +157,15 @@ li.me .rn{color:var(--lilac)}
 .stat b{font-family:var(--display);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums lining-nums}
 .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 @media (max-width:440px){.stats{grid-template-columns:repeat(2,1fr)}}
+.meta{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.meta .mt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.meta .mt b{font-family:var(--display);font-size:19px;font-weight:500}
+.meta .barra{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.meta .barra i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#b98be0,#e8c77a);transition:width .6s}
+.meta form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.meta form button{font:600 13px var(--body);color:var(--lilac);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.meta form button[aria-pressed=true]{border-color:var(--gold);color:#fff;background:rgba(214,180,108,.16)}
+.porlivro summary{cursor:pointer;color:var(--lilac);font:600 14px var(--body);padding:6px 0}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:84px}
 .bar{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .bar i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--rose),var(--plum));min-height:3px}
@@ -373,9 +382,21 @@ body.leve *{-webkit-backdrop-filter:none !important;backdrop-filter:none !import
       <div class="stat"><b id="sTotal">0</b><span>No total</span></div>
       <div class="stat"><b id="sStreak">0</b><span>Dias seguidos</span></div>
     </div>
+    <div class="meta" id="metaBox">
+      <div class="mt"><span class="eyebrow">Minha meta do mês</span><button class="pill" type="button" id="metaEdit">Definir meta</button></div>
+      <div id="metaVer"><p class="muted" style="margin:0">Escolha quantas horas quer ler neste mês. A meta aparece só no seu sprint.</p></div>
+      <form id="metaForm" hidden>
+        <button type="button" data-h="5">5 h</button><button type="button" data-h="10">10 h</button><button type="button" data-h="15">15 h</button>
+        <button type="button" data-h="20">20 h</button><button type="button" data-h="30">30 h</button><button type="button" data-h="0">Sem meta</button>
+      </form>
+    </div>
     <span class="muted">Minutos de leitura nos últimos 7 dias</span>
     <div class="week" id="week"></div>
     <ul class="hist" id="hist"></ul>
+    <details class="porlivro" id="porLivroBox" hidden>
+      <summary>Minutos por livro</summary>
+      <ul class="hist" id="porLivro"></ul>
+    </details>
     <div class="row">
       <button class="pill" id="storyBtn">Criar imagem para os stories</button>
       <button class="pill" id="copyBtn">Copiar resumo para o grupo</button>
@@ -954,6 +975,7 @@ function drawGrim(){const today=dayKey(Date.now()),now=new Date();
     li.querySelector('small').textContent=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+' · '+pad(dt.getHours())+':'+pad(dt.getMinutes())+(e.pages?` · ${e.pages} págs.`:'')+(e.bib?' · Biblioteca de Hogwarts':'');
     li.querySelector('.mn').textContent=hMin(e.min);h.appendChild(li)});
   const tm=todays.reduce((a,e)=>a+e.min,0);
+  drawMeta();drawPorLivro();
   $('todayLine').innerHTML=todays.length?`<b>${todays.length}</b> ${todays.length===1?'sprint':'sprints'} hoje · <b>${hMin(tm)}</b> lidos`:'Nenhum sprint hoje ainda.'}
 
 function periodStats(p){const now=new Date();let from;
@@ -1147,6 +1169,34 @@ function rankRender(){const ol=$('rank');ol.innerHTML='';
 document.querySelectorAll('#rankSeg button').forEach(b=>b.onclick=()=>{rankP=b.dataset.p;document.querySelectorAll('#rankSeg button').forEach(o=>o.setAttribute('aria-pressed',o===b));rankRender()});
 
 
+/* ---------- meta pessoal do mês: minutos lidos no mês x meta escolhida (guardada pelo nome, igual em todos os aparelhos) ---------- */
+var metaMin=+LS.get('metaMin',0)||0,metaUnsub=null,metaKeyAt='';
+function drawMeta(){const now=new Date(),ini=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const feito=log.filter(e=>e.t>=ini).reduce((a,e)=>a+(+e.min||0),0);
+  $('metaEdit').textContent=metaMin?'Mudar meta':'Definir meta';
+  document.querySelectorAll('#metaForm button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h*60===metaMin)));
+  if(!metaMin){$('metaVer').innerHTML='<p class="muted" style="margin:0">Escolha quantas horas quer ler neste mês. A meta aparece só no seu sprint.'+(feito?' Até agora: <b>'+hMin(feito)+'</b>.':'')+'</p>';return}
+  const pct=Math.min(100,Math.round(feito/metaMin*100)),diasRest=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1,falta=Math.max(0,metaMin-feito);
+  $('metaVer').innerHTML='<div class="mt"><b>'+hMin(feito)+' de '+hMin(metaMin)+'</b><span class="muted">'+pct+'%</span></div><div class="barra"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="muted" style="margin:0">'+(falta?'Faltam '+hMin(falta)+'. Dá uns '+hMin(Math.ceil(falta/diasRest))+' por dia até o fim do mês.':'Meta do mês cumprida! ✨')+'</p>'}
+/* minutos, páginas e sprints somados por livro (tudo o que está no histórico) */
+function drawPorLivro(){const m=new Map();
+  log.forEach(e=>{const b=String(e.book||'').trim();if(!b)return;const k=b.toLowerCase();const x=m.get(k)||{b,min:0,pages:0,n:0,ult:0};
+    x.min+=+e.min||0;x.pages+=+e.pages||0;x.n++;if(e.t>x.ult){x.ult=e.t;x.b=b}m.set(k,x)});
+  const ls=[...m.values()].sort((a,b)=>b.ult-a.ult);$('porLivroBox').hidden=!ls.length;
+  $('porLivro').innerHTML='';ls.slice(0,40).forEach(x=>{const li=document.createElement('li');
+    li.innerHTML='<span class="bk"><b></b><small></small></span><span class="mn"></span>';
+    li.querySelector('b').textContent=x.b;
+    li.querySelector('small').textContent=x.n+(x.n===1?' sprint':' sprints')+(x.pages?' · '+x.pages+' págs.':'')+' · último em '+new Date(x.ult).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+    li.querySelector('.mn').textContent=hMin(x.min);$('porLivro').appendChild(li)})}
+function metaRef(){const k=hKey();return db&&k?db.collection('metas').doc(k):null}
+function metaInit(){const k=hKey();if(!db||!k||k===metaKeyAt)return;metaKeyAt=k;if(metaUnsub)metaUnsub();
+  metaUnsub=metaRef().onSnapshot(s=>{if(metaKeyAt!==k)return;const x=s.exists?s.data():null;metaMin=x?(+x.min||0):0;LS.set('metaMin',metaMin);drawMeta()},err=>console.warn('meta',err))}
+$('metaEdit').onclick=()=>{$('metaForm').hidden=!$('metaForm').hidden};
+$('metaForm').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;metaMin=+b.dataset.h*60;LS.set('metaMin',metaMin);$('metaForm').hidden=true;drawMeta();
+  const ref=metaRef();if(ref){(metaMin?ref.set({nome:String(me.name).slice(0,30),min:metaMin,uid,em:firebase.firestore.FieldValue.serverTimestamp()}):ref.delete()).catch(err=>console.warn('meta',err))}
+  toast(metaMin?'Meta do mês: '+hMin(metaMin):'Meta tirada')};
+
 /* ---------- histórico pessoal igual em todos os aparelhos (pelo nome escolhido) ----------
    Cada sprint salvo vai para historico/{nome}/s/{id}; todo aparelho com o mesmo nome lê a mesma lista.
    O que o aparelho já tinha antes é enviado uma vez. Trocar de nome no aparelho troca a lista mostrada. */
@@ -1158,7 +1208,7 @@ function hDoc(e){const d={t:Math.round(+e.t||Date.now()),min:Math.max(0,Math.min
   if(e.coletivo){d.coletivo=true;d.com=(e.com||[]).slice(0,16).map(x=>String(x).slice(0,30))}if(e.bib)d.bib=true;return d}
 function histSalva(e){const k=hKey();hId(e);LS.set('log',log);if(!db||!uid||!k)return;
   db.collection('historico').doc(k).collection('s').doc(e.id).set(hDoc(e)).catch(err=>console.warn('historico',err))}
-function histInit(){const k=hKey();if(!db||!uid||!k||k===histKey)return;histKey=k;if(histUnsub){histUnsub();histUnsub=null}
+function histInit(){metaInit();const k=hKey();if(!db||!uid||!k||k===histKey)return;histKey=k;if(histUnsub){histUnsub();histUnsub=null}
   /* aparelho usado por mais de um nome: guarda a lista do nome anterior e mostra a do nome atual */
   const dono=LS.get('histDono','');
   if(dono&&dono!==k){LS.set('logDe:'+dono,log);log=LS.get('logDe:'+k,[]);LS.set('log',log);drawGrim()}
