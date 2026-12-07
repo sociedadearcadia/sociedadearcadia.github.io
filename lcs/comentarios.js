@@ -2,6 +2,7 @@
    Cada parte só abre quando a integrante diz que já leu até o fim dela (guardado no aparelho). */
 window.LCComentarios=function(o){
   const {db,uid,ref,box,sel,chave,toast}=o,esc=LC.esc,LS=LC.LS;
+  const APROVADA=(()=>{try{return JSON.parse(localStorage.getItem('arcadia:aprovada')||'""')||''}catch(e){return ''}})();
   const col=ref.collection('comentarios');
   let T=[],coms=[],abertos=new Set(),rascunho={},rascEd={},editando=null,confirmando=-1;
   const quando=ts=>{if(!ts||!ts.toDate)return'agora';const d=ts.toDate(),h=new Date();const dd=Math.round((new Date(h.toDateString())-new Date(d.toDateString()))/864e5);
@@ -28,7 +29,7 @@ window.LCComentarios=function(o){
           ?'<p class="aviso">Você já leu até o fim de <b>'+esc(nome)+'</b>? As partes de antes também vão abrir.</p><div class="row"><button class="btn" type="button" data-sim="'+i+'">Sim, já li</button><button class="btn ghost" type="button" data-nao="1">Ainda não</button></div>'
           :'<p class="aviso">'+CAD+'Fechado para evitar spoiler. '+(n?'Tem '+cont+' esperando por você.':'')+'</p><button class="btn ghost" type="button" data-li="'+i+'">Já li até o fim desta parte</button>';
       }else if(ab){
-        corpo=(n?'<ul class="coms">'+cs.map(c=>{const meu=c.uid===uid;
+        corpo=(n?'<ul class="coms">'+cs.map(c=>{const meu=c.uid===uid||(!!APROVADA&&c.nome===APROVADA);
           if(editando===c._id)return '<li><div class="quem"><b>'+esc(c.nome)+'</b></div><div class="novo" style="margin-top:6px"><textarea data-ed="'+esc(c._id)+'" maxlength="1500">'+esc(rascEd[c._id]!=null?rascEd[c._id]:c.texto)+'</textarea><div class="row"><button class="btn" type="button" data-salva-ed="'+esc(c._id)+'" style="padding:9px 16px;font-size:14px">Salvar</button><button class="btn ghost" type="button" data-cancela-ed="1" style="padding:9px 16px;font-size:14px">Cancelar</button></div></div></li>';
           return '<li><div class="quem"><b>'+esc(c.nome)+'</b><span>'+quando(c.em)+(c.editado?' · editado':'')+'</span></div><p class="txt">'+esc(c.texto)+'</p>'+(meu?'<div class="acoes"><button class="lnk" type="button" data-edita="'+esc(c._id)+'">Editar</button><button class="lnk del" type="button" data-apaga="'+esc(c._id)+'">Apagar</button></div>':'')+'</li>'}).join('')+'</ul>':'<p class="vazio">Ninguém comentou esta parte ainda. Pode ser a primeira.</p>')
           +'<div class="novo"><textarea data-t="'+i+'" maxlength="1500" placeholder="O que você achou desta parte?">'+esc(rascunho[i]||'')+'</textarea><button class="btn" type="button" data-envia="'+i+'">Comentar</button></div>';

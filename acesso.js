@@ -103,6 +103,7 @@
   /* o nome aprovado vira o nome escolhido nas páginas (sprint, leitura, agenda...) deste aparelho */
   function turma(eu){
     try{if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me=JSON.parse(localStorage.getItem('arcadia:me')||'null');
+      localStorage.setItem('arcadia:aprovada',JSON.stringify(n));
       if(!me||!me.name)localStorage.setItem('arcadia:me',JSON.stringify({name:n}));
       ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome'].forEach(function(k){if(!localStorage.getItem('arcadia:'+k))localStorage.setItem('arcadia:'+k,JSON.stringify(n))})}}catch(e){}
     return Promise.resolve()}
