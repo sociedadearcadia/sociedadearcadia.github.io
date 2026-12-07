@@ -109,7 +109,10 @@
       var v=d.exists?d.data():{},nomes=(v.lista||[]).map(function(x){return x&&x.nome}).filter(Boolean),meet=v.meet||'';
       var antes=(ls('nomes')||'')+'|'+(ls('meet')||''),depois=JSON.stringify(nomes)+'|'+meet;
       ls('nomes',JSON.stringify(nomes));ls('meet',meet);
-      if(eu&&eu.nome&&!ls('me'))ls('me',JSON.stringify({name:String(eu.nome).slice(0,30)}));
+      /* cada conta só registra no próprio nome (trava nas regras): as páginas já abrem com ele escolhido */
+      if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me;try{me=JSON.parse(ls('me')||'null')}catch(e){}
+        me=me&&typeof me==='object'?me:{};me.name=n;ls('me',JSON.stringify(me));ls('aprovada',JSON.stringify(n));
+        ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){ls(k,JSON.stringify(n))})}
       if(antes!==depois){var k='arcadiaOnline:recarregou';try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();return new Promise(function(){})}}catch(e){}}
     }).catch(function(e){console.warn('turma',e)})}
 

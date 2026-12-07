@@ -104,8 +104,9 @@
   function turma(eu){
     try{if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me=JSON.parse(localStorage.getItem('arcadia:me')||'null');
       localStorage.setItem('arcadia:aprovada',JSON.stringify(n));
-      if(!me||!me.name)localStorage.setItem('arcadia:me',JSON.stringify({name:n}));
-      ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome'].forEach(function(k){if(!localStorage.getItem('arcadia:'+k))localStorage.setItem('arcadia:'+k,JSON.stringify(n))})}}catch(e){}
+      /* cada conta só registra no próprio nome (trava nas regras): as páginas já abrem com ele escolhido */
+      me=me&&typeof me==='object'?me:{};me.name=n;localStorage.setItem('arcadia:me',JSON.stringify(me));
+      ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){localStorage.setItem('arcadia:'+k,JSON.stringify(n))})}}catch(e){}
     /* nomes das integrantes aprovadas (inclui quem entrou depois da lista fixa): /sprint/config.js junta na lista */
     return db.collection('turma').doc('publico').get().then(function(d){
       var l=d.exists?(d.data().lista||[]):[];var nomes=l.map(function(x){return typeof x==='string'?x:(x&&x.nome)||''}).filter(Boolean);
