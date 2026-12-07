@@ -57,6 +57,7 @@
 .lnk{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px}
 .zap{background:linear-gradient(180deg,#c9f0d3,#8fd6a6)!important;color:#0f2a19!important;border:0!important}
 .ok{background:linear-gradient(180deg,#e1d2ff,#c9b6f2)!important;color:#170f33!important;border:0!important}
+.ecard .contato{color:#c9f0d3}
 .passo{font-size:13.5px;color:var(--muted);margin:0 0 10px}
 </style>
 </head>
@@ -138,6 +139,7 @@
     ['paga','Link enviado','Pagou e recebeu o link de entrada. Falta ela mandar o formulário.'],
     ['ingresso','Formulário enviado','Ela mandou o formulário com a conta dela. Confira o nome que vai aparecer no site e aprove.'],
     ['aprovada','Aprovada','Já entra na área das integrantes com a própria conta.']];
+  const MSG={boas:'Boas-vindas',audios:'Aviso do vencimento',parte1:'Áudios 1 e 2',parte2:'Áudios 3 e 4',parte3:'Áudio 5',fecho:'Fechamento',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
   let pessoas=[],outros=[],aba='',busca='',membrosM={},pedidosM={};
   const docs=s=>s?s.docs.map(d=>Object.assign({_id:d.id},d.data())):[];
 
@@ -167,8 +169,10 @@
     else if(p.etapa==='paga')ac='<a class="mini zap" target="_blank" rel="noopener" data-reenvia="'+esc(p._id)+'" href="#">Mandar o link de novo</a><button class="lnk" data-copia="'+esc(p._id)+'">Copiar o link</button>';
     else if(p.etapa==='ingresso')ac=ped?'<input data-nome="'+esc(p.uid)+'" maxlength="30" value="'+esc(ped.nome||'')+'" aria-label="Nome no site"><button class="mini ok" data-aprovar="'+esc(p.uid)+'">Aprovar</button>':'<span class="inf">Formulário enviado, sem pedido de acesso aberto. Veja em Acesso das integrantes.</span>';
     const inf=[p.cidade,p.whatsapp,p.instagram].filter(Boolean).map(esc).join(' · ');
+    /* mensagens marcadas em Respostas da lista de espera (campo enviadas: {tipo: data}) */
+    const env=Object.entries(p.enviadas||{}).filter(([k])=>MSG[k]).map(([k,v])=>MSG[k]+(v&&v.toDate?' '+dataBR(v.toDate().getTime()):''));
     return '<li class="ecard"><div class="l1"><span class="nm">'+esc(p.nome)+'</span><span class="pos">'+(p.pos?p.pos+'ª da fila · ':'')+'inscrição '+dataBR(ms(p.criadoEm))+'</span></div>'+
-      (inf?'<p class="inf">'+inf+'</p>':'')+(p.etapa==='ingresso'||p.etapa==='aprovada'?'<p class="inf">Conta: '+esc((p.ing&&p.ing.email)||'')+(p.etapa==='aprovada'&&membrosM[p.uid]?' · no site como <b>'+esc(membrosM[p.uid].nome||'')+'</b>':'')+'</p>':'')+
+      (inf?'<p class="inf">'+inf+'</p>':'')+(env.length?'<p class="inf contato">Já falei: '+esc(env.join(' · '))+'</p>':(p.etapa==='lista'?'<p class="inf">Ainda não falei com ela</p>':''))+(p.etapa==='ingresso'||p.etapa==='aprovada'?'<p class="inf">Conta: '+esc((p.ing&&p.ing.email)||'')+(p.etapa==='aprovada'&&membrosM[p.uid]?' · no site como <b>'+esc(membrosM[p.uid].nome||'')+'</b>':'')+'</p>':'')+
       (ac?'<div class="acoes">'+ac+'</div>':'')+'</li>'}
   function desenhar(){
     $('etapas').innerHTML=ETAPAS.map(([k,n])=>{const q=pessoas.filter(p=>p.etapa===k).length;return '<button class="chip" type="button" data-aba="'+k+'" aria-pressed="'+(aba===k)+'">'+esc(n)+' ('+q+')</button>'}).join('');
