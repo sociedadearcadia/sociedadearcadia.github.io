@@ -41,7 +41,7 @@
       <div class="aviso">
         <p>Esta é a lista de sugestões para o <b>sorteio e a votação da leitura oficial do mês</b>.</p>
         <p>Só entram livros de <b>romantasia</b> e <b>fantasia</b>.</p>
-        <p class="nao">As LCs extras têm listas separadas, nos botões acima.</p>
+        <p class="nao">As LCs fixas têm listas separadas, nos botões acima.</p>
       </div>
       <details class="criterios">
         <summary>Critérios da lista</summary>
@@ -55,7 +55,7 @@
     </div>
     <div id="sobreLc" hidden>
       <div class="aviso">
-        <p>Esta é a lista de sugestões da <b>LC extra <span id="lcNome"></span></b>.</p>
+        <p>Esta é a lista de sugestões da <b>LC <span id="lcNome"></span></b>.</p>
         <p class="nao">Não é a lista da leitura oficial do mês.</p>
       </div>
     </div>
@@ -166,7 +166,7 @@
     $('abas').innerHTML=[{id:'oficial',nome:'Leitura oficial'}].concat(lcsAtivas().map(l=>({id:l.id,nome:'LC '+l.nome}))).map(t=>
       '<button type="button" class="chip" role="tab" data-aba="'+esc(t.id)+'" aria-pressed="'+(aba===t.id)+'" aria-selected="'+(aba===t.id)+'">'+esc(t.nome)+'</button>').join('');
     const of=aba==='oficial',lc=lcsAtivas().find(l=>l.id===aba);
-    $('topoLbl').textContent=of?'Leitura oficial do mês':'LC extra';
+    $('topoLbl').textContent=of?'Leitura oficial do mês':'LC fixa';
     $('sobreOficial').hidden=!of;$('sobreLc').hidden=of;if(lc)$('lcNome').textContent=lc.nome;
     $('listaLbl').textContent=of?'Lista para o sorteio':'Lista da LC '+(lc?lc.nome:'');
     $('sugLbl').textContent=of?'Sugestões · leitura oficial':'Sugestões · LC '+(lc?lc.nome:'');
@@ -215,7 +215,7 @@
       return}
     $('sugBox').innerHTML=(of?(cfg.ate?'<span class="aberto-ate">Abertas até '+esc(L.dataLonga(cfg.ate))+'</span>':'<span class="aberto-ate">Sugestões abertas</span>'):'<span class="aberto-ate">Sugestões abertas</span>')+
       '<p class="repetido" style="margin:0 0 12px"><b>Antes de sugerir, procure o livro na lista acima</b> para ver se ele já não está lá.</p>'+
-      '<p class="muted small" style="margin:0 0 14px">'+(of?'Sua sugestão vai para a administração, que olha e decide se entra na lista. Livros de outros gêneros ficam para as LCs extras.'
+      '<p class="muted small" style="margin:0 0 14px">'+(of?'Sua sugestão vai para a administração, que olha e decide se entra na lista. Livros de outros gêneros ficam para as LCs fixas.'
         :'Esta sugestão é só para a LC '+esc(lc.nome)+'. A administração olha e decide se entra na lista.')+'</p>'+
       '<form class="form" id="sugF">'+
         '<label>Seu nome<select id="sNome" required><option value="">Escolha seu nome</option>'+MEMBROS.map(n=>'<option'+(n===eu?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'+
