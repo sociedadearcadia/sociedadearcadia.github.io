@@ -361,7 +361,9 @@ html{scroll-behavior:smooth}
     <li><a href="/parceiras/">Parceiras</a></li>
     <li><a href="/entrar/">Área das integrantes <svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-2px;margin-left:4px;fill:none;stroke:#e7c987;stroke-width:1.6;stroke-linecap:round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></a></li>
     <li><a class="hl" href="/lista-de-espera/">Quero fazer parte</a></li>
+    <li id="menu-admin" hidden><a href="/admin/?ultima=1">Administração</a></li>
   </ul>
+<script>/* atalho da administração: só aparece no aparelho que já entrou no painel */try{if(localStorage.getItem('arcAdmTurma'))document.getElementById('menu-admin').hidden=false}catch(e){}</script>
 </nav>
 <div class="scene" id="scene" aria-hidden="true"><div class="art" id="art"></div></div>
 <canvas id="sky" aria-hidden="true"></canvas>
