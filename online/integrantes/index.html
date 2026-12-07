@@ -33,6 +33,30 @@
 .atalhos .novo{margin-left:auto;flex:none;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--night);background:#bff0d2;border-radius:999px;padding:3px 9px}
 .atalhos .novo+.seta{margin-left:6px}
 .fora{text-align:center;margin-top:14px}
+.painel{display:flex;flex-direction:column;gap:12px}
+.painel .ola{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.painel .ola h2{margin:0;font:500 22px var(--display)}
+.painel select{font:16px var(--body);color:var(--cream);background:rgba(23,15,51,.75);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.cartao{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--cream);padding:12px 14px;border-radius:14px;background:rgba(23,15,51,.55);border:1px solid var(--line)}
+.cartao:hover,.cartao:focus-visible{border-color:var(--gold);outline:none}
+.cartao img{width:46px;height:68px;object-fit:cover;border-radius:6px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.cartao .tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.cartao small{color:var(--muted);font-size:13px;line-height:1.35}
+.cartao b{font:600 16px var(--display)}
+.cartao .barra{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.cartao .barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#b98be0,#e8c77a)}
+.cartao .acao{flex:none;font:700 12px var(--body);color:var(--night);background:var(--gold);border-radius:999px;padding:6px 11px}
+.abertos{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.abertos a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cream);padding:10px 12px;border-radius:12px;border:1px solid rgba(214,180,108,.45);background:rgba(214,180,108,.08);font-size:14.5px}
+.abertos a .pt{width:9px;height:9px;border-radius:50%;background:#bff0d2;box-shadow:0 0 8px #bff0d2;flex:none}
+.abertos a.vivo .pt{background:#ff8fb8;box-shadow:0 0 10px #ff8fb8;animation:pisca 1.4s infinite}
+@keyframes pisca{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.abertos a.vivo .pt{animation:none}}
+.passos-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.passos-lista a{display:flex;gap:10px;align-items:center;color:var(--cream);text-decoration:none;padding:8px 4px}
+.passos-lista .ck{width:22px;height:22px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-size:13px;flex:none;color:var(--night)}
+.passos-lista .feito .ck{background:var(--gold)}
+.passos-lista .feito span:last-child{color:var(--muted);text-decoration:line-through}
 .fora a{color:var(--lilac)}
 </style>
 </head>
@@ -52,6 +76,18 @@
       <h1>Área das integrantes</h1><p class="lbl" style="margin-top:6px">Online</p>
     </div>
     <p class="muted" id="estado" style="text-align:center;margin:12px 0 0">Carregando…</p>
+  </section>
+  <section class="panel painel" id="painel" hidden>
+    <div class="ola"><h2 id="olaT">Olá!</h2><select id="painelNome" aria-label="Seu nome"><option value="">Quem é você?</option></select></div>
+    <div id="cLeitura"></div>
+    <div id="cEncontro"></div>
+    <div id="abertosBox" hidden><p class="lbl" style="margin:4px 0 8px">Aberto agora</p><ul class="abertos" id="abertos"></ul></div>
+  </section>
+  <section class="panel painel" id="passosP" hidden>
+    <p class="lbl">Primeiros passos</p>
+    <p class="muted small" style="margin:-4px 0 0">Acabou de chegar? Comece por aqui. Cada item fica marcado quando você abre.</p>
+    <ul class="passos-lista" id="passos"></ul>
+    <button class="btn ghost" type="button" id="passosFim">Já conheço tudo, esconder</button>
   </section>
   <div id="grupos" hidden style="display:flex;flex-direction:column;gap:16px"></div>
 </main>
@@ -75,6 +111,7 @@
 <script src="/fx.js"></script>
 <script src="/online/config.js"></script>
 <script src="/online/acesso.js"></script>
+<script src="/online/sprint/config.js"></script>
 <script src="/icones.js"></script>
 <script src="/instalar.js"></script>
 <script>
@@ -94,6 +131,9 @@
       {ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',u:'/online/votacao/'},
       {ic:'estante',n:'Livros sugeridos',d:'Lista para o sorteio e as LCs fixas',u:'/online/livros/'},
       {ic:'vassoura',n:'Limpeza da lista de livros',d:'Marque os livros que você não leria',u:'/online/limpeza/',limpeza:1}]},
+    {t:'Só seu',itens:[
+      {ic:'pergaminho',n:'Meu diário de leitura',d:'Anotações de qualquer livro. Só você lê',u:'/online/diario/'},
+      {ic:'estrela',n:'Desafio do mês',d:'Um desafio para todas, tenha lido o livro do mês ou não',u:'/online/desafio/'}]},
     {t:'Encontros e leituras juntas',itens:[
       {ic:'calendario',n:'Agenda',d:'Encontros e confirmação de presença',u:'/online/agenda/'},
       {ic:'ampulheta',n:'Sprint de leitura',d:'Ler junto com o cronômetro e o ranking',u:'/online/sprint/'},
@@ -113,7 +153,8 @@
       {ic:'bolo',n:'Mural de aniversário',d:'Datas e listas de presentes de todas',u:'/online/aniversarios/'}]},
     {t:'Ajuda',itens:[
       {ic:'balao',n:'Fale com a administração',d:'Elogio, reclamação ou problema, com ou sem nome',u:'/online/mensagem/'},
-      {ic:'bussola',n:'Guia do site',d:'Passo a passo de cada página',u:'/online/guia/'}]}
+      {ic:'bussola',n:'Guia do site',d:'Passo a passo de cada página',u:'/online/guia/'},
+      {ic:'lacre',n:'Aviso de privacidade',d:'Quais dados o clube guarda e quem vê',u:'/online/privacidade/'}]}
   ];
   let limpezaAberta=false;
   /* Salão Principal de Hogwarts: botão sempre visível (a entrada continua protegida pela senha do Salão e o código pessoal) */
@@ -148,13 +189,89 @@
         catch(e){$('gateErr').textContent='Senha incorreta. Confira com a administração do clube.';$('gateErr').hidden=false}
         $('gateBtn').disabled=false}})}
     LS.set('membroOk',uid)}
+  const veterana=!!LS.get('integrante',0);/* quem já usava a área antes não vê os primeiros passos */
   LS.set('integrante',1);
   $('estado').textContent='Escolha para onde quer ir.';
   desenhar();$('grupos').hidden=false;
   if(window.ARC_INSTALAR)ARC_INSTALAR($('grupos'));
   /* a limpeza da lista só aparece enquanto estiver aberta */
   db.collection('limpezas').onSnapshot(s=>{const agora=Date.now();
-    limpezaAberta=s.docs.some(d=>{const x=d.data();return !x.encerrada&&x.fechaEm&&x.fechaEm.toMillis()>=agora});desenhar()},e=>console.warn(e));
+    limpezaAberta=s.docs.some(d=>{const x=d.data();return !x.encerrada&&x.fechaEm&&x.fechaEm.toMillis()>=agora});desenhar();abertoSet('limpeza',limpezaAberta?{u:'/online/limpeza/',t:'Limpeza da lista de livros aberta'}:null)},e=>console.warn(e));
+  painel();
+  primeirosPassos();
+
+  /* ---------- painel: minha leitura, próximo encontro e o que está aberto agora ---------- */
+  function painel(){
+    const MEMBROS=((window.ARCADIA_CONFIG||{}).membros||[]).map(String);
+    const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const sel=$('painelNome');MEMBROS.forEach(n=>sel.insertAdjacentHTML('beforeend','<option>'+esc(n)+'</option>'));
+    const lembrado=LS.get('leituraNome','')||LS.get('agendaNome','')||LS.get('desafioNome','')||((LS.get('me',null)||{}).name||'');
+    let nome=MEMBROS.find(n=>slug(n)===slug(lembrado))||'';sel.value=nome;
+    const dm=d=>{const[a,m,dd]=String(d).split('-');return dd+'/'+m};
+    const hojeISO=()=>{const h=new Date();return h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')};
+    let livro=null,prog=null,offProg=null,evento=null,pres=null,offPres=null;
+    function ola(){$('olaT').textContent=nome?'Olá, '+nome+'!':'Olá!'}
+    function drawLeitura(){if(!livro){$('cLeitura').innerHTML='';return}
+      const pct=prog?prog.pct||0:0;
+      $('cLeitura').innerHTML='<a class="cartao" href="/online/leitura/">'+(livro.capa?'<img src="'+esc(livro.capa)+'" alt="">':'')+'<span class="tx"><small>Livro do mês'+(livro.mes?' · '+esc(livro.mes):'')+'</small><b>'+esc(livro.titulo)+'</b>'+
+        (nome?'<span class="barra"><i style="width:'+pct+'%"></i></span><small>'+(prog?'Você está em '+pct+'%':'Você ainda não atualizou')+'</small>':'<small>Escolha seu nome acima para ver o seu progresso</small>')+
+        '</span><span class="acao">Atualizar</span></a>'}
+    function drawEncontro(){if(!evento){$('cEncontro').innerHTML='';return}
+      const R={vou:'Você confirmou: vou',talvez:'Você marcou: talvez',nao:'Você marcou: não vou'};
+      $('cEncontro').innerHTML='<a class="cartao" href="/online/agenda/"><span class="tx"><small>Próximo encontro · '+dm(evento.data)+(evento.hora?' às '+esc(evento.hora):'')+'</small><b>'+esc(evento.titulo)+'</b><small>'+
+        (nome?(pres&&R[pres.resp]?R[pres.resp]:'Você ainda não confirmou presença'):'')+(evento.local?(nome?' · ':'')+esc(evento.local):'')+'</small></span><span class="acao">'+(pres?'Ver':'Confirmar')+'</span></a>'}
+    function ouvirNome(){ola();
+      if(offProg){offProg();offProg=null}prog=null;if(livro&&nome)offProg=db.collection('leituras').doc(livro._id).collection('progresso').doc(slug(nome)).onSnapshot(s=>{prog=s.exists?s.data():null;drawLeitura()},e=>console.warn(e));
+      if(offPres){offPres();offPres=null}pres=null;if(evento&&nome)offPres=db.collection('eventos').doc(evento._id).collection('presencas').doc(slug(nome)).onSnapshot(s=>{pres=s.exists?s.data():null;drawEncontro()},e=>console.warn(e));
+      drawLeitura();drawEncontro();desafioMeu()}
+    sel.onchange=()=>{nome=sel.value;if(nome){LS.set('leituraNome',nome);LS.set('agendaNome',nome);LS.set('desafioNome',nome)}ouvirNome()};
+    $('painel').hidden=false;ola();
+    db.collection('leituras').orderBy('inicio','desc').limit(1).onSnapshot(s=>{const d=s.docs[0];const novo=d?Object.assign({_id:d.id},d.data()):null;
+      const mudou=!livro||!novo||livro._id!==novo._id;livro=novo;if(mudou){ouvirNome();ouvirQuiz()}else drawLeitura()},e=>console.warn(e));
+    db.collection('eventos').where('data','>=',hojeISO()).orderBy('data').limit(1).onSnapshot(s=>{const d=s.docs[0];const novo=d?Object.assign({_id:d.id},d.data()):null;
+      const mudou=!evento||!novo||evento._id!==novo._id;evento=novo;if(mudou)ouvirNome();else drawEncontro()},e=>console.warn(e));
+    /* questionário do livro atual */
+    let offQ=null;function ouvirQuiz(){if(offQ){offQ();offQ=null}abertoSet('quiz',null);if(!livro)return;
+      offQ=db.collection('questionarios').doc(livro._id).onSnapshot(s=>{const q=s.exists?s.data():null;abertoSet('quiz',q&&q.aberto?{u:'/online/leitura/questionario/',t:'Questionário de '+livro.titulo+' aberto'}:null)},e=>console.warn(e))}
+    /* votação */
+    db.collection('votacoes').where('fechaEm','>=',new Date()).limit(5).onSnapshot(s=>{const ag=Date.now();
+      const v=s.docs.map(d=>d.data()).find(x=>x.abreEm&&x.abreEm.toMillis()<=ag);
+      abertoSet('voto',v?{u:'/online/votacao/',t:'Votação do livro do mês aberta até '+dm(v.fecha)}:null)},e=>console.warn(e));
+    /* Cartas Seladas */
+    db.collection('cartasSeladas').where('ateEm','>=',new Date()).limit(5).onSnapshot(s=>{const c=s.docs.map(d=>d.data())[0];
+      abertoSet('cartas',c?{u:'/online/cartas/',t:'Cartas Seladas: lacre sua teoria sobre '+c.titulo+' até '+c.ateEm.toDate().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}:null)},e=>console.warn(e));
+    /* desafio do mês */
+    const h=new Date(),mes=h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0');let des=null,offDF=null;
+    function desafioMeu(){if(offDF){offDF();offDF=null}if(!des){abertoSet('desafio',null);return}
+      const base={u:'/online/desafio/',t:'Desafio do mês: '+des.titulo};abertoSet('desafio',base);
+      if(nome)offDF=db.collection('desafios').doc(mes).collection('feitos').doc(slug(nome)).onSnapshot(s=>{const n=s.exists?(s.data().n||0):0,P=des.passos||1;
+        abertoSet('desafio',{u:base.u,t:base.t+(n>=P?' · cumprido ✨':n?' · '+n+' de '+P:'')})},e=>console.warn(e))}
+    db.collection('desafios').doc(mes).onSnapshot(s=>{des=s.exists?s.data():null;desafioMeu()},e=>console.warn(e));
+    /* sprint coletivo acontecendo agora */
+    let col=null;const colVivo=()=>{if(!col||!col.startAt)return false;const ag=Date.now(),fim=col.startAt+((col.read||0)+(col.prosa||0))*60000*(col.ciclos||1);
+      return col.startAt<=ag+60000&&ag<fim&&!(col.fim&&col.fim<ag)};
+    const colDraw=()=>abertoSet('sprint',colVivo()?{u:'/online/sprint/',t:'Sprint coletivo acontecendo agora'+(col.por?' (começado por '+col.por+')':'')+'. Entre!',vivo:1}:null);
+    db.collection('coletivo').doc('atual').onSnapshot(s=>{col=s.exists?s.data():null;colDraw()},e=>console.warn(e));
+    setInterval(colDraw,30000);
+  }
+  /* lista do "Aberto agora" */
+  const ABERTOS={},ORDEM=['sprint','voto','quiz','cartas','limpeza','desafio'];
+  function abertoSet(k,v){if(v)ABERTOS[k]=v;else delete ABERTOS[k];
+    const ks=ORDEM.filter(x=>ABERTOS[x]);$('abertosBox').hidden=!ks.length;
+    $('abertos').innerHTML=ks.map(x=>{const a=ABERTOS[x];return '<li><a href="'+esc(a.u)+'"'+(a.vivo?' class="vivo"':'')+'><span class="pt" aria-hidden="true"></span><span>'+esc(a.t)+'</span><span class="seta" style="margin-left:auto;color:var(--lilac)">›</span></a></li>'}).join('')}
+
+  /* ---------- primeiros passos (some quando ela esconde; cada item fica marcado ao abrir) ---------- */
+  function primeirosPassos(){
+    if(LS.get('passosOk',0))return;
+    if(veterana&&!LS.get('passosFeitos',0)){LS.set('passosOk',1);return}
+    const P=[{k:'codigo',u:'/online/codigo/',t:'Ler o Código da Sociedade Arcádia'},{k:'guia',u:'/online/guia/',t:'Dar uma olhada no guia do site'},
+      {k:'agenda',u:'/online/agenda/',t:'Ver a agenda e confirmar presença no próximo encontro'},{k:'leitura',u:'/online/leitura/',t:'Marcar onde você está no livro do mês'},
+      {k:'desejos',u:'/online/desejos/',t:'Montar a sua lista de desejos'},{k:'sprint',u:'/online/sprint/',t:'Fazer o seu primeiro sprint de leitura'}];
+    const feitos=LS.get('passosFeitos',{});
+    const draw=()=>{$('passos').innerHTML=P.map(p=>'<li class="'+(feitos[p.k]?'feito':'')+'"><a href="'+p.u+'" data-k="'+p.k+'"><span class="ck">'+(feitos[p.k]?'✓':'')+'</span><span>'+esc(p.t)+'</span></a></li>').join('')};
+    draw();$('passosP').hidden=false;
+    $('passos').onclick=e=>{const a=e.target.closest('[data-k]');if(a){feitos[a.dataset.k]=1;LS.set('passosFeitos',feitos)}};
+    $('passosFim').onclick=()=>{LS.set('passosOk',1);$('passosP').hidden=true}}
 })();
 </script>
 <script src="/uso.js" defer></script>
