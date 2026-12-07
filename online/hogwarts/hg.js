@@ -111,7 +111,7 @@ function dialogo(html,{perg=true}={}){const d=document.createElement('div');d.cl
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-fecha]'))d.remove()});return d}
 
 /* ---------- neve (leve: poucos flocos, para quando a aba some) ---------- */
-function neve(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=$('hgNeve');if(!c){c=document.createElement('canvas');c.id='hgNeve';c.setAttribute('aria-hidden','true');document.body.prepend(c)}
+function neve(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||(window.HG_TEMA&&!HG_TEMA.neve))return;let c=$('hgNeve');if(!c){c=document.createElement('canvas');c.id='hgNeve';c.setAttribute('aria-hidden','true');document.body.prepend(c)}
   const x=c.getContext('2d');let W,H,d,fl=[],raf=0,ult=0;
   function tam(){d=Math.min(devicePixelRatio||1,1.5);W=c.width=innerWidth*d;H=c.height=innerHeight*d;const n=Math.round(Math.min(70,innerWidth*innerHeight/14000));
     fl=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.8+.6)*d,v:(Math.random()*18+12)*d,o:Math.random()*6.28,a:Math.random()*.5+.35}))}
@@ -134,7 +134,7 @@ function telaClube(db,uid){return new Promise(done=>{const g=document.createElem
     catch(e){er.textContent='Senha incorreta. Confira com a administração do clube.';er.hidden=false}bt.disabled=false}})}
 function telaSalao(db,uid){return new Promise(done=>{const g=document.createElement('div');g.className='hg-gate';
   g.innerHTML=`<form class="hg-perg hg-form"><div class="hg-topo"><span style="color:#7a4a12">${icone('chapeu','hg-ic-grande')}</span><h2>Acesso ao Salão Principal</h2></div>
-  <p class="hg-centro">Esta área é reservada às integrantes da LC Especial de Natal. Informe a senha para continuar.</p>
+  <p class="hg-centro">Esta área é reservada às integrantes da ${esc((window.HG_TEMA||{}).nome||'LC Especial de Natal')}. Informe a senha para continuar.</p>
   <label class="hg-campo"><span>Senha de acesso</span><input class="hg-in" name="s" type="password" autocomplete="off" required></label>
   <label class="hg-campo"><span>Seu código pessoal</span><input class="hg-in" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: NOME-1ABC" required>
   <small class="hg-muted" style="font-size:14px">É o código que a administração mandou só para você. Ele mostra ao site quem está entrando.</small></label>
