@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Parceiras · Sociedade Arcádia</title>
+<meta name="description" content="Autoras, lojas e marcas parceiras do clube de leitura Sociedade Arcádia.">
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="apple-touch-icon" href="/app-icone-apple.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arcádia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="/jogos/jogos.css">
+<link rel="stylesheet" href="/parceiras/parceiras.css">
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <a class="back" href="/">← Sociedade Arcádia</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <p class="lbl">Quem caminha com o clube</p>
+      <h1>Parceiras</h1>
+    </div>
+    <p class="muted small center" style="margin:10px 0 0">Autoras, lojas e marcas que apoiam a Sociedade Arcádia. Quando houver cupom, é só copiar e usar na loja.</p>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo" hidden></div>
+  </section>
+  <div class="parcs" id="box"><section class="panel"><p class="muted" style="margin:0">Carregando…</p></section></div>
+  <section class="panel center">
+    <h2>Quer ser parceira da Arcádia?</h2>
+    <p class="muted" style="margin:0 0 14px">Se você escreve, tem uma loja ou uma marca e quer fazer algo com o clube, mande uma mensagem no nosso Instagram.</p>
+    <a class="btn" href="https://instagram.com/sociedadearcadia" target="_blank" rel="noopener">Falar com a gente</a>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/config.js"></script>
+<script src="/icones.js"></script>
+<script src="/jogos/base.js"></script>
+<script src="/parceiras/comum.js"></script>
+<script>
+(async function(){
+  const J=window.JOGOS,{$}=J,box=$('box');
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  PARC.copiar(box,J.toast);
+  let ps=[];
+  try{const FB='10.12.2';await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore-compat.js`);
+    const db=firebase.initializeApp(window.ARCADIA_FIREBASE||(window.ARCADIA_CONFIG||{}).firebase,'parc').firestore();
+    const s=await db.collection('parceiras').where('visivel','==',true).get();
+    ps=s.docs.map(d=>d.data()).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome,'pt'))}
+  catch(e){console.warn(e);box.innerHTML='<section class="panel"><p class="muted" style="margin:0">Sem conexão agora. Recarregue a página.</p></section>';return}
+  if(!ps.length){box.innerHTML='<section class="panel center" ><h2>Em breve</h2><p class="muted" style="margin:0">As parceiras do clube aparecem aqui.</p></section>';return}
+  const tipos=[...new Set(ps.map(p=>PARC.TIPOS[p.tipo]?p.tipo:'outro'))];
+  const mostra=t=>{box.innerHTML=ps.filter(p=>!t||(PARC.TIPOS[p.tipo]?p.tipo:'outro')===t).map(PARC.card).join('');
+    $('filtros').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===(t||''))))};
+  if(tipos.length>1){const f=$('filtros');f.hidden=false;
+    f.innerHTML='<button class="chip" data-t="">Todas</button>'+tipos.map(t=>'<button class="chip" data-t="'+t+'">'+PARC.esc(PARC.TIPOS[t].pl)+'</button>').join('');
+    f.onclick=e=>{const b=e.target.closest('button');if(b)mostra(b.dataset.t)}}
+  mostra('');
+})();
+</script>
+
+</body>
+</html>
