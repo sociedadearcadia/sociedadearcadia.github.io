@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<script src="/hogwarts/tema.js"></script>
 <link rel="stylesheet" href="/hogwarts/hg.css">
 <style>
 .info{display:grid;gap:2px;text-align:center;font:600 14px var(--ui);color:#5a3a12}
@@ -61,7 +62,7 @@
   const doc=db.collection('hgQuestionario').doc('oficial'),ref=doc.collection('respostas').doc(ctx.pid);
   const ENCONTRO='19/12/2026';
   const topo=`<div class="hg-topo"><span style="color:#7a4a12">${icone('pergaminho','hg-ic-grande')}</span><p class="hg-lbl" style="color:#7a4a12">${esc(C.sub)}</p><h1 style="color:#4a2f0f">${esc(C.titulo)}</h1></div>
-    <div class="info"><span>Questionário Oficial de Conclusão de Leitura</span><span>Sociedade Arcádia · LC Especial de Natal</span><span>Livro: Harry Potter e a Pedra Filosofal</span><span>Prazo para responder: ${esc(fmtDH(D.questionarioFim))}</span><span>Encontro de encerramento: ${ENCONTRO}</span></div>`;
+    <div class="info"><span>Questionário Oficial de Conclusão de Leitura</span><span>Sociedade Arcádia · ${esc((window.HG_TEMA||{}).nome||'LC Especial de Natal')}</span><span>Livro: Harry Potter e a Pedra Filosofal</span><span>Prazo para responder: ${esc(fmtDH(D.questionarioFim))}</span><span>Encontro de encerramento: ${ENCONTRO}</span></div>`;
   const pega=p=>p.then(d=>d&&d.exists?d.data():null).catch(e=>{console.warn(e);return null});
   const [quiz,minha,cfg]=await Promise.all([pega(doc.get()),pega(ref.get()),pega(db.collection('hgConfig').doc('questionario').get())]);
   const rotulo=(q,v)=>q.tipo==='estrelas'?(v>=0?`${v+1} ${v?'estrelas':'estrela'} — ${q.o[v]}`:''):q.tipo==='texto'?(v||'(sem resposta)'):(q.o[v]==null?'':q.o[v]);

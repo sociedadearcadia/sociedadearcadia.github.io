@@ -30,6 +30,7 @@
 <script src="/hogwarts/hg.js"></script>
 <script src="/hogwarts/figurinhas/lista.js"></script>
 <title>Biblioteca de Hogwarts · Salão Principal</title>
+<script src="/hogwarts/tema.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <style>
@@ -256,6 +257,10 @@ body{--sky1:#21396a;--sky2:#132650;--sky3:#0b1730}
 #bgArt,#bgArt{background:url("/hogwarts/img/trio.webp") center 60%/cover no-repeat,#0b1730!important}
 @media (min-aspect-ratio:1/1){#bgArt,#bgArt{background-image:url("/hogwarts/img/trio-largo.webp")!important;background-position:center 50%!important}}
 #bgArt::after{background:rgba(8,16,36,calc(.35 + var(--dim,0)))}
+html[data-tema="livro1"] .mini-hg{background-image:url("/hogwarts/temas/livro1/02-biblioteca-mini.webp")!important}
+html[data-tema="livro1"] #bgArt{background-image:url("/hogwarts/temas/livro1/02-biblioteca-mobile.webp")!important}
+@media (min-aspect-ratio:1/1){html[data-tema="livro1"] #bgArt{background-image:url("/hogwarts/temas/livro1/02-biblioteca-desktop.webp")!important}}
+html[data-tema="livro1"] #bgArt::after{background:rgba(8,16,36,calc(.2 + var(--dim,0)))}
 #topSeal{display:none}
 /* timer com cara de Hogwarts: pomo de ouro correndo no anel, raio no mostrador, botões dourados, anel na cor da casa */
 #moonCur path,#moonCur circle{filter:none}
@@ -424,7 +429,7 @@ body.leve .pomo .asa{animation:none}
   </section>
 
   <section class="panel" aria-labelledby="hRank">
-    <div class="head"><span class="eyebrow">Ranking da LC Especial de Natal</span><h2 id="hRank">Quem mais leu na Biblioteca</h2></div>
+    <div class="head"><span class="eyebrow">Ranking da <span data-tema-txt="nome">LC Especial de Natal</span></span><h2 id="hRank">Quem mais leu na Biblioteca</h2></div>
     <ol class="rank" id="rank"><li class="empty" style="display:block">Carregando o ranking…</li></ol>
     <p class="muted" style="font-size:13px;margin:8px 0 0">Os minutos lidos aqui também somam no ranking geral do sprint.</p>
     <p class="muted">Conta só o tempo de estudo dos sprints da Biblioteca (organização, pausas e Salão Comunal ficam de fora). Não gera pontos.</p>
@@ -450,7 +455,7 @@ body.leve .pomo .asa{animation:none}
   <section class="panel" aria-labelledby="hBg">
     <div class="head"><span class="eyebrow">Plano de fundo</span><h2 id="hBg">Combine com o seu livro</h2></div>
     <div class="swatches" id="swatches">
-      <button class="sw" data-bg="arcadia" aria-pressed="true"><i style="background-image:url('/hogwarts/img/trio-mini.webp')"></i>Hogwarts</button>
+      <button class="sw" data-bg="arcadia" aria-pressed="true"><i class="mini-hg" style="background-image:url('/hogwarts/img/trio-mini.webp')"></i>Hogwarts</button>
       <button class="sw" data-bg="noite" aria-pressed="false"><i style="background:radial-gradient(circle at 50% 0,#3a2a78,#170f33)"></i>Noite</button>
       <button class="sw" data-bg="lilas" aria-pressed="false"><i style="background:radial-gradient(circle at 50% 0,#8a63c9,#2a1950)"></i>Lilás</button>
       <button class="sw" data-bg="rosa" aria-pressed="false"><i style="background:radial-gradient(circle at 50% 0,#b0479a,#2b0f33)"></i>Rosa</button>
@@ -1042,7 +1047,7 @@ function periodStats(p){const now=new Date();let from;
     label:{hoje:'hoje',semana:'nesta semana',mes:'neste mês'}[p]}}
 
 $('copyBtn').onclick=async()=>{const t=periodStats('hoje'),w=periodStats('semana');
-  const txt=`✦ Sprint · LC Especial de Natal: Harry Potter e a Pedra Filosofal\n${me?me.name+': ':''}${t.n} ${t.n===1?'sprint':'sprints'} hoje (${hMin(t.min)}${t.pages?`, ${t.pages} págs.`:''})\nNa semana: ${hMin(w.min)} de leitura`+(t.books.length?`\nLendo: ${t.books.join(', ')}`:'');
+  const txt=`✦ Sprint · ${(window.HG_TEMA||{}).nome||'LC Especial de Natal'}: Harry Potter e a Pedra Filosofal\n${me?me.name+': ':''}${t.n} ${t.n===1?'sprint':'sprints'} hoje (${hMin(t.min)}${t.pages?`, ${t.pages} págs.`:''})\nNa semana: ${hMin(w.min)} de leitura`+(t.books.length?`\nLendo: ${t.books.join(', ')}`:'');
   try{await navigator.clipboard.writeText(txt);toast('Resumo copiado. É só colar no grupo!')}catch{toast('Não deu para copiar neste aparelho')}};
 
 /* ---------- imagem para stories ---------- */
@@ -1288,7 +1293,7 @@ setTimeout(async()=>{
 const SKIES={noite:['#3a2a78','#24184e','#170f33'],lilas:['#8a63c9','#4a3388','#2a1950'],rosa:['#b0479a','#5a1f63','#2b0f33'],azul:['#2f4d9e','#18245a','#0b1230'],floresta:['#2f6b5e','#173a3a','#0b1f22']};
 let bg=Object.assign({preset:'arcadia',dim:.55},LS.get('bg',{}));if(bg.artDim2==null)bg.artDim2=0;let bgData=LS.get('bgImg',null);
 function applyBg(){const useImg=bg.preset==='img'&&bgData;const art=bg.preset==='arcadia'||(bg.preset==='img'&&!bgData);const sk=SKIES[useImg||art?'noite':(SKIES[bg.preset]?bg.preset:'noite')];
-  const ae=$('bgArt');ae.hidden=!art;document.body.classList.toggle('has-art',art);ae.style.setProperty('--dim',bg.artDim2);petals.set(art);
+  const ae=$('bgArt');ae.hidden=!art;document.body.classList.toggle('has-art',art);ae.style.setProperty('--dim',bg.artDim2);petals.set(art&&(!window.HG_TEMA||HG_TEMA.neve));
   document.body.style.setProperty('--sky1',sk[0]);document.body.style.setProperty('--sky2',sk[1]);document.body.style.setProperty('--sky3',sk[2]);
   const el=$('bgImg');el.hidden=!useImg;document.body.classList.toggle('has-img',!!useImg);
   if(useImg){el.style.backgroundImage=`url("${bgData}")`;el.style.setProperty('--dim',bg.dim)}
