@@ -1,0 +1,47 @@
+/* Central de LCs */
+.lcs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lcs a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--cream);padding:12px;border-radius:14px;background:rgba(23,15,51,.55);border:1px solid var(--line);transition:border-color .2s,background .2s}
+.lcs a:hover,.lcs a:focus-visible{border-color:var(--gold);background:rgba(43,23,72,.75);outline:none}
+.lcs .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lcs b{font:600 17px/1.25 var(--display)}
+.lcs small{color:var(--muted);font-size:13px;line-height:1.35}
+.lcs .seta{color:var(--lilac);flex:none}
+.mini-capa{width:52px;flex:none;aspect-ratio:2/3;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px rgba(214,180,108,.6)}
+.mini-capa.sem{display:block;background:radial-gradient(circle at 35% 30%,rgba(120,72,190,.55),rgba(23,15,51,.92) 70%)}
+.chip-l{align-self:flex-start;font:700 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--night);background:#d9c8ff}
+.chip-l.l-oficial{background:#f6d38d}.chip-l.l-romance{background:#f4b6d6}.chip-l.l-suspense{background:#b9c6f2}.chip-l.l-truecrime{background:#e9a9a9}.chip-l.l-especial{background:#bff0d2}
+.sit{display:inline-block;margin-top:6px;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--cream)}
+.sit.s-aberta{background:#bff0d2;color:var(--night);border-color:transparent}.sit.s-breve{background:#d9c8ff;color:var(--night);border-color:transparent}
+.desc{white-space:pre-wrap;margin:14px 0 0;font-size:15px}
+.area{margin-top:16px}
+.encs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.encs li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(23,15,51,.55);border:1px solid var(--line)}
+.encs li.past{opacity:.6}
+.encs .dia{flex:none;width:48px;height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(214,180,108,.16);border:1px solid rgba(214,180,108,.55);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#e8c98a}
+.encs .dia b{font:600 20px/1 var(--display);color:#fff}
+.encs .tx{display:flex;flex-direction:column;min-width:0}
+.encs small{color:var(--muted);font-size:13px}
+/* comentários por capítulos */
+.trechos{display:flex;flex-direction:column;gap:12px}
+.tr{border:1px solid var(--line);border-radius:14px;background:rgba(23,15,51,.5);overflow:hidden}
+.tr>button.cab{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer}
+.tr>button.cab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.tr .nome{font:600 17px var(--display);color:#fff}
+.tr .cont{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tr .seta{flex:none;width:18px;height:18px;stroke:var(--lilac);fill:none;stroke-width:1.8;transition:transform .25s}
+.tr.aberto .seta{transform:rotate(180deg)}
+.tr .corpo{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.tr.fechado .nome{color:var(--muted)}
+.cad{width:16px;height:16px;flex:none;stroke:#e7c987;fill:none;stroke-width:1.7;vertical-align:-3px;margin-right:6px}
+.aviso{font-size:13.5px;color:var(--muted);margin:0}
+.coms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.coms li{background:rgba(43,23,72,.55);border:1px solid rgba(200,182,240,.18);border-radius:12px;padding:10px 12px}
+.coms .quem{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.coms .quem b{color:#f6d38d;font-size:13.5px}
+.coms .txt{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.coms .acoes{display:flex;gap:14px;margin-top:6px}
+.lnk{font:600 12.5px var(--body);color:var(--lilac);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.lnk.del,.del{font:600 12.5px var(--body);color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.novo{display:flex;flex-direction:column;gap:8px}
+.novo textarea{min-height:84px;resize:vertical}
+.vazio{font-size:13.5px;color:#9f92c6;margin:0}
