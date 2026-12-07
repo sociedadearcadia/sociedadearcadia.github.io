@@ -50,11 +50,11 @@ window.LCComentarios=function(o){
     if(d.envia!=null){const i=+d.envia,t=box.querySelector('textarea[data-t="'+i+'"]'),v=t.value.trim();
       if(!sel.value){toast('Escolha seu nome primeiro');if(o.aoPedirNome)o.aoPedirNome();return}
       if(!v){toast('Escreva seu comentário');t.focus();return}
-      b.disabled=true;
+      b.disabled=true;rascunho[i]='';t.value='';
       try{await col.add({trecho:i,nome:sel.value,texto:v,uid,em:firebase.firestore.FieldValue.serverTimestamp()});
-        rascunho[i]='';t.value='';LS.set('leituraNome',sel.value);toast('Comentário publicado')}
-      catch(err){console.warn(err);toast('Não foi possível publicar. Tente de novo.')}
-      b.disabled=false}
+        LS.set('leituraNome',sel.value);toast('Comentário publicado')}
+      catch(err){console.warn(err);rascunho[i]=v;render();toast('Não foi possível publicar. Tente de novo.')}
+      const nb=box.querySelector('[data-envia="'+i+'"]');if(nb)nb.disabled=false;b.disabled=false}
   });
   return {trechos(l){T=l;render()},render};
 };
