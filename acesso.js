@@ -106,7 +106,13 @@
       localStorage.setItem('arcadia:aprovada',JSON.stringify(n));
       if(!me||!me.name)localStorage.setItem('arcadia:me',JSON.stringify({name:n}));
       ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome'].forEach(function(k){if(!localStorage.getItem('arcadia:'+k))localStorage.setItem('arcadia:'+k,JSON.stringify(n))})}}catch(e){}
-    return Promise.resolve()}
+    /* nomes das integrantes aprovadas (inclui quem entrou depois da lista fixa): /sprint/config.js junta na lista */
+    return db.collection('turma').doc('publico').get().then(function(d){
+      var l=d.exists?(d.data().lista||[]):[];var nomes=l.map(function(x){return typeof x==='string'?x:(x&&x.nome)||''}).filter(Boolean);
+      try{var antes=localStorage.getItem('arcadia:nomes');localStorage.setItem('arcadia:nomes',JSON.stringify(nomes));
+        var M=(window.ARCADIA_CONFIG||{}).membros;if(Array.isArray(M))nomes.forEach(function(x){if(M.indexOf(x)<0)M.push(x)});
+        if(antes!==JSON.stringify(nomes)&&eu&&eu.nome&&M&&M.indexOf(eu.nome)<0)M.push(eu.nome)}catch(e){}
+    }).catch(function(e){console.warn('turma',e)})}
   function verificar(u){
     db.collection('membros').doc(u.uid).get().then(function(d){
       if(d.exists){ls('membroOk',u.uid);return turma(d.data()).then(function(){box.remove();st.remove();liberar()})}

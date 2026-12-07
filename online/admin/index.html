@@ -94,15 +94,17 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
 
   /* Todas as áreas de administração do site. Página nova de administração: acrescente uma linha aqui. */
   const GRUPOS=[
-    {t:'Entrada no clube',d:'Na ordem do processo: interesse, ingresso, acesso e combinados',itens:[
-      {ic:'envelope',n:'Respostas da lista de espera',d:'1. Quem tem interesse em entrar no clube',u:'/online/lista-de-espera/respostas/',c:1},
-      {ic:'envelope',n:'Formulário de ingresso',d:'2. Link para quem entra e as respostas (endereço, contatos, leitura)',u:'/online/ingresso/respostas/',c:1},
-      {ic:'conselho',n:'Acesso das integrantes',d:'3. Aprovar pedidos de entrada e remover acessos',u:'/online/admin/acesso/'},
-      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'4. Colar ou atualizar o texto do Código',u:'/online/codigo/admin/'}]},
+    {t:'Entrada no clube',d:'Na ordem do processo: entradas, inscrições, formulário, acesso e combinados',itens:[
+      {ic:'adicionar',n:'Entradas',d:'1. Cada pessoa da lista de espera por etapa: chamada, pagamento, link de entrada e aprovação (só você vê)',u:'/online/admin/entradas/'},
+      {ic:'envelope',n:'Respostas da lista de espera',d:'2. Inscrições e mensagens prontas do WhatsApp',u:'/online/lista-de-espera/respostas/',c:1},
+      {ic:'envelope',n:'Formulário de entrada',d:'3. Respostas de quem entrou (endereço, contatos, leitura)',u:'/online/ingresso/respostas/',c:1},
+      {ic:'conselho',n:'Acesso das integrantes',d:'4. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/online/admin/acesso/'},
+      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'5. Colar ou atualizar o texto do Código',u:'/online/codigo/admin/'}]},
     {t:'Integrantes',itens:[
       {ic:'balao',n:'Pendências e cobranças',d:'Quem ainda não confirmou presença, votou, respondeu ou preencheu, com a mensagem pronta no WhatsApp (só você vê)',u:'/online/admin/pendencias/'},
       {ic:'grafico',n:'Participação das integrantes',d:'Visitas, sprint, leitura, votos e presença de cada uma (só você vê)',u:'/online/admin/participacao/'},
       {ic:'balao',n:'Mensagens para a administração',d:'Elogios, reclamações e problemas (só você vê)',u:'/online/mensagem/admin/'},
+      {ic:'adicionar',n:'Meus dados das integrantes',d:'Contatos, endereço, alergias e autorizações que cada uma confere no site',u:'/online/admin/dados/',c:1},
       {ic:'presente',n:'Listas de desejos e aniversários',d:'Lista de cada integrante (só você vê), datas do mural e códigos',u:'/online/desejos/admin/'}]},
     {t:'Escolha do livro do mês',d:'Na ordem: lista de livros, limpeza, sorteio e votação',itens:[
       {ic:'estante',n:'Livros sugeridos e LCs',d:'Aprovar sugestões, lista oficial e LCs fixas',u:'/online/livros/admin/',c:1},

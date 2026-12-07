@@ -20,7 +20,7 @@ DEST = os.path.join(RAIZ, 'online')
 
 # páginas das integrantes que ganham cópia online (uma pasta nova de integrantes: inclua aqui)
 PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ideias', 'estante', 'cartas',
-          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos', 'lcs']
+          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos', 'lcs', 'meus-dados']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
 FORA = {'sprint', 'cadastro'}  # cadastro: temporário, só presencial
@@ -114,7 +114,7 @@ def ajustes(rel, t):
     t = ideias_online(rel, textos_online(t))
     # Quem ganhou é uma página pública só (fora de /online/); a administração online publica na turma online
     t = t.replace("u:'/vencedoras/admin/'", "u:'/vencedoras/admin/?turma=online'")
-    if rel.endswith('.html') and '/admin/' not in '/' + rel and not rel.startswith(('ingresso/respostas/', 'lista-de-espera/respostas/')):
+    if rel.endswith('.html') and '/admin/' not in '/' + rel and not rel.startswith(('ingresso/', 'lista-de-espera/respostas/')):
         t = com_acesso(t)
     if rel == 'hogwarts/hg.js':
         # turma online: o Salão faz parte do clube (sem senha nem código pessoal). A conta aprovada já identifica a integrante;
@@ -190,10 +190,7 @@ def ajustes(rel, t):
     # Atualize seu cadastro (/cadastro/) é temporário e só do presencial: some do online
     if rel in ('integrantes/index.html', 'admin/index.html'):
         t, n = re.subn(r"\n[^\n]*u:'/cadastro/(respostas/)?'[^\n]*", '', t)
-        assert n == 1, rel + ': ajuste a retirada do Atualize seu cadastro'
-    if rel == 'guia/index.html':
-        t, n = re.subn(r'\n  <section class="panel secao" id="cadastro".*?</section>\n', '\n', t, count=1, flags=re.S)
-        assert n == 1, 'guia: ajuste a retirada do Atualize seu cadastro'
+        assert n == (1 if rel == 'admin/index.html' else 0), rel + ': ajuste a retirada do Atualize seu cadastro'
     # etiqueta das páginas de administração: no online diz "Administração online"
     t = t.replace('">Administração presencial</p>', '">Administração online</p>')
     if rel.endswith('.html'):

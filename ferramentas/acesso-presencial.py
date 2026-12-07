@@ -8,7 +8,7 @@ import os, re
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTAS = ['integrantes', 'leitura', 'agenda', 'livros', 'votacao', 'ideias', 'estante', 'cartas', 'codigo', 'bingo',
           'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'jogos', 'diario', 'desafio',
-          'desejos', 'aniversarios', 'cadastro', 'lcs']
+          'desejos', 'aniversarios', 'cadastro', 'lcs', 'meus-dados']
 TAG = '<script src="/acesso.js"></script>'
 CFG = '<script src="/config.js"></script>'
 n = 0

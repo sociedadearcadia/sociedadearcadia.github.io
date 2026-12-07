@@ -83,6 +83,11 @@
     <div id="cEncontro"></div>
     <div id="abertosBox" hidden><p class="lbl" style="margin:4px 0 8px">Aberto agora</p><ul class="abertos" id="abertos"></ul></div>
   </section>
+  <section class="panel painel" id="dadosAviso" hidden>
+    <p class="lbl">Falta só uma coisa</p>
+    <p style="margin:0 0 12px">Confira os seus dados (contatos, endereço e aniversário) uma vez. Leva uns 2 minutos e depois é só corrigir quando algo mudar.</p>
+    <a class="btn" href="/meus-dados/" style="text-decoration:none">Conferir meus dados</a>
+  </section>
   <section class="panel painel" id="passosP" hidden>
     <p class="lbl">Primeiros passos</p>
     <p class="muted small" style="margin:-4px 0 0">Acabou de chegar? Comece por aqui. Cada item fica marcado quando você abre.</p>
@@ -121,7 +126,6 @@
   const LS={get(k,d){try{const v=localStorage.getItem('arcadia:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('arcadia:'+k,JSON.stringify(v))}catch(e){}}};
   /* para incluir uma página nova, coloque uma linha no grupo certo */
   const GRUPOS=[
-    {t:'Atualize seu cadastro',itens:[{ic:'adicionar',n:'Atualize seu cadastro',d:'Contatos, endereço, aniversário e autorização de fotos e nome. Leva 2 minutos',u:'/cadastro/'}]}, /* temporário, só presencial */
     {t:'Nosso clube',itens:[
       {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'Nossos combinados e como o clube funciona',u:'/codigo/'}]},
     {t:'Leitura do mês',itens:[
@@ -133,6 +137,7 @@
       {ic:'estante',n:'Livros sugeridos',d:'Lista para o sorteio e as LCs fixas',u:'/livros/'},
       {ic:'vassoura',n:'Limpeza da lista de livros',d:'Marque os livros que você não leria',u:'/limpeza/',limpeza:1}]},
     {t:'Só seu',itens:[
+      {ic:'adicionar',n:'Meus dados',d:'Contatos, endereço, aniversário e autorizações. Corrija quando algo mudar',u:'/meus-dados/'},
       {ic:'pergaminho',n:'Meu diário de leitura',d:'Anotações de qualquer livro. Só você lê',u:'/diario/'},
       {ic:'estrela',n:'Desafio do mês',d:'Um desafio para todas, tenha lido o livro do mês ou não',u:'/desafio/'}]},
     {t:'Encontros e leituras juntas',itens:[
@@ -194,6 +199,8 @@
   const veterana=!!LS.get('integrante',0);/* quem já usava a área antes não vê os primeiros passos */
   LS.set('integrante',1);
   $('estado').textContent='Escolha para onde quer ir.';
+  /* Meus dados: quem ainda não conferiu com esta conta vê o aviso (some depois de salvar) */
+  if(LS.get('dadosOk','')!==uid)db.collection('dados').doc(uid).get().then(d=>{if(d.exists)LS.set('dadosOk',uid);else $('dadosAviso').hidden=false}).catch(()=>{});
   desenhar();$('grupos').hidden=false;
   if(window.ARC_INSTALAR)ARC_INSTALAR($('grupos'));
   /* a limpeza da lista só aparece enquanto estiver aberta */

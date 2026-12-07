@@ -85,7 +85,7 @@
       <p class="ok-lista" id="emDia" style="margin-top:14px"></p>
     </section>
 
-    <p class="aviso" style="text-align:center">Toque no nome para ver e mudar a mensagem antes de enviar. O número do WhatsApp vem do cadastro ou do formulário de ingresso; se não achar, o WhatsApp abre para você escolher o contato (ou escreva o número uma vez e ele fica guardado neste aparelho). <b>Já resolveu</b> tira o item da lista neste aparelho, para quando ela te avisar por fora.</p>
+    <p class="aviso" style="text-align:center">Toque no nome para ver e mudar a mensagem antes de enviar. O número do WhatsApp vem de Meus dados, do cadastro antigo ou do formulário de entrada; se não achar, o WhatsApp abre para você escolher o contato (ou escreva o número uma vez e ele fica guardado neste aparelho). <b>Já resolveu</b> tira o item da lista neste aparelho, para quando ela te avisar por fora.</p>
     <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="recarregar">Conferir de novo</button></div>
   </div>
 </main>
@@ -138,7 +138,7 @@
   async function carregar(){
     st.innerHTML='<p class="muted small" style="margin:0">Conferindo cada integrante…</p>';falhas=[];
     const hj=hojeISO(),ate=new Date(Date.now()+21*DIA);const ateISO=ate.getFullYear()+'-'+z(ate.getMonth()+1)+'-'+z(ate.getDate());
-    const [membrosS,turmaD,leitS,votS,evS,cadS,ingS,pedS]=await Promise.all([
+    const [membrosS,turmaD,leitS,votS,evS,cadS,ingS,pedS,dadS,intS]=await Promise.all([
       pegar('integrantes',()=>db.collection('membros').get()),
       pegar('turma',()=>db.collection('turma').doc('publico').get()),
       pegar('leitura',()=>db.collection('leituras').orderBy('inicio','desc').limit(1).get()),
@@ -146,7 +146,9 @@
       pegar('agenda',()=>db.collection('eventos').where('data','>=',hj).get()),
       ONLINE?null:pegar('cadastros',()=>db.collection('cadastros').get()),
       pegar('ingresso',()=>db.collection('ingressos').get()),
-      ONLINE?pegar('pedidos de acesso',()=>db.collection('pedidosAcesso').get()):null]);
+      pegar('pedidos de acesso',()=>db.collection('pedidosAcesso').get()),
+      pegar('meus dados',()=>db.collection('dados').get()),
+      pegar('entradas',()=>db.collection('interessadas').get())]);
 
     /* quem é integrante (a Bia fica de fora: é quem cobra) */
     const P={};
@@ -157,11 +159,14 @@
     lista.forEach(x=>pessoa(typeof x==='string'?x:x&&x.nome));
     docs(membrosS).forEach(m=>{if(m.nome)pessoa(m.nome,m)});
 
-    /* contatos: cadastro (presencial) e formulário de ingresso, ligados pelo apelido, primeiro nome ou e-mail */
+    /* contatos: Meus dados, cadastro antigo e formulário de entrada, ligados pela conta, apelido, primeiro nome ou e-mail */
     const chaves=r=>{const n=String(r.nome||'').trim();return [slug(r.apelido),slug(n),slug(n.split(' ')[0])].filter(Boolean)};
     const acha=r=>{const em=String(r.email||'').toLowerCase();
       return Object.values(P).find(p=>em&&p.emails.includes(em))||chaves(r).map(k=>P[k]).find(Boolean)||null};
-    const fezCad=new Set(),fezIng=new Set();
+    const fezCad=new Set(),fezIng=new Set(),fezDados=new Set();
+    /* Meus dados: ficha de cada conta (ligada pelo nome aprovado da conta) */
+    const nomeDaConta={};docs(membrosS).forEach(m=>{if(m.nome)nomeDaConta[m._id]=m.nome});
+    docs(dadS).sort((a,b)=>ms(b.em)-ms(a.em)).forEach(r=>{const p=nomeDaConta[r._id]?P[slug(nomeDaConta[r._id])]:acha(r);if(!p)return;fezDados.add(p.k);if(r.whatsapp)p.tels.unshift(r.whatsapp)});
     docs(cadS).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm)).forEach(r=>{const p=acha(r);if(!p)return;fezCad.add(p.k);if(r.whatsapp)p.tels.push(r.whatsapp)});
     docs(ingS).sort((a,b)=>ms(b.criadoEm)-ms(a.criadoEm)).forEach(r=>{const p=acha(r);if(!p)return;fezIng.add(p.k);if(r.whatsapp)p.tels.push(r.whatsapp)});
 
@@ -203,20 +208,22 @@
           linha:'Votar no *livro do mês* (a votação vai até '+ate+'): '+link,
           grupo:'Meninas, 💜 a *votação do livro do mês* vai até '+ate+'. Quem ainda não votou: '+link+' ✨'},p=>!votou.has(p.k))}}
 
-    /* 4) cadastro (presencial, temporário) e formulário de ingresso (online) */
-    if(!ONLINE&&cadS){const link=SITE+'/cadastro/';
-      add({id:'cadastro',tipo:'cadastro',curto:'Cadastro',titulo:'Atualizar o cadastro',sub:'Contatos, endereço e autorizações',link,
-        linha:'*Atualizar o cadastro* (contatos, endereço e autorizações): '+link,
-        grupo:'Meninas, 💜 quem ainda não atualizou o *cadastro*, é por aqui: '+link+' ✨'},p=>!fezCad.has(p.k)&&!fezIng.has(p.k))}
-    if(ONLINE&&ingS){const link=SITE+'/ingresso/';
-      add({id:'ingresso',tipo:'ingresso',curto:'Ingresso',titulo:'Preencher o formulário de ingresso',sub:'Contatos, endereço e perfil de leitora',link,
-        linha:'Preencher o *formulário de ingresso*: '+link,
-        grupo:'Meninas, 💜 quem ainda não preencheu o *formulário de ingresso*, é por aqui: '+link+' ✨'},p=>!fezIng.has(p.k))}
+    /* 4) Meus dados (as duas turmas): quem ainda não conferiu os dados com a conta nova.
+       Quem já mandou o cadastro antigo ou o formulário de entrada não é cobrada. */
+    if(dadS){const link=SITE+'/meus-dados/';
+      add({id:'dados',tipo:'dados',curto:'Meus dados',titulo:'Conferir Meus dados',sub:'Contatos, endereço, aniversário e autorizações',link,
+        linha:'Conferir *Meus dados* (contatos, endereço e aniversário): '+link,
+        grupo:'Meninas, 💜 quem ainda não conferiu *Meus dados* no site, é por aqui: '+link+' ✨'},p=>!fezDados.has(p.k)&&!fezCad.has(p.k)&&!fezIng.has(p.k))}
 
-    /* esperando a Bia: pedidos de acesso (online) */
-    const peds=docs(pedS);
-    $('espera').hidden=!peds.length;
-    $('esperaLista').innerHTML=peds.length?'<li><b class="n">'+peds.length+'</b><span class="tx">Pedido'+(peds.length>1?'s':'')+' de acesso para aprovar<small>'+esc(peds.map(p=>p.nome||p.email).join(', '))+'</small></span><a class="mini" href="/admin/acesso/">Abrir</a></li>':'';
+    /* esperando a Bia: pedidos de acesso e entradas (as duas turmas) */
+    const peds=docs(pedS),ents=docs(intS).filter(x=>(ONLINE?x.modalidade==='online':x.modalidade!=='online'));
+    const pagou=ents.filter(x=>x.etapa==='pagamento'),chamadas=ents.filter(x=>x.etapa==='chamada');
+    const linhas=[];
+    if(peds.length)linhas.push('<li><b class="n">'+peds.length+'</b><span class="tx">'+(peds.length>1?'Formulários e pedidos':'Formulário ou pedido')+' de acesso para aprovar<small>'+esc(peds.map(p=>p.nome||p.email).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
+    if(pagou.length)linhas.push('<li><b class="n">'+pagou.length+'</b><span class="tx">Aguardando pagamento<small>'+esc(pagou.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
+    if(chamadas.length)linhas.push('<li><b class="n">'+chamadas.length+'</b><span class="tx">Chamadas da lista de espera, sem link de pagamento<small>'+esc(chamadas.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
+    $('espera').hidden=!linhas.length;
+    $('esperaLista').innerHTML=linhas.join('');
 
     pessoas=Object.values(P);
     st.innerHTML=falhas.length?'<p class="muted small" style="margin:0">Algumas partes não carregaram ('+esc([...new Set(falhas)].join(', '))+'). O resto está certo.</p>'
@@ -248,7 +255,7 @@
         '<div><h3>Mensagem</h3><textarea data-msg="'+p.k+'" aria-label="Mensagem para '+esc(p.nome)+'">'+esc(mensagem(p))+'</textarea>'+
         '<div class="row" style="margin-top:8px"><button class="mini" type="button" data-copiar="'+p.k+'">Copiar mensagem</button></div></div>'+
         '<div><h3>WhatsApp</h3><div class="tel"><input type="text" inputmode="tel" data-tel="'+p.k+'" value="'+esc(telMan[p.k]||p.tels[0]||'')+'" placeholder="(67) 99999-9999"></div>'+
-        '<p class="aviso" style="margin-top:6px">'+(tel?(telMan[p.k]?'Número que você escreveu neste aparelho.':'Número do '+(ONLINE?'formulário de ingresso':'cadastro')+'.'):'Sem número: o WhatsApp abre para você escolher o contato.')+'</p></div>'+
+        '<p class="aviso" style="margin-top:6px">'+(tel?(telMan[p.k]?'Número que você escreveu neste aparelho.':'Número de Meus dados ou do formulário.'):'Sem número: o WhatsApp abre para você escolher o contato.')+'</p></div>'+
         '</div></details><div class="row" style="padding:0 14px 14px;margin-top:-4px"><a class="btn zap" style="padding:10px 16px;font-size:14px;text-decoration:none" data-zap="'+p.k+'" target="_blank" rel="noopener" href="#">Cobrar no WhatsApp</a></div></li>'}).join('')
       :'<li class="aviso" style="text-align:center;padding:10px">'+(pessoas.some(p=>p.pend.length)?'Ninguém neste filtro.':'Nenhuma pendência agora. ✨')+'</li>';
     const emDia=pessoas.filter(p=>!p.pend.length).map(p=>p.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));

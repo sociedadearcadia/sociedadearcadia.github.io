@@ -124,7 +124,10 @@
     $('faltam').hidden=true}
   db.collection('aniversarios').onSnapshot(s=>{cartoes={};s.docs.forEach(d=>cartoes[d.id]=d.data());desenhar();if(nome&&!$('fMeu').hidden&&!preenchido)preencher()},
     e=>{console.warn(e);$('mural').innerHTML='<li class="muted">Não foi possível carregar o mural. Recarregue a página.</li>'});
-  db.collection('aniversariosDatas').doc('lista').onSnapshot(s=>{datas=(s.exists&&s.data().datas)||{};desenhar()},e=>console.warn(e));
+  /* datas: as que a administração digitou + as que cada uma informou em Meus dados (estas valem mais) */
+  let datasAdm={},datasMinhas={};const juntaDatas=()=>{datas=Object.assign({},datasAdm,datasMinhas);desenhar()};
+  db.collection('aniversariosDatas').doc('lista').onSnapshot(s=>{datasAdm=(s.exists&&s.data().datas)||{};juntaDatas()},e=>console.warn(e));
+  db.collection('nascimentos').onSnapshot(s=>{datasMinhas={};s.docs.forEach(d=>{const x=d.data();if(x&&x.nome&&x.d)datasMinhas[slug(x.nome)]={nome:x.nome,d:x.d}});juntaDatas()},e=>console.warn(e));
 
   /* ---- o meu cartão ---- */
   let ctl=null,preenchido=false;
