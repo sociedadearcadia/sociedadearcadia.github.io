@@ -42,6 +42,21 @@ input[type=email]{font:16px var(--body);color:var(--cream);background:rgba(23,15
 input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,180,108,.25)}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.3s;z-index:9;background:rgba(23,15,51,.95);border:1px solid var(--gold);color:var(--cream);padding:10px 18px;border-radius:999px;font-size:14px;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.seg{display:inline-flex;margin:12px auto 0;border:1px solid rgba(214,180,108,.55);border-radius:999px;overflow:hidden;background:rgba(23,15,51,.6)}
+.seg a{font:700 14px var(--body);padding:9px 18px;color:var(--cream);text-decoration:none}
+.seg a[aria-current="page"]{background:linear-gradient(180deg,#e1d2ff,#c9b6f2);color:#170f33}
+.hoje{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hoje li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(23,15,51,.55);border:1px solid var(--line)}
+.hoje .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.35}.hoje .tx small{display:block;color:var(--muted);font-size:12.5px}
+.hoje b.n{font:500 24px/1 var(--display);color:#fff;flex:none;min-width:30px;text-align:center}
+.hoje a{flex:none;font:700 12.5px var(--body);color:var(--cream);background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 11px;text-decoration:none}
+details.grupo>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+details.grupo>summary::-webkit-details-marker{display:none}
+details.grupo>summary .lbl{flex:1;margin:0}
+details.grupo>summary .gq{font:700 12px var(--body);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+details.grupo>summary::after{content:'›';font-size:22px;color:var(--gold);transform:rotate(90deg);transition:transform .2s}
+details.grupo:not([open])>summary::after{transform:rotate(0)}
+details.grupo[open]>summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -52,18 +67,22 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
 <div class="grain" aria-hidden="true"></div>
 
 <main class="wrap">
-  <p class="turma-adm" style="align-self:center;width:max-content;max-width:100%;margin:0 auto 4px;padding:5px 14px;border:1px solid rgba(214,180,108,.55);border-radius:999px;font:700 12px/1.3 'Nunito Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e7c987;background:rgba(23,15,51,.6)">Administração presencial</p>
   <a class="back" href="/">← Início do site</a>
   <section class="panel arch">
     <div class="top">
       <img class="seal" src="/selo-arcadia.png" alt="" width="72" height="72">
       <p class="lbl">Sociedade Arcádia</p>
-      <h1>Administração presencial</h1>
+      <h1>Administração</h1>
+      <div class="seg" id="seg" role="group" aria-label="Turma"></div>
     </div>
     <div id="state" style="margin-top:14px;text-align:center"><p class="muted">Carregando…</p></div>
   </section>
 
   <div id="area" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel" id="hojeP" hidden>
+      <p class="lbl">Hoje</p>
+      <ul class="hoje" id="hoje"></ul>
+    </section>
     <input class="busca-adm" type="search" id="filtro" placeholder="Procurar uma área" aria-label="Procurar uma área da administração" autocomplete="off">
     <div id="grupos" style="display:flex;flex-direction:column;gap:16px"></div>
     <section class="panel" id="conselhoP" hidden>
@@ -90,6 +109,12 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
 <script>
 (async function(){
   const $=id=>document.getElementById(id),st=$('state');
+  /* uma administração só: Presencial | Online no topo. Cada lado abre só para quem tem acesso a ele (login de cada turma).
+     O link do rodapé do site (?ultima=1) abre a última turma usada neste aparelho. */
+  const ONL=location.pathname.indexOf('/online/')===0,ADM='/'+'admin/',ADMO='/'+'online/'+'admin/';
+  try{if(new URLSearchParams(location.search).get('ultima')&&!ONL&&localStorage.getItem('arcAdmTurma')==='online'){location.replace(ADMO);return}
+    localStorage.setItem('arcAdmTurma',ONL?'online':'presencial')}catch(e){}
+  $('seg').innerHTML='<a href="'+ADM+'"'+(ONL?'':' aria-current="page"')+'>Presencial</a><a href="'+ADMO+'"'+(ONL?' aria-current="page"':'')+'>Online</a>';
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   /* Todas as áreas de administração do site. Página nova de administração: acrescente uma linha aqui. */
@@ -139,16 +164,20 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
   ];
 
   let papel='admin';
+  let abertosG=(()=>{try{return JSON.parse(localStorage.getItem('arcAdmGrupos'))||null}catch(e){return null}})()||['Entrada no clube','Integrantes'];
   function desenhar(q){
     q=(q||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
     let total=0;
     $('grupos').innerHTML=GRUPOS.map(g=>{
       const its=g.itens.filter(i=>(papel==='admin'||i.c)).filter(i=>!q||(i.n+' '+i.d+' '+g.t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q));
       total+=its.length;if(!its.length)return'';
-      return '<section class="panel grupo"><p class="lbl">'+esc(g.t)+'</p>'+(g.d?'<p class="muted small" style="margin:-4px 0 2px">'+esc(g.d)+'</p>':'')+'<ul class="atalhos">'+its.map(i=>
+      const ab=q||abertosG.includes(g.t);
+      return '<details class="panel grupo" data-g="'+esc(g.t)+'"'+(ab?' open':'')+'><summary><p class="lbl">'+esc(g.t)+'</p><span class="gq">'+its.length+'</span></summary>'+(g.d?'<p class="muted small" style="margin:-4px 0 8px">'+esc(g.d)+'</p>':'')+'<ul class="atalhos">'+its.map(i=>
         '<li><a href="'+esc(i.u)+'"'+(i.ext?' target="_blank" rel="noopener"':'')+'><span class="ic" aria-hidden="true">'+ARC_ICONE(i.ic)+'</span>'+
-        '<span class="tx"><b>'+esc(i.n)+'</b><small>'+esc(i.d)+'</small></span><span class="seta" aria-hidden="true">'+(i.ext?'↗':'›')+'</span></a></li>').join('')+'</ul></section>'}).join('');
-    $('nada').hidden=total>0}
+        '<span class="tx"><b>'+esc(i.n)+'</b><small>'+esc(i.d)+'</small></span><span class="seta" aria-hidden="true">'+(i.ext?'↗':'›')+'</span></a></li>').join('')+'</ul></details>'}).join('');
+    $('nada').hidden=total>0;
+    if(!q)$('grupos').querySelectorAll('details.grupo').forEach(d=>d.addEventListener('toggle',()=>{
+      abertosG=[...$('grupos').querySelectorAll('details.grupo[open]')].map(x=>x.dataset.g);try{localStorage.setItem('arcAdmGrupos',JSON.stringify(abertosG))}catch(e){}}))}
   $('filtro').addEventListener('input',e=>desenhar(e.target.value));
 
   const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
@@ -179,11 +208,25 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
     st.innerHTML='<p class="muted small" style="margin:0">Conectada como '+esc(u.email)+(admin?'':' (conselho)')+'</p>';
     desenhar($('filtro').value);$('area').hidden=false;
     $('conselhoP').hidden=!admin;
+    if(admin)hoje();
     if(admin)offC=db.collection('conselho').onSnapshot(s=>{
       const l=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>String(a.nome||a._id).localeCompare(String(b.nome||b._id),'pt-BR'));
       $('cLista').innerHTML=l.length?l.map(c=>'<li><span class="tx"><b>'+esc(c.nome||'Sem nome')+'</b><small>'+esc(c._id)+'</small></span><button type="button" data-tirar="'+esc(c._id)+'">Tirar</button></li>').join('')
         :'<li><span class="tx"><small>Ninguém do conselho ainda.</small></span></li>'},e=>{console.warn(e);$('cLista').innerHTML='<li><span class="tx"><small>Não foi possível ler a lista ('+esc(e.code)+'). Confira se as regras novas do Firebase já foram publicadas.</small></span></li>'});
   });
+
+  /* Hoje: o que espera a Bia (formulários para aprovar, pagamentos para conferir, chamadas sem link de pagamento) */
+  async function hoje(){try{
+    const [ps,is]=await Promise.all([db.collection('pedidosAcesso').get(),db.collection('interessadas').get()]);
+    const minha=x=>ONL?x.modalidade==='online':x.modalidade!=='online';
+    const ints=is.docs.map(d=>d.data()).filter(minha),pg=ints.filter(x=>x.etapa==='pagamento'),ch=ints.filter(x=>x.etapa==='chamada');
+    const E='/'+(ONL?'online/':'')+'admin/entradas/',PD='/'+(ONL?'online/':'')+'admin/pendencias/';
+    const L=[];const li=(n,t,sub,u,b)=>L.push('<li><b class="n">'+n+'</b><span class="tx">'+esc(t)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><a href="'+u+'">'+esc(b)+'</a></li>');
+    if(ps.size)li(ps.size,ps.size>1?'Formulários para aprovar':'Formulário para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),E,'Abrir');
+    if(pg.length)li(pg.length,'Aguardando pagamento',pg.map(x=>x.nome).join(', '),E,'Abrir');
+    if(ch.length)li(ch.length,'Chamadas sem link de pagamento',ch.map(x=>x.nome).join(', '),E,'Abrir');
+    L.push('<li><span class="tx">Pendências das integrantes<small>Quem ainda não votou, respondeu, confirmou presença ou conferiu os dados</small></span><a href="'+PD+'">Ver</a></li>');
+    $('hoje').innerHTML=L.join('');$('hojeP').hidden=false}catch(e){console.warn('hoje',e)}}
 
   $('cForm').addEventListener('submit',async ev=>{ev.preventDefault();
     const email=$('cEmail').value.trim().toLowerCase(),nome=$('cNome').value.trim().slice(0,40);
@@ -198,6 +241,5 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
     try{await db.collection('conselho').doc(id).delete();toast('Removida do conselho.')}catch(e){toast('Não foi possível tirar: '+e.code)}});
 })();
 </script>
-<script src="/troca-turma.js" defer></script>
 </body>
 </html>
