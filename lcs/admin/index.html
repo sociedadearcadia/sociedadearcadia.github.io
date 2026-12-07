@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Central de LCs · Administração · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="apple-touch-icon" href="/app-icone-apple.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="/lcs/lcs.css">
+<style>
+input[type=date],input[type=time],input[type=url]{font:16px var(--body);color:var(--cream);background:rgba(23,15,51,.75);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-width:0;-webkit-appearance:none;appearance:none;color-scheme:dark}
+input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
+.preview{display:flex;gap:12px;align-items:center}
+.preview img{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;box-shadow:0 0 0 1px rgba(214,180,108,.6)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.enc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:rgba(23,15,51,.4)}
+.enc .cab2{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:var(--lilac)}
+.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:600}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#c9b6f2}
+.mini{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.mini li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(200,182,240,.12);padding-bottom:6px}
+.qres li{flex-direction:column;gap:2px}
+.qres .top2{display:flex;justify-content:space-between;gap:10px;width:100%}
+.qres .ok{color:#a8e6c1;font-weight:700}.qres .nada{color:#8f81b6}
+.qres details{border:0;padding:4px 0 0}.qres summary{font-size:13px}
+.qres ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.qres ol .c{color:#a8e6c1}.qres ol .e{color:#ffb3c7}.qres ol .m{color:var(--muted)}
+.qprev{margin-top:10px;font-size:14px}
+.qprev ol{padding-left:20px;margin:0;display:flex;flex-direction:column;gap:8px}
+.qprev .cert{color:#a8e6c1;font-weight:700}
+.lcs button.it{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;color:var(--cream);padding:12px;border-radius:14px;background:rgba(23,15,51,.55);border:1px solid var(--line);cursor:pointer}
+.lcs button.it:hover,.lcs button.it:focus-visible{border-color:var(--gold)}
+.lcs button.it .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.3s;z-index:9;background:rgba(23,15,51,.95);border:1px solid var(--gold);color:var(--cream);padding:10px 18px;border-radius:999px;font-size:14px;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){.duas{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <p class="turma-adm" style="align-self:center;width:max-content;max-width:100%;margin:0 auto 4px;padding:5px 14px;border:1px solid rgba(214,180,108,.55);border-radius:999px;font:700 12px/1.3 'Nunito Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e7c987;background:rgba(23,15,51,.6)">Administração presencial</p>
+  <div class="row" style="justify-content:space-between"><a class="back" href="/lcs/">← Central de LCs</a><a class="back" href="/admin/">Painel da administração</a></div>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="" width="72" height="72">
+      <p class="lbl">Leituras coletivas</p>
+      <h1>Central de LCs</h1>
+    </div>
+    <div id="state" style="margin-top:14px;text-align:center"><p class="muted">Carregando…</p></div>
+  </section>
+
+  <div id="area" hidden style="display:flex;flex-direction:column;gap:16px">
+    <!-- lista -->
+    <section class="panel" id="sLista">
+      <p class="lbl">Suas LCs</p>
+      <h2>Criar e editar LCs</h2>
+      <p class="muted small" style="margin:-6px 0 12px">Crie a LC aqui e ela aparece na Central de LCs das integrantes, sem precisar mexer no site. Comece como <b>rascunho</b> (só você vê) e mude para <b>aberta</b> quando quiser mostrar.</p>
+      <div class="row" style="margin-bottom:14px"><button class="btn" type="button" id="nova">Criar uma LC</button><button class="btn ghost" type="button" id="novaHg" hidden>Pôr o Salão de Hogwarts na central</button></div>
+      <ul class="lcs" id="lista"><li class="muted small">Carregando…</li></ul>
+    </section>
+
+    <!-- editor -->
+    <section class="panel" id="sEd" hidden>
+      <p class="lbl" id="edLbl">Nova LC</p>
+      <h2 id="edT">Dados da LC</h2>
+      <form class="form" id="f">
+        <label>Nome da LC <small>Como aparece para as integrantes. Ex.: LC de Romance · Janeiro</small><input type="text" id="nome" maxlength="80" required></label>
+        <label>Linha de leitura<select id="linha"></select></label>
+        <div class="duas">
+          <label>Livro<input type="text" id="titulo" maxlength="120" required></label>
+          <label>Autora ou autor<input type="text" id="autor" maxlength="120"></label>
+        </div>
+        <div class="field">Capa <small class="muted" style="font-weight:400">Opcional. Uma foto ou imagem da capa.</small>
+          <div class="preview"><img id="capaPrev" alt="" hidden><input type="file" id="capa" accept="image/*"></div>
+          <button type="button" class="del" id="tiraCapa" hidden style="align-self:flex-start">Tirar a capa</button></div>
+        <label>Sobre a LC <small>Opcional, até 1200 letras. Sinopse sem spoiler, combinados, onde comprar…</small><textarea id="descricao" rows="4" maxlength="1200"></textarea></label>
+        <div class="duas">
+          <label>Começa em<input type="date" id="inicio"></label>
+          <label>Termina em<input type="date" id="fim"></label>
+        </div>
+        <label>Situação<select id="estado"></select></label>
+        <details id="areaD"><summary>Área especial (opcional)</summary>
+          <p class="muted small" style="margin:10px 0">Para LCs com espaço próprio, como o Salão de Hogwarts. A LC ganha um botão que leva para lá. A área especial continua sendo feita sob medida, a central só aponta para ela.</p>
+          <div class="duas">
+            <label>Endereço <small>Ex.: /hogwarts/</small><input type="text" id="areaU" maxlength="200" autocapitalize="none" spellcheck="false" placeholder="/hogwarts/"></label>
+            <label>Nome do botão <small>Ex.: Salão Principal de Hogwarts</small><input type="text" id="areaN" maxlength="60"></label>
+          </div>
+        </details>
+
+        <div class="field" style="margin-top:6px">Encontros <small class="muted" style="font-weight:400">Opcional. Datas de encontro, live ou bate-papo da LC.</small></div>
+        <div id="encs" style="display:flex;flex-direction:column;gap:10px"></div>
+        <button class="btn ghost" type="button" id="maisEnc" style="align-self:flex-start;padding:9px 16px;font-size:14px">+ Adicionar encontro</button>
+        <label class="chk"><input type="checkbox" id="agenda"><span>Colocar os encontros na agenda do clube <small style="display:block">Aí as integrantes confirmam presença na agenda, como nos outros encontros.</small></span></label>
+
+        <label>Partes do livro para os comentários <small>Uma parte por linha. <b>1-6</b> vira "Capítulos 1 a 6". Também pode escrever do seu jeito, como Prólogo ou Epílogo.</small><textarea id="trechos" rows="5" placeholder="1-6&#10;7-12&#10;13-20&#10;Epílogo"></textarea></label>
+        <p class="muted small" id="trPrev" style="margin:-6px 0 0"></p>
+        <p class="muted small" id="trAviso" hidden style="margin:0">Esta LC já tem comentários. Pode acrescentar partes no fim, mas mudar a ordem ou tirar partes bagunça onde cada comentário aparece.</p>
+
+        <div class="row"><button class="btn" type="submit" id="salvar">Salvar LC</button><button class="btn ghost" type="button" id="fechar">Fechar</button><a class="btn ghost" id="ver" hidden target="_blank" rel="noopener">Ver a página</a></div>
+        <button class="del" type="button" id="apagar" hidden style="align-self:flex-start;margin-top:6px">Apagar esta LC</button>
+      </form>
+    </section>
+
+    <!-- questionário -->
+    <section class="panel" id="sQuiz" hidden>
+      <p class="lbl">Questionário</p>
+      <h2 id="qT">Questionário da LC</h2>
+      <p class="muted small" id="qInfo" style="margin:-6px 0 12px"></p>
+      <div id="qCtl" hidden>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn" type="button" id="qAbrir" style="padding:10px 16px;font-size:14px"></button>
+          <button class="btn ghost" type="button" id="qLib" style="padding:10px 16px;font-size:14px"></button>
+        </div>
+        <p class="small" id="qResumo" style="margin:4px 0 10px"></p>
+        <ul class="mini qres" id="qResp"></ul>
+      </div>
+      <details id="qEdit" style="margin-top:16px"><summary id="qEditT">Colar as perguntas</summary>
+        <p class="muted small" style="margin:10px 0">Mesmo jeito do questionário do livro do mês: cada pergunta começa com o número ("1. ") e cada opção com a letra ("a) "). A opção certa termina com <b>*</b>. Pergunta sem opções vira resposta escrita.</p>
+        <textarea id="qTxt" rows="12" placeholder="1. Pergunta&#10;a) opção&#10;b) opção certa *&#10;c) opção"></textarea>
+        <p class="err" id="qErr" hidden style="margin-top:8px"></p>
+        <div id="qPrev" class="qprev"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" type="button" id="qSalvar">Salvar questionário</button><button class="del" type="button" id="qApagar" hidden>Apagar o questionário</button></div>
+      </details>
+    </section>
+
+    <!-- leitura e comentários -->
+    <section class="panel" id="sAcomp" hidden>
+      <p class="lbl">Acompanhar</p>
+      <h2>Leitura e comentários</h2>
+      <details><summary id="pT">Leitura do grupo</summary><div class="avg"><span>Média</span><b id="media">0%</b></div><ul class="people" id="people"></ul></details>
+      <details><summary id="cT">Comentários</summary><div id="cCom" style="margin-top:10px"></div></details>
+    </section>
+
+    <div class="row" style="justify-content:center"><button class="btn ghost" type="button" id="sair">Sair da conta</button></div>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/config.js"></script>
+<script src="/sprint/config.js"></script>
+<script src="/lcs/lcs.js"></script>
+<script src="/leitura/questionario/quiz.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id),st=$('state'),{esc,slug}=LC,Q=window.QUIZ;
+  const CFG=window.ARCADIA_CONFIG||{},MEMBROS=(CFG.membros||[]).map(String);
+  let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+  const data=ts=>ts&&ts.toDate?ts.toDate().toLocaleDateString('pt-BR'):'';
+  Object.entries(LC.LINHAS).forEach(([k,v])=>$('linha').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(v.n)+' ('+esc(v.d)+')</option>'));
+  Object.entries(LC.ESTADOS).forEach(([k,v])=>$('estado').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(v)+'</option>'));
+
+  try{await LC.firebaseJs()}catch(e){st.innerHTML='<p class="muted">Sem conexão agora. Recarregue a página.</p>';return}
+  // mesmo login das outras páginas de administração (app 'admin')
+  const app=firebase.initializeApp(window.ARCADIA_FIREBASE||CFG.firebase,'admin');const auth=app.auth(),db=app.firestore();
+  const FV=firebase.firestore.FieldValue;
+  try{await auth.getRedirectResult()}catch(e){console.warn(e)}
+  function login(){$('area').hidden=true;
+    st.innerHTML='<p>Esta parte é só para a administração do clube.</p><button class="btn" id="g">Entrar com Google</button>';
+    $('g').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}
+      catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);
+        else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')st.insertAdjacentHTML('beforeend','<p class="muted small">Não foi possível entrar: '+esc(e.code)+'</p>')}}}
+  $('sair').onclick=()=>auth.signOut();
+  let admin=false,iniciou=false;
+  auth.onAuthStateChanged(async u=>{
+    if(!u||u.isAnonymous)return login();
+    let conselho=false;admin=false;
+    try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
+    if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
+    if(!admin&&!conselho){$('area').hidden=true;st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta não tem acesso à administração.</p><button class="btn ghost" id="out">Sair</button>';$('out').onclick=()=>auth.signOut();return}
+    st.innerHTML='<p class="muted small" style="margin:0">Conectada como '+esc(u.email)+(admin?'':' (conselho)')+'</p>';$('area').hidden=false;
+    if(!iniciou){iniciou=true;iniciar()}
+  });
+
+  function iniciar(){
+    let lcs=[],atual=null,capa=null,encs=[],nComs=0,offs=[];
+    const VAZIA={nome:'',linha:'oficial',titulo:'',autor:'',capa:'',descricao:'',inicio:'',fim:'',estado:'rascunho',area:'',areaNome:'',encontros:[],agenda:true,trechos:[]};
+
+    /* ---------- lista ---------- */
+    db.collection('lcs').onSnapshot(s=>{lcs=s.docs.map(d=>Object.assign({_id:d.id},d.data({serverTimestamps:'estimate'})));
+      const ordem={aberta:0,breve:1,pausa:2,rascunho:3,encerrada:4};
+      lcs.sort((a,b)=>(ordem[LC.situacao(a).k]-ordem[LC.situacao(b).k])||String(b.inicio||'').localeCompare(String(a.inicio||'')));
+      $('lista').innerHTML=lcs.length?lcs.map(x=>'<li><button class="it" type="button" data-ed="'+esc(x._id)+'">'+(x.capa?'<img class="mini-capa" src="'+esc(x.capa)+'" alt="">':'<span class="mini-capa sem" aria-hidden="true"></span>')+
+        '<span class="tx"><span class="chip-l l-'+esc(x.linha||'especial')+'">'+esc(LC.linha(x.linha).n)+'</span><b>'+esc(x.nome||x.titulo)+'</b><small>'+esc(x.titulo||'')+(x.autor?' · '+esc(x.autor):'')+'</small><small>'+esc(LC.situacao(x).n)+(LC.periodo(x)?' · '+esc(LC.periodo(x)):'')+'</small></span><span class="seta" aria-hidden="true">›</span></button></li>').join('')
+        :'<li class="muted small">Nenhuma LC ainda. Toque em "Criar uma LC".</li>';
+      $('novaHg').hidden=lcs.some(x=>/^\/(online\/)?hogwarts\//.test(x.area||''));
+      if(atual&&atual._id){const n=lcs.find(x=>x._id===atual._id);if(n)atual=n}
+    },e=>{console.warn(e);$('lista').innerHTML='<li class="muted small">Não foi possível ler as LCs ('+esc(e.code)+'). Confira se as regras novas do Firebase já foram publicadas.</li>'});
+    $('lista').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)abrir(lcs.find(x=>x._id===b.dataset.ed))};
+    $('nova').onclick=()=>abrir(null);
+    $('novaHg').onclick=()=>abrir(null,{nome:'LC Especial de Natal',linha:'especial',titulo:'Harry Potter e a Pedra Filosofal',autor:'J.K. Rowling',estado:'aberta',inicio:'2026-11-25',fim:'2026-12-27',
+      area:'/hogwarts/',areaNome:'Salão Principal de Hogwarts',descricao:'Nossa LC temática de Natal. Missões, sprints, Mistérios e o Chapéu Seletor ficam no Salão Principal de Hogwarts. Depois do Natal o Salão continua aberto, esperando a segunda temporada.'});
+
+    /* ---------- editor ---------- */
+    function setCapa(d){capa=d||null;$('capaPrev').hidden=!capa;if(capa)$('capaPrev').src=capa;$('tiraCapa').hidden=!capa;if(!capa)$('capa').value=''}
+    $('capa').onchange=async()=>{const f=$('capa').files[0];if(!f)return;try{setCapa(await LC.capa(f))}catch(e){toast('Não consegui abrir essa imagem')}};
+    $('tiraCapa').onclick=()=>setCapa(null);
+    const trLista=()=>$('trechos').value.split('\n').map(LC.rotuloTrecho).filter(Boolean).slice(0,40);
+    $('trechos').oninput=()=>{const l=trLista();$('trPrev').textContent=l.length?'Vai aparecer assim: '+l.join(' · '):''};
+    function desenhaEncs(){
+      $('encs').innerHTML=encs.map((e,i)=>'<div class="enc" data-i="'+i+'"><div class="cab2"><span>Encontro '+(i+1)+'</span><button class="del" type="button" data-tira="'+i+'">Tirar</button></div>'+
+        '<label>Nome <small>Ex.: Encontro de abertura, Bate-papo final</small><input type="text" data-k="titulo" maxlength="80" value="'+esc(e.titulo||'')+'"></label>'+
+        '<div class="duas"><label>Dia<input type="date" data-k="data" value="'+esc(e.data||'')+'"></label><label>Hora<input type="time" data-k="hora" value="'+esc(e.hora||'')+'"></label></div>'+
+        '<div class="duas"><label>Local<input type="text" data-k="local" maxlength="80" value="'+esc(e.local||'')+'" placeholder="Ex.: Google Meet, Café Tal"></label><label>Endereço ou link<input type="text" data-k="endereco" maxlength="160" value="'+esc(e.endereco||'')+'"></label></div></div>').join('')}
+    $('encs').addEventListener('input',e=>{const box=e.target.closest('.enc');if(box&&e.target.dataset.k)encs[+box.dataset.i][e.target.dataset.k]=e.target.value});
+    $('encs').addEventListener('click',e=>{const b=e.target.closest('[data-tira]');if(b){encs.splice(+b.dataset.tira,1);desenhaEncs()}});
+    $('maisEnc').onclick=()=>{if(encs.length>=12){toast('No máximo 12 encontros');return}encs.push({titulo:'',data:'',hora:'',local:'',endereco:''});desenhaEncs()};
+
+    function abrir(lc,pre){
+      offs.forEach(f=>f());offs=[];nComs=0;
+      atual=lc;const v=Object.assign({},VAZIA,pre||{},lc||{});
+      $('edLbl').textContent=lc?'Editando':'Nova LC';$('edT').textContent=lc?(lc.nome||lc.titulo):'Dados da LC';
+      ['nome','linha','titulo','autor','descricao','inicio','fim','estado'].forEach(k=>$(k).value=v[k]||'');
+      if(!$('linha').value)$('linha').value='especial';if(!$('estado').value)$('estado').value='rascunho';
+      $('areaU').value=v.area||'';$('areaN').value=v.areaNome||'';$('areaD').open=!!v.area;
+      setCapa(v.capa);encs=(v.encontros||[]).map(e=>Object.assign({titulo:'',data:'',hora:'',local:'',endereco:''},e));desenhaEncs();
+      $('agenda').checked=v.agenda!==false;
+      $('trechos').value=(v.trechos||[]).join('\n');$('trechos').oninput();$('trAviso').hidden=true;
+      $('sEd').hidden=false;$('apagar').hidden=!(lc&&admin);
+      $('ver').hidden=!lc;if(lc)$('ver').href='/lcs/?lc='+encodeURIComponent(lc._id);
+      $('sQuiz').hidden=!(lc&&admin);$('sAcomp').hidden=!lc;
+      if(lc){acompanhar(lc);if(admin)quiz(lc)}
+      $('sEd').scrollIntoView({behavior:'smooth',block:'start'})}
+    $('fechar').onclick=()=>{offs.forEach(f=>f());offs=[];atual=null;$('sEd').hidden=true;$('sQuiz').hidden=true;$('sAcomp').hidden=true;$('sLista').scrollIntoView({behavior:'smooth'})};
+
+    $('f').onsubmit=async ev=>{ev.preventDefault();
+      const v={nome:$('nome').value.trim(),linha:$('linha').value,titulo:$('titulo').value.trim(),autor:$('autor').value.trim(),capa:capa||'',
+        descricao:$('descricao').value.trim().slice(0,1200),inicio:$('inicio').value||'',fim:$('fim').value||'',estado:$('estado').value,
+        area:$('areaU').value.trim(),areaNome:$('areaN').value.trim(),agenda:$('agenda').checked,trechos:trLista(),em:FV.serverTimestamp()};
+      if(!v.nome){toast('Escreva o nome da LC');$('nome').focus();return}
+      if(!v.titulo){toast('Escreva o livro');$('titulo').focus();return}
+      if(v.inicio&&v.fim&&v.fim<v.inicio){toast('A data de fim está antes do começo');return}
+      if(v.area&&!LC.areaOk(v.area)){toast('O endereço da área especial deve começar com / (ex.: /hogwarts/) ou https://');$('areaD').open=true;return}
+      const E=encs.map(e=>({titulo:String(e.titulo||'').trim().slice(0,80),data:e.data||'',hora:e.hora||'',local:String(e.local||'').trim().slice(0,80),endereco:String(e.endereco||'').trim().slice(0,160)}));
+      if(E.some(e=>!/^\d{4}-\d{2}-\d{2}$/.test(e.data))){toast('Coloque o dia de cada encontro (ou tire o encontro)');return}
+      v.encontros=E;
+      const antes=atual?(atual.trechos||[]):[];
+      if(atual&&nComs&&antes.some((t,i)=>v.trechos[i]!==t)&&!confirm('Esta LC já tem comentários e você mudou ou tirou partes que já existiam. Os comentários podem aparecer na parte errada. Salvar mesmo assim?'))return;
+      const b=$('salvar');b.disabled=true;
+      try{
+        const id=atual?atual._id:(slug(v.nome).slice(0,40)||'lc')+'-'+Math.random().toString(36).slice(2,6);
+        const ref=db.collection('lcs').doc(id),bt=db.batch();
+        if(!atual)v.criadoEm=FV.serverTimestamp();
+        bt.set(ref,v,{merge:true});
+        /* agenda: um encontro por documento lc-{id}-{n}; os que sobraram saem */
+        const ant=atual?((atual.agenda!==false)?(atual.encontros||[]).length:0):0,ln=LC.linha(v.linha).n;
+        const novos=v.agenda?E.length:0;
+        E.forEach((e,i)=>{if(!v.agenda)return;bt.set(db.collection('eventos').doc('lc-'+id+'-'+i),{titulo:(e.titulo||('Encontro da '+v.nome)).slice(0,80),tipo:ln.slice(0,40),tema:'livro',data:e.data,hora:e.hora,local:e.local,endereco:e.endereco,
+          descricao:(v.nome+' · '+v.titulo+(v.autor?', de '+v.autor:'')+'. Detalhes na Central de LCs.').slice(0,600),criadoEm:FV.serverTimestamp()})});
+        for(let i=novos;i<Math.max(ant,12);i++)if(i<ant)bt.delete(db.collection('eventos').doc('lc-'+id+'-'+i));
+        await bt.commit();
+        toast(atual?'LC salva':'LC criada'+(v.estado==='rascunho'?' como rascunho':''));
+        if(!atual){const d=await ref.get();abrir(Object.assign({_id:id},d.data()))}
+      }catch(e){console.warn(e);toast('Não foi possível salvar: '+e.code)}
+      b.disabled=false};
+
+    $('apagar').onclick=async()=>{if(!atual)return;
+      if(!confirm('Apagar a LC "'+(atual.nome||'')+'"? Some da central junto com o questionário. Os comentários e porcentagens ficam guardados no Firebase, mas ninguém mais vê.'))return;
+      try{const bt=db.batch();bt.delete(db.collection('lcs').doc(atual._id));bt.delete(db.collection('lcsQuiz').doc(atual._id));bt.delete(db.collection('lcsQuiz').doc(atual._id).collection('gabarito').doc('certas'));
+        if(atual.agenda!==false)(atual.encontros||[]).forEach((e,i)=>bt.delete(db.collection('eventos').doc('lc-'+atual._id+'-'+i)));
+        await bt.commit();toast('LC apagada');$('fechar').onclick()}
+      catch(e){console.warn(e);toast('Não foi possível apagar: '+e.code)}};
+
+    /* ---------- leitura e comentários ---------- */
+    function acompanhar(lc){
+      const ref=db.collection('lcs').doc(lc._id);
+      offs.push(ref.collection('progresso').onSnapshot(s=>{const ls=s.docs.map(d=>d.data()).sort((a,b)=>b.pct-a.pct);
+        $('pT').textContent='Leitura do grupo ('+ls.length+(ls.length===1?' atualizou':' atualizaram')+')';
+        $('media').textContent=(ls.length?Math.round(ls.reduce((a,x)=>a+x.pct,0)/ls.length):0)+'%';
+        $('people').innerHTML=ls.map(x=>'<li><span class="n">'+esc(x.nome)+'</span><span class="v">'+x.pct+'%</span><div class="bar"><i style="width:'+x.pct+'%"></i></div></li>').join('')||'<li class="none"><span class="n">Ninguém atualizou ainda</span></li>'},e=>console.warn(e)));
+      offs.push(ref.collection('comentarios').orderBy('em').onSnapshot(s=>{const cs=s.docs.map(d=>Object.assign({_id:d.id},d.data({serverTimestamps:'estimate'})));nComs=cs.length;
+        $('trAviso').hidden=!nComs;$('cT').textContent='Comentários ('+cs.length+')';
+        const T=(atual&&atual.trechos)||[];const g={};cs.forEach(c=>(g[c.trecho]=g[c.trecho]||[]).push(c));
+        $('cCom').innerHTML=cs.length?Object.keys(g).sort((a,b)=>a-b).map(k=>'<p class="lbl" style="margin:12px 0 6px">'+esc(T[k]||('Parte '+(+k+1)+' (não existe mais)'))+'</p><ul class="mini">'+g[k].map(c=>'<li style="flex-direction:column;align-items:flex-start;gap:2px"><span><b>'+esc(c.nome)+'</b> <span class="muted small">'+data(c.em)+'</span></span><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(c.texto)+'</span><button class="del" type="button" data-cdel="'+esc(c._id)+'">Apagar</button></li>').join('')+'</ul>').join(''):'<p class="muted small">Nenhum ainda.</p>'},e=>console.warn(e)));
+    }
+    $('cCom').onclick=async e=>{const b=e.target.closest('[data-cdel]');if(!b||!atual)return;if(!confirm('Apagar este comentário?'))return;
+      try{await db.collection('lcs').doc(atual._id).collection('comentarios').doc(b.dataset.cdel).delete();toast('Comentário apagado')}catch(err){toast('Não foi possível apagar: '+err.code)}};
+
+    /* ---------- questionário (só a administração) ---------- */
+    let qDoc=null,qCertas=null,qResp={},qId=null;
+    function quiz(lc){qId=lc._id;qDoc=null;qCertas=null;qResp={};$('qTxt').value='';$('qPrev').innerHTML='';$('qErr').hidden=true;
+      const ref=db.collection('lcsQuiz').doc(qId);
+      offs.push(ref.onSnapshot(d=>{qDoc=d.exists?d.data():null;qRender()},e=>{console.warn(e);$('qInfo').textContent='Não foi possível ler o questionário: '+e.code}));
+      offs.push(ref.collection('gabarito').doc('certas').onSnapshot(d=>{qCertas=d.exists?(d.data().c||[]):null;if(!$('qTxt').value&&qDoc&&qCertas)$('qTxt').value=Q.texto(qDoc.perguntas,qCertas);qRender()},e=>console.warn(e)));
+      offs.push(ref.collection('respostas').onSnapshot(s=>{qResp={};s.docs.forEach(d=>qResp[d.id]=Object.assign({_id:d.id},d.data()));qRender()},e=>console.warn(e)));
+      qRender()}
+    function qRender(){
+      const tem=!!(qDoc&&(qDoc.perguntas||[]).length);
+      $('qEditT').textContent=tem?'Corrigir ou trocar as perguntas':'Colar as perguntas';$('qApagar').hidden=!tem;
+      if(!tem){$('qInfo').textContent='Opcional. Se quiser questionário nesta LC, cole as perguntas abaixo.';$('qCtl').hidden=true;return}
+      $('qCtl').hidden=false;const lib=Array.isArray(qDoc.liberado)&&qDoc.liberado.length>0;
+      $('qInfo').innerHTML=qDoc.perguntas.length+' perguntas · '+(qDoc.aberto?'<b style="color:#a8e6c1">aberto para respostas</b>':'<b>fechado</b>')+(lib?' · gabarito liberado':'');
+      $('qAbrir').textContent=qDoc.aberto?'Fechar o questionário':'Abrir para respostas';$('qLib').textContent=lib?'Esconder o gabarito':'Liberar o gabarito';
+      const rs=Object.values(qResp);$('qResumo').textContent=rs.length+(rs.length===1?' pessoa respondeu':' pessoas responderam');
+      $('qResp').innerHTML=rs.map(r=>{const nt=Q.nota(qDoc.perguntas,qCertas||[],r.r);
+        const det=qDoc.perguntas.map((q,i)=>{const v=r.r[i];if(!(q.o||[]).length)return '<li><span class="m">'+esc(q.p)+'</span><br>'+esc(v)+'</li>';
+          const ok=qCertas&&v===qCertas[i];return '<li><span class="m">'+esc(q.p)+'</span><br><span class="'+(ok?'c':'e')+'">'+(ok?'✓ ':'✗ ')+esc((q.o||[])[v]||'—')+'</span></li>'}).join('');
+        return '<li><div class="top2"><b>'+esc(r.nome)+'</b><span class="ok">'+nt.acertos+'/'+nt.total+' acertos</span></div><details><summary>Ver respostas · '+data(r.em)+'</summary><ol>'+det+'</ol><button class="del" type="button" data-qdel="'+esc(r._id)+'" style="margin-top:8px">Apagar e deixar responder de novo</button></details></li>'}).join('')}
+    const qRef=()=>db.collection('lcsQuiz').doc(qId);
+    async function qMuda(v){try{await qRef().update(v)}catch(e){toast('Não foi possível salvar: '+e.code)}}
+    $('qAbrir').onclick=()=>qMuda({aberto:!(qDoc&&qDoc.aberto)});
+    $('qLib').onclick=()=>{const lib=Array.isArray(qDoc.liberado)&&qDoc.liberado.length>0;
+      if(!lib&&!confirm('Liberar o gabarito? Quem já respondeu passa a ver o próprio resultado. O melhor é fechar o questionário antes.'))return;
+      qMuda({liberado:lib?[]:(qCertas||[])})};
+    $('qResp').onclick=async e=>{const b=e.target.closest('[data-qdel]');if(!b)return;if(!confirm('Apagar estas respostas? A pessoa vai poder responder de novo.'))return;
+      try{await qRef().collection('respostas').doc(b.dataset.qdel).delete();toast('Respostas apagadas')}catch(er){toast('Não foi possível apagar: '+er.code)}};
+    function qLer(){const r=Q.ler($('qTxt').value);$('qErr').hidden=!r.erros.length;$('qErr').innerHTML=r.erros.map(esc).join('<br>');
+      $('qPrev').innerHTML=r.perguntas.length?'<p class="muted small" style="margin:0 0 8px">Prévia: '+r.perguntas.length+' perguntas</p><ol>'+r.perguntas.map((q,i)=>'<li><b>'+esc(q.p)+'</b>'+(q.o.length?'<br>'+q.o.map((o,j)=>j===r.certas[i]?'<span class="cert">'+esc(o)+' ✓</span>':esc(o)).join(' · '):'<br><span class="muted">(resposta escrita)</span>')+'</li>').join('')+'</ol>':'';return r}
+    $('qTxt').addEventListener('input',qLer);
+    $('qSalvar').onclick=async()=>{if(!qId)return;const r=qLer();if(r.erros.length){toast('Confira os avisos em vermelho');return}
+      const n=Object.keys(qResp).length;if(n&&!confirm(n+' pessoa(s) já responderam. Se mudar a ordem ou a quantidade de perguntas, as respostas delas deixam de bater. Salvar mesmo assim?'))return;
+      const b=$('qSalvar');b.disabled=true;
+      try{const bt=db.batch(),lib=qDoc&&Array.isArray(qDoc.liberado)&&qDoc.liberado.length>0;
+        bt.set(qRef(),{perguntas:r.perguntas,aberto:qDoc?!!qDoc.aberto:true,liberado:lib?r.certas:[],em:FV.serverTimestamp()});
+        bt.set(qRef().collection('gabarito').doc('certas'),{c:r.certas});await bt.commit();
+        toast(qDoc?'Questionário atualizado':'Questionário salvo e aberto para respostas');$('qEdit').open=false}
+      catch(e){console.warn(e);toast('Não foi possível salvar: '+e.code)}
+      b.disabled=false};
+    $('qApagar').onclick=async()=>{if(!confirm('Apagar o questionário desta LC? As respostas ficam guardadas no Firebase, mas o questionário some da página.'))return;
+      try{const bt=db.batch();bt.delete(qRef());bt.delete(qRef().collection('gabarito').doc('certas'));await bt.commit();$('qTxt').value='';toast('Questionário apagado')}catch(e){toast('Não foi possível apagar: '+e.code)}};
+  }
+})();
+</script>
+<script src="/troca-turma.js" defer></script>
+</body>
+</html>

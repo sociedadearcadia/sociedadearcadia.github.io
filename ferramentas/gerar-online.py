@@ -20,7 +20,7 @@ DEST = os.path.join(RAIZ, 'online')
 
 # páginas das integrantes que ganham cópia online (uma pasta nova de integrantes: inclua aqui)
 PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ideias', 'estante', 'cartas',
-          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos']
+          'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos', 'lcs']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
 FORA = {'sprint', 'cadastro'}  # cadastro: temporário, só presencial
@@ -163,6 +163,9 @@ def ajustes(rel, t):
     if rel == 'votacao/admin/index.html':
         t = t.replace('<small>Dia do encontro presencial.</small>', '<small>Dia do encontro online.</small>')
         t = t.replace('</head>', '<style>.presencial{display:none!important}</style>\n</head>', 1)
+    if rel == 'lcs/admin/index.html':
+        # Salão de Hogwarts no online: sem as datas do presencial
+        t = t.replace("estado:'aberta',inicio:'2026-11-25',fim:'2026-12-27',", "estado:'aberta',inicio:'',fim:'',")
     if rel == 'hogwarts/admin/index.html':
         t = re.sub(r"\n  if\(!\(await lista\('hgEncontros'\)\)\.length\)\{[^\n]*", '', t, count=1)
     if rel == 'admin/index.html':

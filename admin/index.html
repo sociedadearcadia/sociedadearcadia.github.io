@@ -69,7 +69,7 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
     <section class="panel" id="conselhoP" hidden>
       <p class="lbl">Só você vê</p>
       <h2>Conselho</h2>
-      <p class="muted small" style="margin:0 0 12px">Quem está aqui entra com o próprio Google e administra: agenda, ideias, livros sugeridos, redes, artes e bingo, e vê as respostas da lista de espera. Livro do mês, votação e Arcadiana do Ano continuam só com você.</p>
+      <p class="muted small" style="margin:0 0 12px">Quem está aqui entra com o próprio Google e administra: agenda, ideias, livros sugeridos, Central de LCs (menos o questionário), redes, artes e bingo, e vê as respostas da lista de espera. Livro do mês, votação e Arcadiana do Ano continuam só com você.</p>
       <ul class="nomes-c" id="cLista"></ul>
       <form class="form" id="cForm" style="margin-top:14px">
         <label>Nome <input type="text" id="cNome" maxlength="40" autocomplete="off" placeholder="Ex.: Jéssica"></label>
@@ -122,7 +122,8 @@ input[type=email]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3
       {ic:'estrela',n:'Tier list coletiva',d:'Criar, abrir e mostrar o resultado',u:'/jogos/admin/tierlist/',c:1},
       {ic:'presente',n:'Sorteio na tela',d:'Sortear com animação no encontro',u:'/jogos/admin/sorteio/',c:1},
       {ic:'coroa',n:'Quem ganhou',d:'Prêmios na página pública (só o primeiro nome)',u:'/vencedoras/admin/',c:1}]},
-    {t:'LC Especial de Natal',itens:[
+    {t:'Leituras coletivas',d:'LC oficial, LCs fixas e áreas especiais',itens:[
+      {ic:'pena',n:'Central de LCs',d:'Criar cada LC: livro, capa, datas, encontros, partes dos capítulos e questionário',u:'/lcs/admin/',c:1},
       {ic:'chama',n:'Salão Principal de Hogwarts',d:'Participantes e códigos, senha, datas, perguntas, sprints e respostas',u:'/hogwarts/admin/'}]},
     {t:'Divulgação',itens:[
       {ic:'brilho',n:'Sugestões para as redes',d:'Avaliar e marcar como publicadas',u:'/redes/admin/',c:1},
