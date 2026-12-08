@@ -17,7 +17,7 @@ const DATAS_PADRAO={
   correio:T(2026,12,19),correioFim:T(2026,12,24,23,59),
   coruja:0,corujaFim:T(2027,1,31,23,59),
   questionario:T(2026,12,17),questionarioFim:T(2026,12,18,23,59),
-  afinidade:T(2026,12,26)};
+  afinidade:0};
 const DATAS_NOMES={chapeu:'Chapéu Seletor',biblioteca:'Biblioteca de Hogwarts',r1:'Rodada 1 (caps. 1 a 4)',r2:'Rodada 2 (caps. 5 a 7)',r3:'Rodada 3 (caps. 8 a 12)',r4:'Rodada 4 (caps. 13 a 17)',
   misteriosFim:'Fim dos Mistérios',protecoes:'Sete Proteções (abre)',protecoesFim:'Sete Proteções (fecha)',espelho:'Espelho de Ojesed (abre)',espelhoFim:'Espelho de Ojesed (prazo)',
   correio:'Correio-Coruja: carta (abre)',correioFim:'Correio-Coruja: carta (prazo)',coruja:'A Coruja Voltou (abre após a estreia)',corujaFim:'A Coruja Voltou (fecha)',questionario:'Cerimônia de Encerramento: questionário (abre)',questionarioFim:'Cerimônia de Encerramento: questionário (prazo)',afinidade:'Teste de Afinidade Bruxa (abre)'};
