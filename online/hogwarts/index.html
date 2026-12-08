@@ -67,7 +67,7 @@ html:not([data-tema="natal"]) .banner{display:none}
   const D=ctx.datas,db=ctx.db,pid=ctx.pid;
   /* o que cada uma já fez */
   const pega=p=>p.then(d=>d&&d.exists?d.data():null).catch(()=>null);
-  const [qOf,qCfg,sort,esp,carta,cor,...prog]=await Promise.all([pega(db.collection('hgQuestionario').doc('oficial').collection('respostas').doc(pid).get()),pega(db.collection('hgConfig').doc('questionario').get()),pega(db.collection('hgSorteio').doc(pid).get()),pega(db.collection('hgEspelho').doc(pid).get()),
+  const [afin,qOf,qCfg,sort,esp,carta,cor,...prog]=await Promise.all([pega(db.collection('hgAfinidade').doc(pid).get()),pega(db.collection('hgQuestionario').doc('oficial').collection('respostas').doc(pid).get()),pega(db.collection('hgConfig').doc('questionario').get()),pega(db.collection('hgSorteio').doc(pid).get()),pega(db.collection('hgEspelho').doc(pid).get()),
     pega(db.collection('hgCartas').doc(pid).get()),pega(db.collection('hgCoruja').doc(pid).get()),
     ...['r1','r2','r3','r4','protecoes'].map(r=>pega(db.collection('hgProgresso').doc(pid+'_'+r).get()))]);
   const feitas=prog.filter((p,i)=>p&&p.feito&&i<4).length,proFeito=prog[4]&&prog[4].feito,comecou=prog.some(p=>p);
@@ -85,7 +85,10 @@ html:not([data-tema="natal"]) .banner{display:none}
       u:'/online/hogwarts/correio/',j:(()=>{const a=janela(D,'correio','correioFim'),b=D.coruja?janela(D,'coruja','corujaFim'):{antes:true};return a.antes?a:(b.aberta||a.aberta)?{aberta:true}:a})(),
       rot:cor?'Continuar':carta?'Ver minha carta':'Participar',st:cor?['Concluído','ok']:carta?['Carta enviada','ok']:null},
     {ic:'pergaminho',t:'Cerimônia de Encerramento — Questionário Oficial',d:'Concluiu Harry Potter e a Pedra Filosofal? Registre suas impressões sobre a história antes de encerrarmos nosso primeiro ano em Hogwarts! Prazo: '+HG.fmtDH(D.questionarioFim)+'.',
-      u:'/online/hogwarts/questionario/',j:(()=>{const a=janela(D,'questionario','questionarioFim');return a.antes&&((qCfg&&qCfg.liberadas)||[]).includes(pid)?{aberta:true}:a})(),antesTxt:'Após a leitura · '+fmtD(D.questionario),rot:qOf?'Ver':'Iniciar cerimônia',st:qOf?['Concluído','ok']:null}];
+      u:'/online/hogwarts/questionario/',j:(()=>{const a=janela(D,'questionario','questionarioFim');return a.antes&&((qCfg&&qCfg.liberadas)||[]).includes(pid)?{aberta:true}:a})(),antesTxt:'Após a leitura · '+fmtD(D.questionario),rot:qOf?'Ver':'Iniciar cerimônia',st:qOf?['Concluído','ok']:null},
+    {ic:'brilho',t:'Teste de Afinidade Bruxa',d:'Se a sua carta de Hogwarts chegasse hoje, quais casas combinariam com você? São 40 situações, de 15 a 20 minutos. É opcional, o resultado é só seu e não muda a sua casa no Salão.',
+      u:'/online/hogwarts/afinidade/',j:window.HG_TEMA&&HG_TEMA.previa?{aberta:true}:janela(D,'afinidade'),rot:afin&&afin.fim?'Ver meu resultado':afin?'Continuar':'Iniciar',
+      st:afin&&afin.fim?['Concluído','ok']:afin?[Object.keys(afin.r||{}).length+' de 40','ok']:null}];
   $('cards').innerHTML=CARDS.map(c=>{const j=c.j,bloq=!j.aberta&&!(j.fim&&c.st);
     const tag=j.antes?`<span class="hg-tag">${esc(c.antesTxt||j.txt)}</span>`:j.fim?`<span class="hg-tag fim">Encerrado</span>`:c.st?`<span class="hg-tag ${c.st[1]}">${esc(c.st[0])}</span>`:`<span class="hg-tag">Aberto</span>`;
     const bt=j.antes?`<span class="hg-btn peq" aria-disabled="true" style="opacity:.55">${icone('cadeado')} Em breve</span>`:`<a class="hg-btn peq" href="${c.u}">${esc(j.fim?'Ver':c.rot)}</a>`;
