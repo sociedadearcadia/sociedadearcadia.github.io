@@ -140,6 +140,7 @@
     ['ingresso','Formulário enviado','Ela mandou o formulário com a conta dela. Confira o nome que vai aparecer no site e aprove.'],
     ['aprovada','Aprovada','Já entra na área das integrantes com a própria conta.']];
   const MSG={boas:'Boas-vindas',audios:'Aviso do vencimento',parte1:'Áudios 1 e 2',parte2:'Áudios 3 e 4',parte3:'Áudio 5',fecho:'Fechamento',lista:'Sem vaga',vaga:'Abriu vaga',tour:'Aviso do tour',manual:'Mensagem enviada'};
+  const RESP={entrou:'Confirmou a entrada no clube',fica:'Permanece na lista de espera'};
   let pessoas=[],outros=[],aba='',busca='',membrosM={},pedidosM={};
   const docs=s=>s?s.docs.map(d=>Object.assign({_id:d.id},d.data())):[];
 
@@ -172,7 +173,7 @@
     /* mensagens marcadas em Respostas da lista de espera (campo enviadas: {tipo: data}) */
     const env=Object.entries(p.enviadas||{}).filter(([k])=>MSG[k]).map(([k,v])=>MSG[k]+(v&&v.toDate?' '+dataBR(v.toDate().getTime()):''));
     return '<li class="ecard"><div class="l1"><span class="nm">'+esc(p.nome)+'</span><span class="pos">'+(p.pos?p.pos+'ª da fila · ':'')+'inscrição '+dataBR(ms(p.criadoEm))+'</span></div>'+
-      (inf?'<p class="inf">'+inf+'</p>':'')+(env.length?'<p class="inf contato">Já falei: '+esc(env.join(' · '))+'</p>':(p.etapa==='lista'?'<p class="inf">Ainda não falei com ela</p>':''))+(p.etapa==='ingresso'||p.etapa==='aprovada'?'<p class="inf">Conta: '+esc((p.ing&&p.ing.email)||'')+(p.etapa==='aprovada'&&membrosM[p.uid]?' · no site como <b>'+esc(membrosM[p.uid].nome||'')+'</b>':'')+'</p>':'')+
+      (inf?'<p class="inf">'+inf+'</p>':'')+(env.length?'<p class="inf contato">Já falei: '+esc(env.join(' · '))+'</p>':(p.etapa==='lista'?'<p class="inf">Ainda não falei com ela</p>':''))+(Object.keys(RESP).filter(k=>(p.enviadas||{})[k]).map(k=>'<p class="inf contato">Resposta: '+RESP[k]+'</p>').join(''))+(p.etapa==='ingresso'||p.etapa==='aprovada'?'<p class="inf">Conta: '+esc((p.ing&&p.ing.email)||'')+(p.etapa==='aprovada'&&membrosM[p.uid]?' · no site como <b>'+esc(membrosM[p.uid].nome||'')+'</b>':'')+'</p>':'')+
       (ac?'<div class="acoes">'+ac+'</div>':'')+'</li>'}
   function desenhar(){
     $('etapas').innerHTML=ETAPAS.map(([k,n])=>{const q=pessoas.filter(p=>p.etapa===k).length;return '<button class="chip" type="button" data-aba="'+k+'" aria-pressed="'+(aba===k)+'">'+esc(n)+' ('+q+')</button>'}).join('');
