@@ -7,7 +7,7 @@
   const T=(y,m,d,h=0)=>Date.UTC(y,m-1,d,h+4); /* Campo Grande, UTC-4 */
   const TEMAS=[
     {id:'natal',inicio:0,nome:'LC Especial de Natal',ano:'LC Especial de Natal 2026',livro:'Harry Potter e a Pedra Filosofal',neve:true},
-    {id:'livro1',inicio:T(2026,12,26),nome:'LC Especial: Harry Potter',ano:'LC Especial: Harry Potter',livro:'Harry Potter e a Pedra Filosofal',neve:false}
+    {id:'livro1',inicio:T(2026,12,26),nome:'LC Especial: Harry Potter',ano:'LC Especial: Harry Potter',livro:'Harry Potter e a Pedra Filosofal',neve:false,magia:true}
   ];
   let previa='';
   try{const q=new URLSearchParams(location.search).get('tema');
@@ -22,6 +22,10 @@
   const sala=m?m[1]:'salao';
   const h=document.documentElement;h.dataset.tema=tema.id;h.dataset.sala=sala;
   window.HG_TEMA=Object.assign({previa:!!previa,sala},tema);
+  /* objetos mágicos da coleção (catálogo da administração), um conjunto por ambiente */
+  if(tema.magia){const base=(location.pathname.match(/^(.*\/hogwarts\/)/)||[0,'/hogwarts/'])[1]+'temas/'+tema.id+'/';
+    const l=document.createElement('link');l.rel='stylesheet';l.href=base+'magia.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src=base+'magia.js';s.defer=true;document.head.appendChild(s)}
   /* textos marcados com data-tema-txt="nome|ano|livro" acompanham a identidade */
   const troca=()=>{document.querySelectorAll('[data-tema-txt]').forEach(el=>{const k=el.dataset.temaTxt;if(tema[k])el.textContent=tema[k]});
     if(previa&&!document.getElementById('hgPrevia')){const b=document.createElement('a');b.id='hgPrevia';b.href='?tema=auto';
