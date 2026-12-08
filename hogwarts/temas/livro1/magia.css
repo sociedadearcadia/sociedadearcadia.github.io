@@ -1,0 +1,59 @@
+/* Objetos mágicos do livro 1 (catálogo da administração). Só transform/opacity, atrás dos cartões (z-index 0), nunca recebem toques. */
+.l1{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.l1 *{pointer-events:none}
+.l1 svg{display:block;width:100%;height:100%;overflow:visible}
+.l1 .o{position:absolute}
+/* Pomo de Ouro: voa junto às bordas, muda de direção e some; asas batendo */
+.l1-pomo{left:0;top:0;width:46px;height:20px;animation:l1Pomo 22s ease-in-out infinite;opacity:0}
+.l1-pomo .asa{transform-box:fill-box;animation:l1Asa .12s linear infinite alternate}
+.l1-pomo .asa.e{transform-origin:100% 60%}.l1-pomo .asa.d{transform-origin:0 60%}
+@keyframes l1Asa{to{transform:scaleY(.35)}}
+@keyframes l1Pomo{0%{transform:translate(-60px,14vh);opacity:1}6%{transform:translate(12vw,9vh)}9%{transform:translate(16vw,15vh)}14%{transform:translate(30vw,6vh)}
+  18%{transform:translate(34vw,7vh)}24%{transform:translate(58vw,12vh)}28%{transform:translate(70vw,5vh)}33%{transform:translate(calc(100vw - 60px),20vh)}
+  38%{transform:translate(calc(100vw - 70px),34vh)}42%{transform:translate(calc(100vw - 50px),30vh)}48%{transform:translate(calc(100vw + 60px),46vh);opacity:1}49%,100%{transform:translate(calc(100vw + 60px),46vh);opacity:0}}
+/* Cartas de Hogwarts: envelopes cruzam a margem em curva */
+.l1-carta{left:0;top:0;width:38px;height:27px;opacity:0;animation:l1Carta 26s ease-in-out infinite}
+.l1-carta:nth-child(2){animation-delay:.9s}.l1-carta:nth-child(3){animation-delay:1.8s}
+@keyframes l1Carta{0%{transform:translate(-50px,58vh) rotate(-12deg);opacity:1}6%{transform:translate(18vw,40vh) rotate(8deg)}12%{transform:translate(42vw,30vh) rotate(-6deg)}
+  18%{transform:translate(70vw,22vh) rotate(10deg)}24%{transform:translate(calc(100vw + 50px),10vh) rotate(-4deg);opacity:1}25%,100%{transform:translate(calc(100vw + 50px),10vh);opacity:0}}
+/* Moedas bruxas: três giram e caem pela lateral */
+.l1-moedas{right:10px;top:0;width:30px;height:100%}
+.l1-moeda{left:0;top:0;width:26px;height:26px;opacity:0;animation:l1Cai 18s ease-in infinite}
+.l1-moeda svg{animation:l1Gira .9s linear infinite}
+.l1-moeda:nth-child(2){left:6px;animation-delay:.5s}.l1-moeda:nth-child(3){left:-4px;animation-delay:1s}
+@keyframes l1Cai{0%{transform:translateY(-40px);opacity:1}16%{transform:translateY(105vh);opacity:1}17%,100%{transform:translateY(105vh);opacity:0}}
+@keyframes l1Gira{to{transform:rotateY(360deg)}}
+/* Sapo de chocolate: dois saltos junto ao rodapé e volta ao repouso */
+.l1-sapo{left:10px;bottom:14px;width:46px;height:34px;animation:l1Pula 11s ease-in-out infinite}
+@keyframes l1Pula{0%,60%{transform:translate(0,0);opacity:1}68%{transform:translate(18px,-46px) rotate(-8deg)}74%{transform:translate(36px,0)}80%{transform:translate(54px,-40px) rotate(6deg)}86%{transform:translate(72px,0);opacity:1}93%{transform:translate(72px,0);opacity:0}94%{transform:translate(0,0);opacity:0}100%{transform:translate(0,0);opacity:1}}
+/* Feijõezinhos de todos os sabores: caem e quicam na margem */
+.l1-feijoes{right:12px;bottom:12px;width:110px;height:40px}
+.l1-feijao{bottom:0;width:13px;height:9px;opacity:0;animation:l1Quica 16s cubic-bezier(.3,0,.6,1) infinite}
+.l1-feijao:nth-child(1){left:4px}.l1-feijao:nth-child(2){left:24px;animation-delay:.25s}.l1-feijao:nth-child(3){left:46px;animation-delay:.5s}.l1-feijao:nth-child(4){left:66px;animation-delay:.15s}.l1-feijao:nth-child(5){left:88px;animation-delay:.4s}
+@keyframes l1Quica{0%{transform:translateY(-70vh) rotate(0);opacity:1}8%{transform:translateY(0) rotate(160deg)}10%{transform:translateY(-22px) rotate(220deg)}12%{transform:translateY(0) rotate(260deg)}13%{transform:translateY(-6px)}14%,70%{transform:translateY(0) rotate(280deg);opacity:1}76%,100%{transform:translateY(0) rotate(280deg);opacity:0}}
+/* Pena da aula de Feitiços: sobe, gira com delicadeza e desce */
+.l1-pena{right:6%;top:42%;width:22px;height:60px;animation:l1Levita 9s ease-in-out infinite}
+@keyframes l1Levita{0%,100%{transform:translateY(0) rotate(18deg)}35%{transform:translateY(-70px) rotate(-10deg)}55%{transform:translateY(-82px) rotate(8deg)}80%{transform:translateY(-20px) rotate(24deg)}}
+/* Lembrol: fumaça gira e às vezes fica vermelha */
+.l1-lembrol{left:12px;bottom:16px;width:40px;height:40px}
+.l1-lembrol .fumaca{transform-origin:20px 20px;animation:l1Gira2 6s linear infinite}
+.l1-lembrol .verm{animation:l1Verm 14s ease-in-out infinite}
+@keyframes l1Gira2{to{transform:rotate(360deg)}}
+@keyframes l1Verm{0%,55%,85%,100%{opacity:0}65%,75%{opacity:.85}}
+/* Capa da invisibilidade: cobre o livro, ele some e volta */
+.l1-capa{right:12px;bottom:14px;width:60px;height:56px}
+.l1-capa .livro{animation:l1Some 14s ease-in-out infinite}
+.l1-capa .pano{animation:l1Cobre 14s ease-in-out infinite}
+@keyframes l1Cobre{0%,20%,90%,100%{transform:translateY(-70px);opacity:0}32%,70%{transform:translateY(0) skewX(0);opacity:.92}46%{transform:translateY(0) skewX(4deg)}58%{transform:translateY(0) skewX(-4deg)}80%{transform:translateY(-70px);opacity:0}}
+@keyframes l1Some{0%,34%{opacity:1}40%,74%{opacity:0}82%,100%{opacity:1}}
+/* Xadrez de bruxo: cavalo e torre se movem uma casa no rodapé */
+.l1-xadrez{left:50%;bottom:10px;width:84px;height:34px;margin-left:-42px;opacity:.85}
+.l1-xadrez .cav{animation:l1Cav 10s ease-in-out infinite}
+.l1-xadrez .tor{animation:l1Tor 10s ease-in-out infinite}
+@keyframes l1Cav{0%,30%,100%{transform:translate(0,0)}38%{transform:translate(8px,-14px)}45%,85%{transform:translate(18px,0)}95%{transform:translate(0,0)}}
+@keyframes l1Tor{0%,50%,100%{transform:translate(0,0)}60%,88%{transform:translate(-18px,0)}96%{transform:translate(0,0)}}
+/* Chapéu Seletor: inclina e a dobra se mexe (só no ícone da página do Chapéu) */
+html[data-tema="livro1"] #icTopo{display:inline-block;transform-origin:50% 90%;animation:l1Chapeu 5s ease-in-out infinite}
+@keyframes l1Chapeu{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}30%{transform:rotate(-4deg) scaleY(1.04)}40%{transform:rotate(-8deg)}60%{transform:rotate(3deg)}}
+@media (max-width:600px){.l1-xadrez{left:62px;margin-left:0}}
+@media (prefers-reduced-motion:reduce){.l1{display:none}html[data-tema="livro1"] #icTopo{animation:none}}
