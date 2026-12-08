@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Online · Teste de Afinidade Bruxa · Salão Principal de Hogwarts</title>
+<meta name="theme-color" content="#0b1730">
+<link rel="icon" type="image/png" href="/online/hogwarts/img/icone-64.png">
+<link rel="apple-touch-icon" href="/online/hogwarts/img/icone-180.png">
+<link rel="manifest" href="/online/hogwarts/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Hogwarts">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<script src="/online/hogwarts/tema.js"></script>
+<link rel="stylesheet" href="/online/hogwarts/hg.css">
+<style>
+.barra{height:8px;border-radius:99px;background:rgba(169,125,54,.18);overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#c99a45,#e6be6e);transition:width .3s}
+.passo{font:700 12px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#7a4a12;display:flex;justify-content:space-between;gap:8px}
+.enun{font:600 20px/1.4 'EB Garamond',serif;color:#3a2509;margin:4px 0 6px}
+.ops{display:flex;flex-direction:column;gap:8px}
+.ops label{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid #c9a865;background:rgba(255,250,236,.8);cursor:pointer;line-height:1.4}
+.ops label.sel{background:#fff6dc;box-shadow:0 0 0 2px #a87d36 inset}
+.ops input{margin-top:4px;accent-color:#7a4a12;flex:none}
+.ops b{font:800 13px var(--ui);color:#7a4a12;flex:none;margin-top:2px}
+.aviso{font:600 13px var(--ui);color:#6b5333;text-align:center;min-height:1.2em;margin:0}
+.rev{display:flex;flex-direction:column;gap:10px}
+.rev .item{border-bottom:1px solid rgba(169,125,54,.3);padding-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.rev .item div{flex:1;min-width:0}
+.rev .item b{display:block;color:#3a2509;font-weight:600}
+.rev .item span{color:#5a3a12}
+.rev .item span.falta{color:#a3261b;font-weight:700}
+.rev button{font:700 12px var(--ui);background:none;border:1px solid #c9a865;border-radius:99px;padding:5px 10px;color:#7a4a12;cursor:pointer;flex:none}
+.res-casas{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.res-casas figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 15px var(--ui);color:#4a2f0f}
+.res-casas .hg-escudo{width:110px;height:110px}
+.pcts{display:flex;flex-direction:column;gap:8px}
+.pct{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;font:600 14px var(--ui);color:#4a2f0f}
+.pct .b{height:10px;border-radius:99px;background:rgba(169,125,54,.18);overflow:hidden}
+.pct .b i{display:block;height:100%;border-radius:99px}
+.pct span:last-child{text-align:right}
+.bloco{padding:14px;border-radius:14px;border:1px solid #c9a865;background:rgba(255,250,236,.55)}
+.bloco h3{margin:0 0 6px;font:600 17px 'Cinzel',serif}
+.bloco p{margin:6px 0 0;line-height:1.5}
+.ref{font:600 14px var(--ui);color:#5a3a12;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.ref .hg-ic{width:22px;height:22px}
+details.idx summary{cursor:pointer;font:700 14px var(--ui);color:#7a4a12}
+@media (prefers-reduced-motion:reduce){.barra i{transition:none}}
+</style>
+</head>
+<body>
+<div class="hg-fundo" aria-hidden="true"></div>
+<main class="hg-wrap">
+  <a class="hg-voltar" href="/online/hogwarts/">← Salão Principal</a>
+  <section class="hg-perg hg-form" id="app" aria-live="polite"><p class="hg-centro hg-muted" id="estado">Carregando…</p></section>
+</main>
+<script src="/online/config.js"></script>
+<script src="/online/acesso.js"></script>
+<script src="/online/hogwarts/hg.js"></script>
+<script src="/online/hogwarts/afinidade/banco.js"></script>
+<script src="/online/hogwarts/afinidade/motor.js"></script>
+<script>
+(async()=>{
+  const {$,esc,icone,fmtD,CASAS}=HG;HG.neve();
+  let ctx;try{ctx=await HG.entrar()}catch(e){$('estado').textContent='Sem conexão agora. Verifique a internet e recarregue a página.';return}
+  const B=window.HG_AFIN_BANCO,Q=B.q,N=Q.length,app=$('app'),db=ctx.db;
+  const ref=db.collection('hgAfinidade').doc(ctx.pid);
+  const COR={grifinoria:'#9b2a22',sonserina:'#2f6b45',corvinal:'#2c4f8a',lufalufa:'#c99a1e'};
+  const TXT={
+    grifinoria:'Você tende a valorizar a iniciativa, a firmeza e a disposição de agir diante do desconhecido. Seu perfil sugere coragem para sustentar convicções e enfrentar desafios. Um ponto de atenção é distinguir ousadia de precipitação.',
+    sonserina:'Você tende a perceber oportunidades, traçar estratégias e transformar intenções em resultados. Seu perfil sugere determinação, capacidade de adaptação e visão de futuro. Um ponto de atenção é não deixar que a meta apague seus limites ou valores.',
+    corvinal:'Você tende a buscar compreensão, originalidade e liberdade para questionar. Seu perfil sugere curiosidade e prazer em descobrir soluções próprias. Um ponto de atenção é não deixar que a busca pela resposta ideal impeça a ação.',
+    lufalufa:'Você tende a valorizar confiança, reciprocidade, justiça e constância. Seu perfil sugere dedicação aos vínculos e aos compromissos, inclusive quando não há reconhecimento. Um ponto de atenção é respeitar seus próprios limites ao cuidar dos demais.'};
+  const AL={
+    ordem:['Ordem da Fênix','Nas situações imaginadas, suas escolhas favoreceram a proteção de pessoas perseguidas, a possibilidade de discordar e a existência de limites ao poder. Esse padrão aproxima seu resultado dos princípios narrativos da resistência a Voldemort.'],
+    comensais:['Comensais da Morte','Nas situações imaginadas, suas escolhas deram peso a hierarquia, disciplina de grupo e concentração de poder, inclusive quando isso restringia direitos. Esse padrão se aproxima de aspectos da organização de Voldemort no universo ficcional. Não define suas convicções, intenções ou caráter na vida real.'],
+    inconclusivo:['Inconclusivo','Suas respostas não formaram um padrão suficientemente consistente para atribuir uma das duas organizações. Você pode ter priorizado cautela, independência ou valores que entram em conflito conforme a situação.']};
+  const INTRO=['Imagine que a sua carta de Hogwarts finalmente chegou. Entre aulas de magia, amizades, descobertas e escolhas difíceis, o que você faria? São 40 perguntas para descobrir quais casas mais combinam com você e como suas decisões se encaixariam no mundo bruxo.',
+    'Não é preciso conhecer todos os livros nem lembrar de detalhes dos filmes. As situações são inventadas para o teste e não revelam acontecimentos da história. Escolha a alternativa mais próxima do que você realmente faria, mesmo quando nenhuma delas parecer perfeita.',
+    'Seu resultado é uma interpretação ficcional, não uma avaliação psicológica, e não altera a casa que você escolheu representar no Salão Principal.'];
+  const topo=`<div class="hg-topo"><span style="color:#7a4a12">${icone('brilho','hg-ic-grande')}</span><p class="hg-lbl" style="color:#7a4a12">${esc((window.HG_TEMA||{}).nome||'Salão Principal')}</p><h1 style="color:#4a2f0f">Teste de Afinidade Bruxa</h1></div>`;
+  const nomes=l=>{const n=l.map(c=>CASAS[c].n);return n.length<2?n[0]||'':n.slice(0,-1).join(', ')+' e '+n[n.length-1]};
+  const pct=p=>(p*100/96).toFixed(1).replace('.',',')+'%',num=x=>String(x).replace('.',',');
+
+  /* o que já existe: no Firebase e (se a internet falhou) neste aparelho */
+  let doc=null,erroLer=false;try{const d=await ref.get();doc=d.exists?d.data():null}catch(e){console.warn(e);erroLer=true}
+  const K='afin:'+ctx.pid,loc=HG.LS.get(K,null);
+  if(doc&&doc.fim)return resultado(doc);
+  /* abre na data marcada (prévia da administração com ?tema=livro1 abre antes) */
+  const abre=+ctx.datas.afinidade||0;
+  if(Date.now()<abre&&!(window.HG_TEMA&&HG_TEMA.previa))
+    return app.innerHTML=topo+INTRO.map(t=>`<p class="hg-centro">${esc(t)}</p>`).join('')+`<p class="hg-centro"><span class="hg-tag">Disponível em ${esc(fmtD(abre))}</span></p>`;
+  if(erroLer&&!loc)return app.innerHTML=topo+'<p class="hg-centro hg-erro">Não deu para carregar o teste. Confira a internet e recarregue a página.</p>';
+
+  /* tentativa: ordem das alternativas sorteada uma vez e guardada; respostas guardadas pelo ID da alternativa */
+  let st=doc||(loc&&loc.v===B.v?loc:null);
+  if(doc&&loc&&loc.v===B.v&&!loc.fim&&Object.keys(loc.r||{}).length>Object.keys(doc.r||{}).length)st=Object.assign({},doc,{r:loc.r});
+  if(!st){const ordem={};Q.forEach(q=>{const ids=q.o.map(o=>o.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}ordem[q.id]=ids});
+    st={v:B.v,ordem,r:{},fim:false,em:Date.now()}}
+  const r=st.r=Object.assign({},st.r);
+  let pendente=!doc,gravando=null,falhou=false;
+  const guardaLocal=()=>HG.LS.set(K,{v:st.v,ordem:st.ordem,r,fim:false,em:st.em});
+  async function grava(){if(gravando)return gravando;gravando=(async()=>{try{
+      await ref.set({v:st.v,ordem:st.ordem,r:Object.assign({},r),fim:false,em:Date.now()});pendente=false;falhou=false}
+    catch(e){console.warn(e);falhou=true}finally{gravando=null}})();return gravando}
+  let tGrava=0;const agenda=()=>{guardaLocal();clearTimeout(tGrava);tGrava=setTimeout(grava,600)};
+  const feitas=()=>Q.filter(q=>r[q.id]).length,resp=n=>n+(n===1?' respondida':' respondidas');
+
+  function inicio(){const f=feitas();
+    app.innerHTML=topo+INTRO.map(t=>`<p class="hg-centro">${esc(t)}</p>`).join('')+
+      `<p class="hg-centro hg-muted hg-small">40 perguntas · 15 a 20 minutos · uma tentativa · o resultado é só seu${f?`<br>Você já respondeu ${f} de ${N}. O progresso fica salvo.`:''}</p>
+      <div class="hg-btns"><button class="hg-btn" id="ini">${f?'Continuar':'Iniciar'}</button></div>`;
+    $('ini').onclick=()=>{if(pendente||(doc&&feitas()>Object.keys(doc.r||{}).length))agenda();const i=Q.findIndex(q=>!r[q.id]);i<0?revisao():pergunta(i)}}
+
+  function pergunta(i,daRevisao){const q=Q[i],f=feitas();
+    app.innerHTML=`<div class="passo"><span>Pergunta ${i+1} de ${N}</span><span id="cont">${resp(f)}</span></div><div class="barra" aria-hidden="true"><i id="bar" style="width:${f/N*100}%"></i></div>
+      <p class="enun" id="enun">${esc(q.p)}</p>
+      <div class="ops" role="radiogroup" aria-labelledby="enun">${st.ordem[q.id].map((id,j)=>{const o=q.o.find(x=>x.id===id);
+        return `<label class="${r[q.id]===id?'sel':''}"><input type="radio" name="op" value="${id}" ${r[q.id]===id?'checked':''}><b>${'ABCDE'[j]})</b><span>${esc(o.x)}</span></label>`}).join('')}</div>
+      <p class="aviso" id="aviso"></p>
+      <div class="hg-btns"><button class="hg-btn sec" id="volta">${daRevisao?'Revisão':i?'Voltar':'Início'}</button><button class="hg-btn" id="seg" ${r[q.id]?'':'disabled'}>${daRevisao?'Voltar à revisão':i<N-1?'Avançar':'Revisar respostas'}</button></div>`;
+    app.querySelectorAll('input[name=op]').forEach(el=>el.onchange=()=>{r[q.id]=el.value;agenda();
+      app.querySelectorAll('.ops label').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+      $('seg').disabled=false;$('cont').textContent=resp(feitas());$('bar').style.width=feitas()/N*100+'%'});
+    $('volta').onclick=()=>daRevisao?revisao():i?pergunta(i-1):inicio();
+    $('seg').onclick=()=>{if(!r[q.id])return;daRevisao||i===N-1?revisao():pergunta(i+1)};
+    if(falhou)$('aviso').textContent='Sem conexão agora: suas respostas ficam guardadas neste aparelho.';
+    scrollTo({top:0,behavior:'smooth'})}
+
+  function revisao(){const f=feitas();
+    app.innerHTML=`<div class="passo"><span>Revisão</span><span>${f} de ${N} respondidas</span></div><div class="barra" aria-hidden="true"><i style="width:${f/N*100}%"></i></div>
+      <div class="hg-topo" style="gap:4px"><h2 style="margin:0">Revise suas respostas</h2><p class="hg-centro" style="margin:0">Confira antes de concluir. Depois de concluir, não dá para refazer o teste.</p></div>
+      <div class="rev">${Q.map((q,i)=>{const o=q.o.find(x=>x.id===r[q.id]);return `<div class="item"><div><b>${i+1}. ${esc(q.p)}</b>${o?`<span>${esc(o.x)}</span>`:'<span class="falta">Sem resposta</span>'}</div><button type="button" data-ed="${i}">${o?'Mudar':'Responder'}</button></div>`}).join('')}</div>
+      <p class="hg-erro" id="erro" hidden></p>
+      <div class="hg-btns"><button class="hg-btn sec" id="volta">Voltar</button><button class="hg-btn" id="fim" ${f<N?'disabled':''}>Concluir e ver resultado</button></div>`;
+    app.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>pergunta(+b.dataset.ed,true));
+    $('volta').onclick=()=>pergunta(N-1);
+    $('fim').onclick=()=>{if(feitas()<N)return;
+      const d=HG.dialogo(`<div class="hg-form"><h2 style="margin:0">Concluir o teste?</h2><p>Você só conclui uma vez. Depois disso as respostas não mudam.</p><div class="hg-btns"><button class="hg-btn" data-ok>Concluir</button><button class="hg-btn sec" data-fecha>Voltar</button></div></div>`);
+      d.querySelector('[data-ok]').onclick=async()=>{d.remove();const bt=$('fim');bt.disabled=true;bt.textContent='Calculando…';$('erro').hidden=true;
+        clearTimeout(tGrava);if(gravando)await gravando;
+        try{const res=HG_AFIN_CALC(B,r);
+          await ref.set({v:st.v,ordem:st.ordem,r:Object.assign({},r),fim:true,res,em:Date.now(),fimEm:firebase.firestore.FieldValue.serverTimestamp()});
+          HG.LS.set(K,null);resultado({res});scrollTo({top:0,behavior:'smooth'})}
+        catch(e){console.warn(e);
+          /* já concluído em outro aparelho? mostra o que está guardado */
+          try{const x=await ref.get();if(x.exists&&x.data().fim){HG.LS.set(K,null);return resultado(x.data())}}catch(e2){}
+          bt.disabled=false;bt.textContent='Concluir e ver resultado';
+          $('erro').textContent=e.code==='permission-denied'?'Não deu para concluir (sem permissão). Recarregue a página e tente de novo. Se continuar, mande um print para a administração.':'Não deu para concluir. Suas respostas estão guardadas neste aparelho. Confira a internet e tente de novo.';$('erro').hidden=false}}};
+    scrollTo({top:0,behavior:'smooth'})}
+
+  function resultado(d){const x=d.res,P=x.pts,ord=Object.keys(P).sort((a,b)=>P[b]-P[a]);
+    const varias=x.top.length>1,al=AL[x.al]||AL.inconclusivo;
+    const tend=x.al==='inconclusivo'&&x.T?(x.T>0?'Houve uma tendência discreta para escolhas de proteção e de limites ao poder, mas não o suficiente para indicar uma organização.':'Houve uma tendência discreta para escolhas de hierarquia e disciplina de grupo, mas não o suficiente para indicar uma organização.'):'';
+    const oficial=ctx.casa&&CASAS[ctx.casa]?`<p class="ref">${HG.casaIc(ctx.casa)}<span>Casa que você representa no Salão: <b>${esc(CASAS[ctx.casa].n)}</b>. Ela continua a mesma.</span></p>`:'';
+    app.innerHTML=topo+oficial+
+      `<div class="bloco"><h3>${varias?'Casas predominantes':'Casa predominante'}</h3>
+        <div class="res-casas">${x.top.map(c=>`<figure>${HG.casaEscudo(c)}<figcaption>${esc(CASAS[c].n)}</figcaption></figure>`).join('')}</div>
+        ${varias?`<p>Suas respostas ficaram empatadas no topo entre ${esc(nomes(x.top))}. As ${x.top.length} combinam com você na mesma medida.</p>`:''}
+        ${x.top.map(c=>`<p>${varias?`<b>${esc(CASAS[c].n)}.</b> `:''}${esc(TXT[c])}</p>`).join('')}
+        ${x.sec.length?`<p><b>Afinidade complementar: ${esc(nomes(x.sec))}.</b> ${x.sec.map(c=>esc(TXT[c].split('. ')[0]+'.')).join(' ')}</p>`:''}
+        ${x.proxima?`<p class="hg-muted hg-small">Afinidade próxima: a diferença entre os dois primeiros níveis foi de ${x.proxima} ${x.proxima>1?'pontos':'ponto'}.</p>`:''}</div>
+      <div class="bloco"><h3>Suas afinidades com as quatro casas</h3><div class="pcts">${ord.map(c=>`<div class="pct"><span>${esc(CASAS[c].n)}</span><span class="b"><i style="width:${P[c]/96*100}%;background:${COR[c]}"></i></span><span>${pct(P[c])}</span></div>`).join('')}</div>
+        <p class="hg-muted hg-small">A soma pode variar um pouco por causa do arredondamento.</p></div>
+      <div class="bloco"><h3>Alinhamento ficcional: ${esc(al[0])}</h3><p>${esc(al[1])}</p>${tend?`<p>${esc(tend)}</p>`:''}
+        <details class="idx"><summary>Ver os índices</summary><p>Ordem da Fênix: <b>${num(x.ordem)}%</b> · Comensais da Morte: <b>${num(x.comensais)}%</b></p>
+        <p class="hg-muted hg-small">Os dois índices são independentes e não precisam somar 100%. Eles mostram quanto das suas respostas apontou para cada lado.</p></details></div>
+      <p class="hg-centro hg-muted hg-small">É uma interpretação ficcional, não uma avaliação psicológica. Seu resultado é privado: só você vê. Se quiser, pode compartilhar.</p>
+      <div class="hg-btns"><button class="hg-btn" id="comp">Compartilhar meu resultado</button><a class="hg-btn sec" href="/online/hogwarts/">Voltar ao Salão Principal</a></div>`;
+    $('comp').onclick=async()=>{const t=`Meu resultado no Teste de Afinidade Bruxa da Sociedade Arcádia 💜✨\n${varias?'Casas predominantes':'Casa predominante'}: ${nomes(x.top)}\n`+ord.map(c=>`${CASAS[c].n}: ${pct(P[c])}`).join(' · ')+`\nAlinhamento ficcional: ${al[0]}`;
+      try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(t);HG.toast('Resultado copiado. É só colar onde quiser.')}catch(e){HG.dialogo(`<div class="hg-form"><p>Copie o texto:</p><textarea class="hg-in" rows="6" readonly>${esc(t)}</textarea><div class="hg-btns"><button class="hg-btn sec" data-fecha>Fechar</button></div></div>`)}}}
+
+  inicio();
+})();
+</script>
+<script src="/uso.js" defer></script>
+</body>
+</html>

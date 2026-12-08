@@ -90,12 +90,12 @@ const novoCodigo=pid=>{const r=crypto.getRandomValues(new Uint32Array(4));return
 async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado!')}catch(e){prompt('Copie o texto:',t)}}
 
 /* ---------- abas ---------- */
-const ABAS=[['pessoas','Participantes'],['senha','Senha'],['datas','Datas'],['chapeu','Chapéu Seletor'],['bib','Biblioteca'],['figs','Figurinhas'],['quiz','Mistérios'],['espelho','Espelho'],['correio','Correio-Coruja'],['questionario','Cerimônia (questionário)']];
+const ABAS=[['pessoas','Participantes'],['senha','Senha'],['datas','Datas'],['chapeu','Chapéu Seletor'],['bib','Biblioteca'],['figs','Figurinhas'],['quiz','Mistérios'],['espelho','Espelho'],['correio','Correio-Coruja'],['questionario','Cerimônia (questionário)'],['afinidade','Teste de Afinidade']];
 let aba=HG.LS.get('admAba','pessoas');
 function abas(){$('abas').hidden=false;$('abas').innerHTML=ABAS.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${k===aba}">${n}</button>`).join('');
   $('abas').querySelectorAll('button').forEach(b=>b.onclick=()=>{aba=b.dataset.a;HG.LS.set('admAba',aba);abas();mostra()})}
 const C=()=>$('conteudo');
-function mostra(){C().innerHTML='<section class="hg-painel"><p class="hg-muted">Carregando…</p></section>';({pessoas,senha,datas,chapeu,bib,figs,quiz,espelho,correio,questionario}[aba]||pessoas)().catch(e=>{console.warn(e);C().innerHTML='<section class="hg-painel"><p class="hg-erro">Não deu para carregar. Confira se as regras novas foram publicadas no Firebase.</p></section>'})}
+function mostra(){C().innerHTML='<section class="hg-painel"><p class="hg-muted">Carregando…</p></section>';({pessoas,senha,datas,chapeu,bib,figs,quiz,espelho,correio,questionario,afinidade}[aba]||pessoas)().catch(e=>{console.warn(e);C().innerHTML='<section class="hg-painel"><p class="hg-erro">Não deu para carregar. Confira se as regras novas foram publicadas no Firebase.</p></section>'})}
 
 /* primeira vez: grava as datas, os tempos, as perguntas e os encontros padrão */
 async function semear(){const fz=[];
@@ -104,10 +104,23 @@ async function semear(){const fz=[];
   for(const r of ['r1','r2','r3','r4','protecoes'])if(!await pega('hgQuiz',r))fz.push(col('hgQuiz').doc(r).set(HG_CONTEUDO[r]));
   if(!await pega('hgQuestionario','oficial'))fz.push(col('hgQuestionario').doc('oficial').set({perguntas:HG_CERIMONIA.perguntas,aberto:true,em:firebase.firestore.FieldValue.serverTimestamp()}));
   if(!(await lista('hgEncontros')).length){[['2026-11-29','Primeiro sprint coletivo',''],['2026-12-06','Segundo sprint coletivo',''],['2026-12-13','Terceiro sprint coletivo','Opcional']].forEach(([d,t,n])=>fz.push(col('hgEncontros').add({data:d,titulo:t,hora:'',nota:n,cancelado:false})))}
+  /* turma presencial: marca o projeto para as regras não deixarem contas com e-mail entrarem no Salão sem o código pessoal */
+  if(location.pathname.indexOf('/online/')!==0&&!await pega('hgConfig','presencial'))fz.push(col('hgConfig').doc('presencial').set({em:Date.now()}));
   await Promise.all(fz);return fz.length}
 function iniciar(){abas();mostra();
   /* grava o que falta em segundo plano, sem travar o painel */
   Promise.race([semear(),new Promise((_,no)=>setTimeout(()=>no(new Error('demorou')),20000))]).then(n=>{if(n){toast('Configurações iniciais gravadas.');mostra()}}).catch(e=>{console.warn(e);toast('Não deu para gravar a configuração inicial. As regras novas já foram coladas no Firebase?')})}
+
+/* ---------- Teste de Afinidade: só o andamento (o resultado é privado de cada uma) ---------- */
+async function afinidade(){const [L,ps]=await Promise.all([lista('hgAfinidade'),lista('hgPessoas')]);const nome=id=>(ps.find(p=>p._id===id)||{}).nome||id;
+  const fim=L.filter(x=>x.fim).length;
+  C().innerHTML=`<section class="hg-painel sec"><h2>Teste de Afinidade Bruxa</h2>
+    <p class="hg-muted">${fim} ${fim===1?'concluiu':'concluíram'} · ${L.length-fim} em andamento · ${Math.max(0,ps.length-L.length)} ainda não começaram. O resultado é privado: aqui aparece só o andamento. "Reiniciar" apaga a tentativa para a participante fazer de novo.</p>
+    <div class="rolar"><table class="tab">${ps.slice().sort((a,b)=>String(a.nome).localeCompare(b.nome)).map(p=>{const x=L.find(y=>y._id===p._id);
+      return `<tr><td>${esc(p.nome)}</td><td>${x?(x.fim?'Concluído':Object.keys(x.r||{}).length+' de 40'):'Não começou'}</td><td>${x?`<button class="hg-btn sec peq" data-z="${x._id}">Reiniciar</button>`:''}</td></tr>`}).join('')}
+      ${L.filter(x=>!ps.some(p=>p._id===x._id)).map(x=>`<tr><td>${esc(nome(x._id))}</td><td>${x.fim?'Concluído':'Em andamento'}</td><td><button class="hg-btn sec peq" data-z="${x._id}">Reiniciar</button></td></tr>`).join('')}</table></div></section>`;
+  C().querySelectorAll('[data-z]').forEach(b=>b.onclick=async()=>{if(!confirm(`Apagar a tentativa de ${nome(b.dataset.z)}? Ela vai poder fazer o teste de novo do começo.`))return;
+    try{await col('hgAfinidade').doc(b.dataset.z).delete();toast('Tentativa apagada.');afinidade()}catch(e){toast('Não deu para apagar.')}})}
 
 /* ---------- participantes e códigos ---------- */
 async function pessoas(){const [ps,pv,perf]=await Promise.all([lista('hgPessoas'),lista('hgPrivado'),lista('hgPerfis')]);
