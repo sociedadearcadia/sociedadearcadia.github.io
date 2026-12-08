@@ -14,6 +14,19 @@ button,input,select,textarea{font:inherit}
 .hg-fundo{position:fixed;inset:0;z-index:0;background:#0b1730 url("/hogwarts/img/trio.webp") center 60%/cover no-repeat}
 @media (min-aspect-ratio:1/1){.hg-fundo{background-image:url("/hogwarts/img/trio-largo.webp");background-position:center 50%}}
 .hg-fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,36,.35),rgba(8,16,36,.55) 45%,rgba(8,16,36,.82))}
+/* ===== identidade por data (tema.js põe data-tema e data-sala no <html>) =====
+   livro1 (a partir de 26/12/2026): um fundo por ambiente, versão vertical no celular e horizontal no computador.
+   O navegador baixa só o arquivo da regra que vale para a página e a tela. Ajuste o enquadramento de cada ambiente aqui. */
+html:not([data-tema="natal"]) .so-natal{display:none}
+html[data-tema="livro1"]{--f1:url("/hogwarts/temas/livro1/01-hogwarts-mobile.webp");--f1l:url("/hogwarts/temas/livro1/01-hogwarts-desktop.webp")}
+html[data-tema="livro1"] .hg-fundo{background-image:var(--fm,var(--f1));background-position:var(--pm,center)}
+@media (min-aspect-ratio:1/1){html[data-tema="livro1"] .hg-fundo{background-image:var(--fl,var(--f1l));background-position:var(--pl,center)}}
+html[data-tema="livro1"][data-sala="misterios"]{--fm:url("/hogwarts/temas/livro1/03-misterios-mobile.webp");--fl:url("/hogwarts/temas/livro1/03-misterios-desktop.webp")}
+html[data-tema="livro1"][data-sala="espelho"]{--fm:url("/hogwarts/temas/livro1/04-espelho-ojesed-mobile.webp");--fl:url("/hogwarts/temas/livro1/04-espelho-ojesed-desktop.webp")}
+html[data-tema="livro1"][data-sala="correio"]{--fm:url("/hogwarts/temas/livro1/05-correio-coruja-mobile.webp");--fl:url("/hogwarts/temas/livro1/05-correio-coruja-desktop.webp")}
+html[data-tema="livro1"][data-sala="questionario"]{--fm:url("/hogwarts/temas/livro1/06-cerimonia-mobile.webp");--fl:url("/hogwarts/temas/livro1/06-cerimonia-desktop.webp")}
+/* escurecimento suave só para ler os textos; a arte nova já tem o centro calmo */
+html[data-tema="livro1"] .hg-fundo::after{background:linear-gradient(180deg,rgba(8,16,36,.18),rgba(8,16,36,.32) 50%,rgba(8,16,36,.5))}
 #hgNeve{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .hg-wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px}
 .hg-voltar{color:var(--suave);text-decoration:none;font:600 14px var(--ui)}

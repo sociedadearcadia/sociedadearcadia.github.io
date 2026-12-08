@@ -13,9 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<script src="/online/hogwarts/tema.js"></script>
 <link rel="stylesheet" href="/online/hogwarts/hg.css">
 <style>
 .banner{width:100%;aspect-ratio:1122/700;border-radius:14px;background:url("/online/hogwarts/img/trio-banner.webp") center 55%/cover;border:1px solid var(--linha)}
+html:not([data-tema="natal"]) .banner{display:none}
 .boas p+p{margin-top:10px}
 .quem{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:600 15px var(--ui);color:var(--suave)}
 .quem .hg-ic{width:22px;height:22px}
@@ -33,9 +35,9 @@
   <a class="hg-voltar" href="/online/integrantes/">← Área das integrantes</a>
   <section class="hg-painel hg-form">
     <div class="hg-topo">
-      <p class="hg-lbl">LC Especial de Natal 2026</p>
+      <p class="hg-lbl" data-tema-txt="ano">LC Especial de Natal 2026</p>
       <h1>Salão Principal de Hogwarts</h1>
-      <p class="hg-sub">Harry Potter e a Pedra Filosofal — LC Especial de Natal</p>
+      <p class="hg-sub"><span data-tema-txt="livro">Harry Potter e a Pedra Filosofal</span><span class="so-natal"> — LC Especial de Natal</span></p>
     </div>
     <div class="banner" role="img" aria-label="Ilustração: Harry, Rony e Hermione lendo um livro, com Hogwarts nevando ao fundo"></div>
     <div class="brasao" id="brasao"></div>

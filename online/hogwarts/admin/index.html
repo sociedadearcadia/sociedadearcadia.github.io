@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<script src="/online/hogwarts/tema.js"></script>
 <link rel="stylesheet" href="/online/hogwarts/hg.css">
 <style>
 body{font-family:var(--ui);font-size:15px}
@@ -122,7 +123,7 @@ async function pessoas(){const [ps,pv,perf]=await Promise.all([lista('hgPessoas'
     if(ids.has(pid)){let i=0;const base=pid;do{pid=base+'abcdefghij'[i++]}while(ids.has(pid))}
     try{await col('hgPessoas').doc(pid).set({nome,em:Date.now()});await gerar(pid);toast(nome+' cadastrada!');pessoas()}catch(e){console.warn(e);toast('Não deu para cadastrar.')}};
   C().querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>{const p=ps.find(x=>x._id===b.dataset.msg),v=P[p._id];
-    copiar(`Oi, ${p.nome}! Você está na LC Especial de Natal: Harry Potter e a Pedra Filosofal.\n\nEntre no Salão Principal de Hogwarts: https://sociedadearcadia.com.br/online/hogwarts/\n\nVocê vai precisar de:\n1. A senha do clube (a mesma do sprint)\n2. A senha do Salão (mandei no grupo da LC)\n3. Seu código pessoal: ${v.codigo}\n\nO código é só seu, não passe para ninguém. Guarde-o para entrar por outro celular.`)});
+    copiar(`Oi, ${p.nome}! Você está na ${(window.HG_TEMA||{}).nome||'LC Especial de Natal'}: Harry Potter e a Pedra Filosofal.\n\nEntre no Salão Principal de Hogwarts: https://sociedadearcadia.com.br/online/hogwarts/\n\nVocê vai precisar de:\n1. A senha do clube (a mesma do sprint)\n2. A senha do Salão (mandei no grupo da LC)\n3. Seu código pessoal: ${v.codigo}\n\nO código é só seu, não passe para ninguém. Guarde-o para entrar por outro celular.`)});
   C().querySelectorAll('[data-novo]').forEach(b=>b.onclick=async()=>{if(!confirm('Gerar um código novo? O código antigo para de funcionar.'))return;try{await gerar(b.dataset.novo);toast('Código novo gerado.');pessoas()}catch(e){console.warn(e);toast('Não deu para gerar.')}});
   C().querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{if(!confirm('Revogar o acesso desta participante ao Salão?'))return;const v=P[b.dataset.rev]||{};
     try{if(v.hash)await col('hgCodigos').doc(v.hash).delete();await col('hgPrivado').doc(b.dataset.rev).set({revogado:true,codigo:'',hash:''});toast('Acesso revogado.');pessoas()}catch(e){toast('Não deu para revogar.')}});
