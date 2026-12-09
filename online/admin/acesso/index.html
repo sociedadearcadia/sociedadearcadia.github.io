@@ -106,7 +106,7 @@
 
   let pedidos=[],membros=[],offs=[],editando=null,publico=null;
   /* lista pública da turma (nomes e casas) + link do Meet: o sprint online e o Hogwarts online leem daqui */
-  function listaPublica(){return membros.map(m=>({nome:String(m.nome||'').slice(0,30),casa:m.casa||''})).filter(x=>x.nome)}
+  function listaPublica(){const vistos=new Set();return membros.map(m=>({nome:String(m.nome||'').trim().slice(0,30),casa:m.casa||''})).filter(x=>{const k=x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!x.nome||vistos.has(k))return false;vistos.add(k);return true})}
   async function publicar(meet){
     if(publico===null)return;
     const novo={lista:listaPublica(),meet:meet===undefined?(publico.meet||''):meet};
