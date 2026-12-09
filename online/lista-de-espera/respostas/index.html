@@ -119,7 +119,22 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
      retorno = ainda não respondeu, falar de novo (nome discreto porque o conselho também vê) */
   const RES={entrou:'Confirmou a entrada no clube',online:'Entrou no online e segue na lista do presencial',fica:'Permanece na lista de espera',retorno:'Sem retorno: falar de novo'};
   const resp=r=>{const e=r.enviadas||{};return e.entrou?'entrou':e.online?'online':e.fica?'fica':e.retorno?'retorno':''};
+  /* "Entrou no online": a Bia (admin) copia o cadastro para a lista de espera online (outro Firebase). Ela continua na fila do presencial.
+     O app online é preparado no login para o popup do Google abrir direto no toque (Safari bloqueia popup depois de espera). */
+  let onlineApp=null;
+  async function prepararOnline(){try{const s=await (await fetch('/online/config.js',{cache:'no-store'})).text(),w={};new Function('window',s)(w);
+    onlineApp=firebase.apps.find(a=>a.name==='online')||firebase.initializeApp(w.ARCADIA_FIREBASE,'online')}catch(e){console.warn('online',e)}}
+  const CAMPOS=['nome','nascimento','whatsapp','instagram','cidade','ritmo','generos','favoritos','clube','expectativas','origem','via','consentimento','criadoEm'];
+  async function copiarOnline(r){if(!onlineApp)await prepararOnline();const au=onlineApp.auth();
+    if(!au.currentUser||au.currentUser.isAnonymous)await au.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const od=onlineApp.firestore(),col=od.collection('interessadas');
+    const ja=(await col.doc(r._id).get()).exists||(r.whatsapp&&!(await col.where('whatsapp','==',r.whatsapp).limit(1).get()).empty);
+    if(!ja){const d={modalidade:'online'};CAMPOS.forEach(c=>{if(r[c]!==undefined&&r[c]!==null)d[c]=r[c]});await col.doc(r._id).set(d)}
+    return ja}
   async function responder(id,k){const r=rows.find(x=>x._id===id),atual=r?resp(r):'',o={},F=firebase.firestore.FieldValue;
+    if(k==='online'&&atual!=='online'&&podeApagar&&r&&!(r.enviadas||{}).copiaOnline){
+      try{await copiarOnline(r);o['enviadas.copiaOnline']=F.serverTimestamp()}
+      catch(e){console.warn(e);alert('Marquei, mas não consegui copiar para a lista online: '+(e.code||e.message)+'. Entre com o Google da administração online e toque de novo.')}}
     if(atual===k)o['enviadas.'+k]=F.delete();else{o['enviadas.'+k]=F.serverTimestamp();Object.keys(RES).forEach(x=>{if(x!==k&&(r&&r.enviadas||{})[x])o['enviadas.'+x]=F.delete()})}
     try{await db.collection('interessadas').doc(id).update(o)}catch(e){console.warn(e);alert('Não consegui marcar: '+(e.code||e.message))}}
   function resposta(r){const k=resp(r),e=r.enviadas||{},d=k&&e[k]&&e[k].toDate?e[k].toDate().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
@@ -128,7 +143,8 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       (TURMA==='presencial'?'<button class="online" data-id="'+esc(r._id)+'" data-r="online" aria-pressed="'+(k==='online')+'">'+(k==='online'?'✓ ':'')+RES.online+'</button>':'')+
       '<button class="fica" data-id="'+esc(r._id)+'" data-r="fica" aria-pressed="'+(k==='fica')+'">'+(k==='fica'?'✓ ':'')+RES.fica+'</button>'+
       '<button class="retorno" data-id="'+esc(r._id)+'" data-r="retorno" aria-pressed="'+(k==='retorno')+'">'+(k==='retorno'?'✓ ':'')+RES.retorno+'</button></div>'+
-      (k?'<p class="quando">Marcado em '+(d||'agora')+'. Toque de novo no botão para desmarcar.</p>':'')+'</div>'}
+      (k?'<p class="quando">Marcado em '+(d||'agora')+'. Toque de novo no botão para desmarcar.</p>':'')+
+      (e.copiaOnline?'<p class="quando">Cadastro copiado para a lista de espera online'+(e.copiaOnline.toDate?' em '+e.copiaOnline.toDate().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')+'.</p>':(k==='online'&&!podeApagar?'<p class="quando">A cópia para a lista online é feita quando a Bia marca.</p>':''))+'</div>'}
   function btn(r,wa,tipo,txt,rot,cls){return '<a class="boas'+(cls?' '+cls:'')+'" data-id="'+esc(r._id)+'" data-t="'+tipo+'" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">'+rot+'</a>'}
   /* presencial: abriu vaga e ela entrou na turma */
   const INGRESSO='https://sociedadearcadia.com.br/online/ingresso/';
@@ -174,7 +190,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     let admin=false,conselho=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
     // conselho: e-mail Google na lista do conselho (a Bia mantém em /online/admin). Vê e baixa; não apaga.
     if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
-    podeApagar=admin;
+    podeApagar=admin;if(admin&&TURMA==='presencial')prepararOnline();
     if(!admin&&!conselho){st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
     st.innerHTML='<div class="row"><span id="cnt" class="muted"></span><button class="btn" id="dl">Baixar planilha (CSV)</button><button class="btn ghost" id="out">Sair</button></div>';
     $('out').onclick=()=>auth.signOut();$('dl').onclick=csv;
