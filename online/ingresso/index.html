@@ -130,7 +130,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 
         <fieldset class="par"><legend>Sobre você</legend>
         <label>Nome completo<input id="nome" autocomplete="name" placeholder="Seu nome completo" maxlength="120"></label>
-        <label>Como prefere ser chamada?<input id="apelido" autocomplete="nickname" maxlength="40"></label>
+        <label>Como prefere ser chamada? <small>É esse nome que aparece no site, em "Quem é você?"</small><input id="apelido" autocomplete="nickname" maxlength="30"></label>
         <div>
           <label for="dia">Data de nascimento <small>O dia e o mês entram no mural de aniversário do clube.</small></label>
           <div class="dob" style="margin-top:6px">
@@ -366,7 +366,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       if(!(ped&&ped.exists)&&!jaMembro){const nomeSite=String(r.apelido||r.nome.split(' ')[0]).slice(0,30),k=nomeSite.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
         const usado=await db.collection('turma').doc('nomes').get().then(d=>d.exists&&Array.isArray(d.data().chaves)&&d.data().chaves.includes(k)).catch(()=>false);
         if(usado){btn.disabled=false;btn.textContent='Enviar';return bad($('apelido'),'Já existe uma integrante chamada "'+nomeSite+'". Escreva outro nome, por exemplo com sobrenome ou inicial.')}}
-      if(!(ped&&ped.exists))bt.set(db.collection('pedidosAcesso').doc(eu.uid),{email:eu.email,nome:String(r.apelido||r.nome.split(' ')[0]).slice(0,30),casa:'',desejos:'',ingresso:true,em:TS});
+      if(!(ped&&ped.exists))bt.set(db.collection('pedidosAcesso').doc(eu.uid),{email:eu.email,nome:String(r.apelido||r.nome.split(' ')[0]).slice(0,30),nomeCompleto:String(r.nome||'').slice(0,120),casa:'',desejos:'',ingresso:true,em:TS});
       await bt.commit();
       $('formBox').hidden=true;$('done').classList.add('on');celebrate();scrollTo({top:0,behavior:'smooth'})}
     catch(x){console.warn(x);btn.disabled=false;btn.textContent='Enviar';err.textContent='Não foi possível enviar agora. Confira sua internet e tente de novo.'}});

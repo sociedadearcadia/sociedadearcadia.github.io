@@ -187,7 +187,7 @@
 
   /* aprovar: cria o acesso, apaga o pedido e coloca o nome na lista da turma (sprint, Hogwarts online e listas de nomes) */
   async function aprovar(uid,nome){const p=pedidosM[uid];if(!p)return;
-    const bt=db.batch();bt.set(db.collection('membros').doc(uid),{email:p.email,nome,casa:p.casa||'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+    const bt=db.batch();bt.set(db.collection('membros').doc(uid),{email:p.email,nome,...(p.nomeCompleto?{nomeCompleto:String(p.nomeCompleto).slice(0,120)}:{}),casa:p.casa||'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()});
     bt.delete(db.collection('pedidosAcesso').doc(uid));await bt.commit();
     try{const t=await db.collection('turma').doc('publico').get();const d=t.exists?t.data():{};const l=Array.isArray(d.lista)?d.lista.slice():[];
       if(!l.some(x=>(typeof x==='string'?x:x&&x.nome)===nome)){l.push({nome,casa:p.casa||''});

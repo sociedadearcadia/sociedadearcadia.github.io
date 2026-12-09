@@ -122,7 +122,7 @@
     if(publico===null)return toast('Espere carregar e tente de novo');
     publico.meet=null;await publicar(v);toast(v?'Link do Meet salvo':'Link do Meet apagado')};
   function desenhar(){
-    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b><small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+' · '+link(p.desejos)+'</small></span>'+
+    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b>'+(p.nomeCompleto?'<small>'+esc(p.nomeCompleto)+'</small>':'')+'<small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+' · '+link(p.desejos)+'</small></span>'+
       '<button type="button" class="no" data-recusar="'+esc(p._id)+'">Recusar</button><button type="button" class="ok" data-aprovar="'+esc(p._id)+'">Aprovar</button></li>').join('')
       :'<li><span class="tx"><small>Nenhum pedido agora.</small></span></li>';
     const q=$('busca').value.trim().toLowerCase();
@@ -133,7 +133,7 @@
       '<label class="campo">Casa de Hogwarts<select id="edC"><option value="">Ainda não sabe</option>'+Object.entries(CASAS).map(([k,n])=>'<option value="'+k+'"'+(m.casa===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
       '<label class="campo">Lista de desejos (Amazon ou Mercado Livre)<input id="edD" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="400" value="'+esc(m.desejos||'')+'"></label>'+
       '<div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="no" data-cancelar="1">Cancelar</button><button type="button" class="ok" data-salvar="'+esc(m._id)+'">Salvar</button></div></li>'
-      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b><small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+' · '+link(m.desejos)+'</small></span>'+
+      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b>'+(m.nomeCompleto?'<small>'+esc(m.nomeCompleto)+'</small>':'')+'<small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+' · '+link(m.desejos)+'</small></span>'+
       '<button type="button" class="ed" data-editar="'+esc(m._id)+'">Editar</button><button type="button" class="no" data-remover="'+esc(m._id)+'">Remover</button></li>').join('')
       :'<li><span class="tx"><small>'+(membros.length?'Ninguém com esse nome.':'Ninguém aprovada ainda.')+'</small></span></li>'}
   /* nomes iguais confundem as listas "Quem é você?": não deixa aprovar nem salvar um nome que outra integrante já usa */
@@ -152,7 +152,7 @@
       let nomeAp=String(p.nome||'').trim().replace(/\s+/g,' ').slice(0,30);
       while(nomeUsado(nomeAp,p._id)){const n=prompt('Já existe uma integrante chamada '+nomeAp+'. Escreva outro nome para '+(p.email||'esta pessoa')+' (ex.: com sobrenome ou inicial):',nomeAp);if(n===null)return;nomeAp=n.trim().replace(/\s+/g,' ').slice(0,30);if(nomeAp.length<2)return toast('Escreva o nome')}
       p.nome=nomeAp;b.disabled=true;
-      try{const bt=db.batch();bt.set(db.collection('membros').doc(p._id),{email:p.email,nome:String(p.nome||'').slice(0,30),casa:CASAS[p.casa]?p.casa:'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:FV.serverTimestamp()});
+      try{const bt=db.batch();bt.set(db.collection('membros').doc(p._id),{email:p.email,nome:String(p.nome||'').slice(0,30),...(p.nomeCompleto?{nomeCompleto:String(p.nomeCompleto).slice(0,120)}:{}),casa:CASAS[p.casa]?p.casa:'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:FV.serverTimestamp()});
         bt.delete(db.collection('pedidosAcesso').doc(p._id));await bt.commit();toast((p.nome||p.email)+' aprovada')}
       catch(e){b.disabled=false;toast('Não deu para aprovar: '+e.code)}}
     else if(b.dataset.recusar){const p=pedidos.find(x=>x._id===b.dataset.recusar);if(!p||!confirm('Recusar o pedido de '+(p.nome||p.email)+'?'))return;
