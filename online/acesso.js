@@ -106,14 +106,19 @@
      aparelho (online/sprint/config.js); se ela mudou, a página abre de novo uma vez para mostrar os nomes novos. */
   function turma(eu){
     return db.collection('turma').doc('publico').get().then(function(d){
-      var v=d.exists?d.data():{},nomes=(v.lista||[]).map(function(x){return x&&x.nome}).filter(Boolean),meet=v.meet||'';
+      var v=d.exists?d.data():{},nomes=(v.lista||[]).map(function(x){return typeof x==='string'?x:x&&x.nome}).filter(Boolean),meet=v.meet||'';
+      /* o próprio nome entra sempre na lista deste aparelho, mesmo se a lista da turma ainda não foi atualizada */
+      var sl=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')};
+      if(eu&&eu.nome&&!nomes.some(function(n){return sl(n)===sl(eu.nome)}))nomes.push(String(eu.nome).slice(0,30));
+      if(window.ARCADIA_CONFIG&&nomes.length)window.ARCADIA_CONFIG.membros=nomes.slice();
       var antes=(ls('nomes')||'')+'|'+(ls('meet')||''),depois=JSON.stringify(nomes)+'|'+meet;
       ls('nomes',JSON.stringify(nomes));ls('meet',meet);
       /* cada conta só registra no próprio nome (trava nas regras): as páginas já abrem com ele escolhido */
       if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me;try{me=JSON.parse(ls('me')||'null')}catch(e){}
         me=me&&typeof me==='object'?me:{};me.name=n;ls('me',JSON.stringify(me));ls('aprovada',JSON.stringify(n));
         ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){ls(k,JSON.stringify(n))})}
-      if(antes!==depois){var k='arcadiaOnline:recarregou';try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();return new Promise(function(){})}}catch(e){}}
+      /* a lista mudou: abre a página de novo uma vez para cada lista nova (antes era só uma vez por sessão, e quem entrava depois ficava de fora) */
+      if(antes!==depois){var k='arcadiaOnline:recarregou';try{if(sessionStorage.getItem(k)!==depois){sessionStorage.setItem(k,depois);location.reload();return new Promise(function(){})}}catch(e){}}
     }).catch(function(e){console.warn('turma',e)})}
 
   function verificar(u){
