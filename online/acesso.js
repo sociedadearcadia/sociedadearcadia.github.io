@@ -99,8 +99,12 @@
     box.querySelector('#aaP').onclick=function(){var nome=box.querySelector('#aaN').value.trim().replace(/\s+/g,' ').slice(0,30);
       if(nome.length<2)return erro('Escreva seu nome.');if(casa===null)return erro('Escolha sua casa de Hogwarts (ou "Ainda não sei").');this.disabled=true;var b=this;
       var des=box.querySelector('#aaD').value.trim().slice(0,400);
-      db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:casa,desejos:des,em:firebase.firestore.FieldValue.serverTimestamp()})
-        .then(function(){aguardando(u,{nome:nome})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
+      /* nome repetido não entra: se outra integrante já usa esse nome, pede outro */
+      var chave=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      db.collection('turma').doc('nomes').get().then(function(d){var l=d.exists&&Array.isArray(d.data().chaves)?d.data().chaves:[];return l.indexOf(chave)>=0},function(){return false}).then(function(usado){
+      if(usado){b.disabled=false;var i=box.querySelector('#aaN');i.focus();return erro('Já existe uma integrante com o nome "'+nome+'". Escolha outro nome, por exemplo com sobrenome ou inicial.')}
+      return db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:casa,desejos:des,em:firebase.firestore.FieldValue.serverTimestamp()})
+        .then(function(){aguardando(u,{nome:nome})})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
 
   /* nomes das integrantes e link do Meet: a administração mantém em turma/publico. O sprint lê a lista guardada no
      aparelho (online/sprint/config.js); se ela mudou, a página abre de novo uma vez para mostrar os nomes novos. */

@@ -361,6 +361,11 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       const bt=db.batch();bt.set(db.collection('ingressos').doc(eu.uid),r);
       /* o formulário já vale como pedido de acesso (a administração aprova uma vez só) */
       const ped=await db.collection('pedidosAcesso').doc(eu.uid).get().catch(()=>null);
+      const jaMembro=await db.collection('membros').doc(eu.uid).get().then(d=>d.exists).catch(()=>false);
+      /* nome repetido não entra: se outra integrante já usa esse nome, pede outro */
+      if(!(ped&&ped.exists)&&!jaMembro){const nomeSite=String(r.apelido||r.nome.split(' ')[0]).slice(0,30),k=nomeSite.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+        const usado=await db.collection('turma').doc('nomes').get().then(d=>d.exists&&Array.isArray(d.data().chaves)&&d.data().chaves.includes(k)).catch(()=>false);
+        if(usado){btn.disabled=false;btn.textContent='Enviar';return bad($('apelido'),'Já existe uma integrante chamada "'+nomeSite+'". Escreva outro nome, por exemplo com sobrenome ou inicial.')}}
       if(!(ped&&ped.exists))bt.set(db.collection('pedidosAcesso').doc(eu.uid),{email:eu.email,nome:String(r.apelido||r.nome.split(' ')[0]).slice(0,30),casa:'',desejos:'',ingresso:true,em:TS});
       await bt.commit();
       $('formBox').hidden=true;$('done').classList.add('on');celebrate();scrollTo({top:0,behavior:'smooth'})}
