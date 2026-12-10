@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Títulos Fora da Estante · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="apple-touch-icon" href="/app-icone-apple.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arcádia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="titulos.css">
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <a class="back" href="/integrantes/">← Área das integrantes</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <h1>Títulos Fora da Estante</h1>
+      <p class="tfe-ed">Edição 2026</p>
+    </div>
+  </section>
+  <section class="panel" id="box"><p class="muted" style="margin:0;text-align:center">Carregando…</p></section>
+  <section class="panel" id="colP" hidden>
+    <p class="lbl" style="text-align:center">Nossa Coleção — Edição 2026</p>
+    <div class="colecao" id="col"></div>
+    <div class="estante-fim" aria-hidden="true"></div>
+  </section>
+  <p class="foot"><a href="/integrantes/">Área das integrantes</a></p>
+</main>
+<div class="palco" id="palco" hidden role="dialog" aria-modal="true" aria-label="Título revelado"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/config.js"></script>
+<script src="/acesso.js"></script>
+<script src="/sprint/config.js"></script>
+<script src="dados.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  const T=window.TITULOS,F=window.TFE,{esc,chave}=F,N=T.length;
+  const box=$('box');
+  let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+
+  /* Firebase (o login individual de /acesso.js libera a página só para integrantes aprovadas do presencial) */
+  const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  let db,uid;
+  try{
+    const FB='10.12.2';
+    await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-app-compat.js`);
+    await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-auth-compat.js`);
+    await load(`https://www.gstatic.com/firebasejs/${FB}/firebase-firestore-compat.js`);
+    if(!firebase.apps.length)firebase.initializeApp(window.ARCADIA_FIREBASE);
+    const u=await new Promise(ok=>{const off=firebase.auth().onAuthStateChanged(x=>{off();ok(x)})});
+    if(!u)throw new Error('sem login');
+    uid=u.uid;db=firebase.firestore();
+  }catch(e){console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Sem conexão agora. Verifique a internet e recarregue a página.</p>';return}
+  const FV=firebase.firestore.FieldValue;
+
+  /* nome da conta (o mesmo das outras páginas) */
+  let eu='';
+  try{const m=await db.collection('membros').doc(uid).get();eu=m.exists?String(m.data().nome||''):''}catch(e){console.warn(e)}
+  if(!eu){try{eu=JSON.parse(localStorage.getItem('arcadia:aprovada')||'""')}catch(e){}}
+
+  /* ---------- estado ---------- */
+  let cfg=null,carregou=false,votei=null,checouVoto=false;
+  const LSK='arcadia:titulos:'+uid;
+  let r=(()=>{try{return JSON.parse(localStorage.getItem(LSK))||null}catch(e){return null}})()||{votos:{},proprio:'',passo:-1};
+  let tela='intro';   /* intro | etapa | extra | revisao */
+  let passo=0,busca='';
+  try{const d=await db.collection('titulosRascunho').doc(uid).get();
+    if(d.exists){const x=d.data();if(!r.em||(x.em&&x.em>r.em))r={votos:x.votos||{},proprio:x.proprio||'',passo:x.passo==null?-1:x.passo,em:x.em||0}}}catch(e){}
+  try{const v=await db.collection('titulosVotos').doc(uid).get();if(v.exists)votei=v.data()}catch(e){console.warn(e)}
+  checouVoto=true;
+
+  let st=null;
+  function salvar(){r.em=Date.now();try{localStorage.setItem(LSK,JSON.stringify(r))}catch(e){}
+    const s=$('salvo');if(s)s.textContent='Progresso salvo neste aparelho';
+    clearTimeout(st);st=setTimeout(()=>{db.collection('titulosRascunho').doc(uid).set({votos:r.votos,proprio:r.proprio||'',passo:r.passo,em:r.em})
+      .then(()=>{const s=$('salvo');if(s)s.textContent='Progresso salvo'}).catch(e=>console.warn(e))},1200)}
+
+  /* candidatas: as elegíveis escolhidas pela administração, em ordem alfabética, sem o próprio nome */
+  const candidatas=()=>F.ordenar(((cfg&&cfg.candidatas)||[]).filter(n=>chave(n)!==chave(eu)));
+  const valido=n=>!!n&&candidatas().includes(n);
+
+  db.collection('titulosConfig').doc('geral').onSnapshot(s=>{cfg=s.exists?s.data():null;carregou=true;render()},
+    e=>{console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Não foi possível abrir agora. Tente recarregar a página.</p>'});
+
+  /* ---------- telas ---------- */
+  const INTRO='<div class="tfe-intro"><p>Entre tantos títulos que lemos durante o ano, chegou a hora de cada leitora receber o seu.</p>'+
+    '<p>Ao longo das nossas leituras e conversas, fomos conhecendo as peculiaridades, os gostos e as personalidades de cada arcadiana.</p>'+
+    '<p><b>Desta vez, os livros somos nós!</b></p>'+
+    '<p>Cada título desta coleção representa um jeito diferente de viver a leitura e fazer parte do clube. Sua missão é escolher a integrante que, na sua opinião, melhor representa cada um deles.</p>'+
+    '<p>Considere as conversas nos grupos, as leituras coletivas, os sprints, os encontros e as experiências compartilhadas ao longo do ano.</p>'+
+    '<p>Não é necessário conhecer pessoalmente todas as integrantes para participar. Caso não saiba em quem votar em determinada categoria, você poderá selecionar a opção correspondente.</p>'+
+    '<p>Não estamos elegendo as melhores leitoras, mas celebrando os diferentes jeitos de fazer parte da nossa história.</p>'+
+    '<div class="sigilo"><p><b>Sua votação é sigilosa entre as integrantes!</b></p><p>Suas escolhas não serão compartilhadas com as demais participantes. Os votos serão utilizados exclusivamente para a apuração administrativa da dinâmica. Vote com tranquilidade e escolha quem, na sua opinião, melhor representa cada título.</p></div>'+
+    '<p style="margin-top:12px">Os resultados serão revelados durante nosso encontro de Natal, no dia 12 de dezembro.</p></div>';
+
+  function render(){
+    if(!carregou||!checouVoto)return;
+    const est=(cfg&&cfg.estado)||'preparo';
+    if(est==='encerrada')return cerimonia();
+    $('colP').hidden=true;
+    if(est!=='aberta'){
+      box.innerHTML=INTRO+'<div class="sigilo" style="text-align:center"><p style="margin:0">A votação ainda não está aberta. Assim que a administração abrir, é só voltar a esta página.</p></div>';return}
+    if(votei)return enviado();
+    if(tela==='etapa')return etapa();
+    if(tela==='extra')return extra();
+    if(tela==='revisao')return revisao();
+    const feitos=T.filter(t=>t.id in r.votos).length;
+    box.innerHTML=INTRO+'<button class="btn wide" type="button" id="comecar" style="margin-top:16px">'+(r.passo>=0&&feitos?'Continuar de onde parei':'Começar a votação')+'</button>'+
+      (r.passo>=0&&feitos?'<p class="salvo">Você já respondeu '+feitos+' de '+N+' categorias.</p>':'');
+    $('comecar').onclick=()=>{if(r.passo>=N){tela=r.passo>N?'revisao':'extra'}else{passo=Math.max(0,r.passo);tela='etapa'}busca='';render();window.scrollTo({top:0,behavior:'smooth'})}}
+
+  function ir(t,p){tela=t;if(p!=null)passo=p;busca='';r.passo=t==='etapa'?passo:(t==='extra'?N:N+1);salvar();render();box.scrollIntoView({behavior:'smooth',block:'start'})}
+
+  function etapa(){
+    const t=T[passo],v=r.votos[t.id];
+    const lista=candidatas();
+    box.innerHTML='<div class="etapa"><div class="etapa-topo"><p class="lbl">Categoria '+(passo+1)+' de '+N+'</p><span class="muted small">Nº '+t.id+'</span></div>'+
+      '<div class="prog" aria-hidden="true"><i style="width:'+((passo+1)/N*100)+'%"></i></div>'+
+      F.img(t)+'<h2>'+esc(t.titulo)+'</h2><div class="desc">'+F.paragrafos(t.descricao)+'</div>'+
+      '<div class="votar"><b>Em quem votar</b>'+esc(t.votar)+'</div>'+
+      '<input type="text" class="busca" id="busca" placeholder="Procurar integrante" autocomplete="off" aria-label="Procurar integrante" value="'+esc(busca)+'">'+
+      '<ul class="nomes" id="nomes" role="radiogroup" aria-label="Integrantes">'+lista.map(n=>'<li data-k="'+esc(chave(n))+'"><label><input type="radio" name="v" value="'+esc(n)+'"'+(v===n?' checked':'')+'>'+esc(n)+'</label></li>').join('')+'</ul>'+
+      '<div class="naosei"><label><input type="radio" name="v" value=""'+(v===''?' checked':'')+'>Não sei indicar nesta categoria</label></div>'+
+      '<div class="nav"><button class="btn ghost" type="button" id="ant">Anterior</button><button class="btn" type="button" id="prox">'+(passo<N-1?'Próxima categoria':'Continuar')+'</button></div>'+
+      '<p class="salvo" id="salvo"></p></div>';
+    const filtrar=()=>{const q=chave(busca);box.querySelectorAll('#nomes li').forEach(li=>li.hidden=!!q&&!li.dataset.k.includes(q))};filtrar();
+    $('busca').oninput=e=>{busca=e.target.value;filtrar()};
+    box.querySelectorAll('input[name=v]').forEach(i=>i.onchange=()=>{r.votos[t.id]=i.value;salvar()});
+    $('ant').onclick=()=>passo>0?ir('etapa',passo-1):(tela='intro',render());
+    $('prox').onclick=()=>passo<N-1?ir('etapa',passo+1):ir('extra')}
+
+  function extra(){
+    box.innerHTML='<div class="etapa"><p class="lbl">Pergunta complementar (opcional)</p>'+
+      '<h2 style="text-align:left;font-style:normal;font-size:21px;margin-top:8px">Se você pudesse escolher um dos títulos desta coleção para representar sua própria personalidade, qual seria?</h2>'+
+      '<p class="muted small">Esta resposta não conta como voto. Ela ajuda a administração e poderá ser considerada na definição final dos títulos.</p>'+
+      '<label class="extra">Seu título<select id="proprio"><option value="">Prefiro não responder</option>'+T.map(t=>'<option value="'+t.id+'"'+(r.proprio===t.id?' selected':'')+'>'+t.id+'. '+esc(t.titulo)+'</option>').join('')+'</select></label>'+
+      '<div class="nav"><button class="btn ghost" type="button" id="ant">Anterior</button><button class="btn" type="button" id="prox">Revisar minhas escolhas</button></div><p class="salvo" id="salvo"></p></div>';
+    $('proprio').onchange=e=>{r.proprio=e.target.value;salvar()};
+    $('ant').onclick=()=>ir('etapa',N-1);$('prox').onclick=()=>ir('revisao')}
+
+  function revisao(){
+    const nv=T.filter(t=>valido(r.votos[t.id])).length;
+    box.innerHTML='<p class="lbl">Revisão</p><h2>Suas escolhas</h2><p class="muted small" style="margin-top:-6px">Toque numa categoria para mudar. '+nv+' de '+N+' com indicação.</p>'+
+      '<ul class="revisao">'+T.map((t,i)=>{const v=r.votos[t.id];return '<li><button type="button" data-i="'+i+'">'+F.img(t)+'<span class="t"><small>'+t.id+'. '+esc(t.titulo)+'</small><b>'+(valido(v)?esc(v):'<span class="muted">Não sei indicar</span>')+'</b></span><span class="ed">Mudar</span></button></li>'}).join('')+'</ul>'+
+      '<div class="sigilo"><p style="margin:0">Seu título: <b>'+(r.proprio&&F.porId(r.proprio)?esc(F.porId(r.proprio).titulo):'Prefiro não responder')+'</b> <button type="button" class="btn ghost" id="mudaP" style="padding:4px 10px;font-size:13px;margin-left:4px">Mudar</button></p></div>'+
+      '<button class="btn wide" type="button" id="enviar" style="margin-top:16px">Finalizar votação</button>';
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>ir('etapa',+b.dataset.i));
+    $('mudaP').onclick=()=>ir('extra');
+    $('enviar').onclick=enviar}
+
+  async function enviar(){
+    if(!eu){toast('Não encontrei o seu nome na conta. Fale com a administração.');return}
+    if(!confirm('Deseja finalizar sua votação? Após o envio, suas escolhas não poderão ser alteradas.'))return;
+    const b=$('enviar');b.disabled=true;
+    const votos={};T.forEach(t=>{const v=r.votos[t.id];votos[t.id]=valido(v)?v:''});
+    const proprio=r.proprio&&F.porId(r.proprio)?r.proprio:'';
+    try{await db.collection('titulosVotos').doc(uid).set({nome:eu,votos,proprio,em:FV.serverTimestamp()});
+      votei={nome:eu};try{localStorage.removeItem(LSK)}catch(e){}
+      db.collection('titulosRascunho').doc(uid).delete().catch(()=>{});
+      render();window.scrollTo({top:0,behavior:'smooth'})}
+    catch(e){console.warn(e);b.disabled=false;
+      if(e.code==='permission-denied'){
+        const ja=await db.collection('titulosVotos').doc(uid).get().then(d=>d.exists).catch(()=>false);
+        if(ja){votei={nome:eu};render();return}
+        toast('Não foi possível enviar. A votação pode ter sido encerrada.')}
+      else toast('Não foi possível enviar. Confira a internet e tente de novo.')}}
+
+  function enviado(){
+    box.innerHTML='<div class="msg"><h2>Seu capítulo está escrito!</h2><p><b>Sua votação foi registrada com sucesso.</b></p>'+
+      '<p>Os títulos da nossa coleção serão revelados durante o encontro de Natal da Sociedade Arcádia, no dia 12 de dezembro.</p>'+
+      '<p>Entre tantos livros e histórias compartilhados, chegou a hora de descobrirmos quais títulos melhor representam cada uma de nós.</p></div>'}
+
+  /* ---------- cerimônia ---------- */
+  let revelados=[],ouvindo=false,primeira=true,conhecidos=new Set(),fila=[];
+  function cerimonia(){
+    if(!ouvindo){ouvindo=true;
+      db.collection('titulosRevelados').onSnapshot(s=>{
+        revelados=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+        const novos=revelados.filter(x=>!conhecidos.has(x._id));revelados.forEach(x=>conhecidos.add(x._id));
+        /* quem está com a página aberta vê o livro abrir; várias de uma vez (revelar todos) vão direto para a coleção */
+        if(!primeira&&novos.length&&novos.length<=2)novos.forEach(x=>fila.push(x));
+        primeira=false;desenharCerimonia();proximo()},
+        e=>{console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Não foi possível abrir agora. Tente recarregar a página.</p>'})}
+    desenharCerimonia()}
+  function desenharCerimonia(){
+    if(primeira)return;
+    if(cfg&&cfg.concluida&&revelados.length){
+      box.innerHTML='<div class="msg"><h2>Nossa coleção está completa!</h2><p>Durante o ano, compartilhamos inúmeras histórias. Hoje, cada uma de nós recebeu um título para chamar de seu.</p>'+
+        '<p>Diferentes personalidades, diferentes capítulos e o mesmo amor pelos livros.</p><p class="tfe-ed" style="margin-top:14px">Títulos Fora da Estante — Edição 2026</p><p class="lbl" style="margin-top:6px">Sociedade Arcádia</p></div>'}
+    else if(!revelados.length){
+      box.innerHTML='<div class="msg"><h2>Nossa coleção está prestes a ser revelada!</h2><p>A votação foi encerrada e os títulos da nossa coleção estão sendo definidos.</p>'+
+        '<p>Acompanhe por aqui a revelação durante o encontro de Natal da Sociedade Arcádia.</p>'+(cfg&&cfg.cerimonia?'<p class="muted small">A cerimônia começou. Deixe esta página aberta: cada título aparece aqui sozinho.</p>':'')+'</div>'}
+    else{
+      box.innerHTML='<div class="msg"><h2>A coleção está sendo revelada</h2><p>Deixe esta página aberta: cada novo título aparece aqui sozinho. Toque numa capa para ler de novo.</p></div>'}
+    $('colP').hidden=!revelados.length;
+    $('col').innerHTML=revelados.map(x=>{const t=F.porId(x._id)||{id:x._id,titulo:x.titulo};return '<button type="button" data-id="'+esc(x._id)+'">'+F.img(t)+'<span class="nome">'+esc(x.ganhadora)+'</span><span class="tit">'+esc(t.titulo)+'</span></button>'}).join('');
+    $('col').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const x=revelados.find(y=>y._id===b.dataset.id);if(x)mostrar(x,false)})}
+
+  let mostrando=false;
+  function proximo(){if(mostrando||!fila.length)return;mostrar(fila.shift(),true)}
+  function mostrar(x,animar){
+    const t=F.porId(x._id)||{id:x._id,titulo:x.titulo,descricao:x.descricao||''};
+    mostrando=true;const p=$('palco');
+    p.innerHTML='<div class="cx"><div class="livro'+(animar?'':' estatico aberto')+'" id="livro">'+
+      '<div class="miolo"><p class="lb">Título conquistado</p><h3>'+esc(t.titulo)+'</h3><div class="fio"></div><p class="quem">'+esc(x.ganhadora)+'</p><div class="d">'+F.paragrafos(t.descricao)+'</div></div>'+
+      '<div class="frente">'+F.img(t)+'<div class="verso"></div></div></div>'+
+      '<button class="btn fechar" type="button" id="fechar">'+(animar?'Ver a coleção':'Fechar')+'</button></div>';
+    p.hidden=false;requestAnimationFrame(()=>p.classList.add('on'));
+    if(animar)setTimeout(()=>$('livro').classList.add('aberto'),900);
+    const fechar=()=>{p.classList.remove('on');setTimeout(()=>{p.hidden=true;p.innerHTML='';mostrando=false;proximo()},450)};
+    $('fechar').onclick=fechar;p.onclick=e=>{if(e.target===p)fechar()}}
+})();
+</script>
+<script src="/uso.js" defer></script>
+</body>
+</html>

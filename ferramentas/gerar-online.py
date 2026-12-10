@@ -23,7 +23,7 @@ PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ide
           'codigo', 'bingo', 'arcadiana', 'redes', 'artes', 'mensagem', 'guia', 'limpeza', 'hogwarts', 'ingresso', 'jogos', 'lcs', 'meus-dados']
 # pastas novas que outras páginas criarem entram sozinhas se estiverem listadas em integrantes/index.html
 # pastas que o online NÃO tem 
-FORA = {'sprint', 'cadastro'}  # cadastro: temporário, só presencial
+FORA = {'sprint', 'cadastro', 'titulos'}  # cadastro e titulos: temporários, só presencial
 # arquivos de online/ feitos à mão (não são apagados nem gerados)
 PROPRIOS = {'config.js', 'sprint/config.js', 'LEIA-ME.md', 'acesso.js', 'admin/acesso/index.html'}
 TEXTO = ('.html', '.js', '.css', '.json', '.webmanifest', '.txt', '.md')
