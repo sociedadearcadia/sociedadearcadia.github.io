@@ -129,7 +129,7 @@ legend{font-family:"EB Garamond",Georgia,serif;text-transform:uppercase;letter-s
       <p class="muted" id="vAte" style="margin:0"></p>
       <div class="duas" style="margin-top:16px">
         <div><p class="lbl" style="margin:0">Na visita você pode</p>
-          <ul class="lista"><li>Usar o timer do sprint de leitura, sozinha</li><li>Montar artes do clube para os seus stories</li><li>Testar como funciona a sugestão de livros</li><li>Responder o questionário de apresentação</li><li>Ver a agenda e a estrutura do mês</li><li>Explorar a área de integrantes</li></ul></div>
+          <ul class="lista"><li>Usar o timer do sprint, sozinha, e marcar quanto já leu</li><li>Escrever no diário de leitura e montar a lista de desejos</li><li>Jogar o bingo literário e montar artes para os stories</li><li>Testar como funciona a sugestão de livros</li><li>Responder o questionário de apresentação</li><li>Ver a agenda e a estrutura do mês</li><li>Explorar a área de integrantes</li></ul></div>
         <div><p class="lbl" style="margin:0">Só quem assina tem</p>
           <ul class="lista fora"><li>Grupo no WhatsApp com a turma</li><li>Encontro mensal ao vivo</li><li>Votação do livro, sprint coletivo e ranking, quiz, bingo e sorteio</li><li>Acesso completo à área de integrantes</li></ul></div>
       </div>
@@ -143,9 +143,13 @@ legend{font-family:"EB Garamond",Georgia,serif;text-transform:uppercase;letter-s
       <p class="muted" style="margin:0 0 14px">Estas funcionam de verdade. O que você fizer fica salvo neste aparelho.</p>
       <div class="paginas">
         <a class="ferr" href="/visita/sprint/"><span class="ic" aria-hidden="true" data-ic="ampulheta"></span><span class="tx"><b>Sprint de leitura</b><small>Cronômetro com rodadas de leitura e prosa, alarmes, música, perguntas para pensar no livro, seu histórico e a imagem pronta para os stories</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/leitura/"><span class="ic" aria-hidden="true" data-ic="livro"></span><span class="tx"><b>Minha leitura</b><small>Marque quanto já leu do livro atual e baixe a imagem para os stories</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/diario/"><span class="ic" aria-hidden="true" data-ic="pena"></span><span class="tx"><b>Diário de leitura</b><small>Anotações, frases que marcaram e teorias de cada livro</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/bingo/"><span class="ic" aria-hidden="true" data-ic="cartela"></span><span class="tx"><b>Bingo literário</b><small>A cartela de 2027 com 25 desafios de leitura para ir marcando</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/desejos/"><span class="ic" aria-hidden="true" data-ic="presente"></span><span class="tx"><b>Minha lista de desejos</b><small>Os livros que você quer ganhar</small></span><span class="seta" aria-hidden="true">›</span></a>
         <a class="ferr" href="/visita/artes/"><span class="ic" aria-hidden="true" data-ic="moldura"></span><span class="tx"><b>Montar arte para os stories</b><small>Escolha o modelo e o fundo do clube, coloque as capas dos seus livros e baixe a arte pronta</small></span><span class="seta" aria-hidden="true">›</span></a>
       </div>
-      <p class="muted small" style="margin:12px 0 0">Ranking, sprint coletivo com a turma e chat ficam para quem assina.</p>
+      <p class="muted small" style="margin:12px 0 0">Ranking, sprint coletivo, chat e os pontos do bingo ficam para quem assina.</p>
     </section>
 
     <section class="panel" id="sugestao">
@@ -284,7 +288,7 @@ legend{font-family:"EB Garamond",Georgia,serif;text-transform:uppercase;letter-s
     {id:'votacao',ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',tx:'Os 3 livros sorteados ficam abertos para votação por alguns dias. Cada integrante vota uma vez.',so:1},
     {id:'sprint',ic:'ampulheta',n:'Sprint de leitura',d:'Ler junto, com cronômetro e ranking',tx:'Na turma, o sprint tem sala coletiva para ler junto, chat e ranking de minutos lidos. O timer sozinha você já pode usar agora, no começo da visita.',so:1},
     {id:'quiz',ic:'pergunta',n:'Quiz ao vivo',d:'Perguntas sobre o livro no encontro',tx:'A pergunta aparece na tela do encontro e cada uma responde pelo celular. Quem acerta mais rápido ganha mais pontos.',so:1},
-    {id:'bingo',ic:'cartela',n:'Bingo literário',d:'Cartela de desafios de leitura',tx:'Cada integrante tem uma cartela de desafios de leitura e manda a prova quando cumpre um.',so:1},
+    {id:'bingo',ic:'cartela',n:'Bingo literário',d:'Cartela de desafios de leitura',tx:'Na turma, cada desafio cumprido vai com a prova para a administração conferir e vale ponto e prêmio. A cartela você já pode marcar agora, no começo da visita.',so:1},
     {id:'cartas',ic:'lacre',n:'Cartas Seladas',d:'Teorias lacradas até o dia marcado',tx:'Antes de terminar o livro, cada uma escreve uma teoria e lacra a carta. Todas abrem juntas no dia combinado.',so:1},
     {id:'arcadiana',ic:'coroa',n:'Arcadiana do Ano',d:'Ranking de pontos do ano',tx:'O ranking anual do clube, com pontos por livros terminados, presença nos encontros e atividades.',so:1}];
   const ic=k=>window.ARC_ICONE?ARC_ICONE(k):'✦';
@@ -341,6 +345,7 @@ legend{font-family:"EB Garamond",Georgia,serif;text-transform:uppercase;letter-s
     $('vAte').textContent='Sua visita fica aberta até '+dataHora(inicio+DUR)+'.'+(podeSalvar?'':' Neste aparelho os testes não ficam salvos.');
     if(Date.now()>=inicio+DUR){mostra('fim');return}
     mostra('vis');tic();clearInterval(timer);timer=setInterval(tic,30000);
+    if(location.hash==='#assinar')abrirAssinar();
     if(eu){desenhaSug();const p=eu.perfil||{};
       ['generos','ritmo','abandona','formato','origem'].forEach(k=>marca(k,[].concat(p[k]||[])));
       $('qFav').value=p.favoritos||'';$('qCinco').value=p.cinco||'';$('qValer').value=p.valer||'';

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="/visita/guarda.js"></script>
+<title>Minha lista de desejos · Visita · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="/visita/visita.css">
+<style>
+
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<main class="wrap">
+  <a class="back" href="/visita/#usar">← Voltar à visita</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <p class="lbl">Presentes</p>
+      <h1>Minha lista de desejos</h1>
+    </div>
+    <p class="muted" style="text-align:center;margin:12px 0 0">Os livros que você sonha em ter na estante. Na turma, se você for sorteada, o prêmio sai daqui.</p>
+    <p class="vfaixa">Na visita, tudo fica salvo só neste aparelho. Quem assina guarda na conta e abre em qualquer celular.</p>
+  </section>
+  <section class="panel">
+    <p class="lbl">Adicionar livro</p>
+    <form class="form" id="f" autocomplete="off">
+      <label>Livro<input type="text" id="dT" maxlength="120" placeholder="Nome do livro"></label>
+      <label>Autora ou autor<input type="text" id="dA" maxlength="120"></label>
+      <label>Edição preferida <small>Opcional: capa dura, edição especial, box...</small><input type="text" id="dE" maxlength="120"></label>
+      <button class="btn wide" type="submit">Pôr na lista</button>
+    </form>
+  </section>
+  <section class="panel">
+    <p class="lbl">Minha lista <span id="cont"></span></p>
+    <ul class="itens" id="lista"></ul>
+  </section>
+  <section class="panel assine">
+    <p>Gostou? Na turma online isso fica guardado na sua conta, junto com o clube inteiro. 💜</p>
+    <a class="btn" href="/visita/#assinar" style="text-decoration:none">Quero assinar</a>
+  </section>
+  <p class="foot"><a href="/visita/#usar">Voltar à visita</a></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/visita/local.js"></script>
+<script>
+(function(){const V=VLOCAL,$=id=>document.getElementById(id);let l=V.get('desejos',[]);
+  function desenha(){$('cont').textContent=l.length?'· '+l.length:'';
+    $('lista').innerHTML=l.length?l.map((x,i)=>'<li class="item" data-i="'+i+'"><div class="q"><span><b>'+(i+1)+'.</b> '+V.esc(x.a||'')+'</span>'+(x.e?'<span>'+V.esc(x.e)+'</span>':'')+'</div><p style="font:500 16px var(--display)">'+V.esc(x.t)+'</p><div class="acoes">'+(i?'<button type="button" data-up>Subir</button>':'')+'<button type="button" data-del>Tirar</button></div></li>').join(''):'<li class="muted small">Sua lista está vazia. Comece pelo livro que você mais quer.</li>'}
+  $('f').onsubmit=e=>{e.preventDefault();const t=$('dT').value.trim();if(!t){V.toast('Escreva o nome do livro.');return}
+    l.push({t:t.slice(0,120),a:$('dA').value.trim().slice(0,120),e:$('dE').value.trim().slice(0,120)});V.set('desejos',l);$('f').reset();V.toast('Na lista ✨');desenha()};
+  $('lista').onclick=e=>{const li=e.target.closest('[data-i]');if(!li)return;const i=+li.dataset.i;
+    if(e.target.closest('[data-up]')){[l[i-1],l[i]]=[l[i],l[i-1]]}
+    else if(e.target.closest('[data-del]'))l.splice(i,1);else return;V.set('desejos',l);desenha()};
+  desenha()})();
+</script>
+</body>
+</html>
