@@ -415,7 +415,7 @@ html{scroll-behavior:smooth}
   <div class="blk cta-blk" id="f2" style="top:calc(1040 / 1920 * 100%)"><p class="lbl">Escolha a sua turma</p>
     <div class="par"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte<small>turma online</small></a><a class="btn visita" href="visita/">Fazer uma visita<small>grátis, por 3 dias</small></a></div><div class="duo"><a class="btn primary" href="lista-de-espera/?m=presencial">Entrar na lista de espera (presencial)</a></div></div>
 
-  <button class="skip" id="skip" type="button">Pular</button>
+  <button class="skip" id="skip" type="button" hidden>Pular</button>
   <a class="scroll" href="#sobre">Conheça o clube<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
 </section>
 
@@ -630,7 +630,7 @@ html{scroll-behavior:smooth}
   function frame(now){
     /* abertura já terminou e saiu da tela: não mexe em nada até voltar */
     if(done&&scrollY>innerHeight*1.2){if(!calm)requestAnimationFrame(frame);return}
-    if(start===null)start=now;if(!done)t=Math.min(34,(now-start)/1000);
+    if(start===null)start=now;/* a turma online já começou: a abertura pula o envelope e vai direto para o logo e os botões (Bia, 10/12/2026) */if(!done)t=Math.min(34,23+(now-start)/1000*1.3);
     if(!done)cam(t);
     fadein.style.opacity=calm?0:1-ss(t/.8);
     txt('s1l',1.2,6.4);txt('s1p',1.6,6.4);spark('s1p',2.0);
