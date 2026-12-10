@@ -37,12 +37,13 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .res{margin:10px 0 2px;border-top:1px solid rgba(214,180,108,.3);padding-top:10px}.res .lbl{margin-bottom:6px}.res .row{gap:8px}.res button{font:700 14px 'Nunito Sans',sans-serif;border:1px solid currentColor;background:none;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer}.res button.sim[aria-pressed="true"]{background:#8fd6a5;border-color:#8fd6a5;color:#13301d}.res button.online[aria-pressed="true"]{background:#9fc7f0;border-color:#9fc7f0;color:#132640}.res button.retorno[aria-pressed="true"]{background:#c9b6f2;border-color:#c9b6f2;color:#2a1240}.res button.fica[aria-pressed="true"]{background:#e8c98a;border-color:#e8c98a;color:#2a1240}.res .quando{font-size:13px;opacity:.8;margin:6px 0 0}
 .visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
+.etp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.etp .et{font:700 13.5px var(--body);border-radius:999px;padding:9px 14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;text-decoration:none}.etp .zap{background:linear-gradient(180deg,#c9f0d3,#8fd6a6);color:#0f2a19;border:0}.etp .ok{background:linear-gradient(180deg,#e1d2ff,#c9b6f2);color:#170f33;border:0}.etp .lk{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer}.etp input{flex:1;min-width:140px;padding:8px 12px;font-size:15px}
 </style>
 </head>
 <body>
 <main class="wrap">
   <a href="/admin/" style="align-self:flex-start;color:var(--lilac);font-weight:600;font-size:14px;text-decoration:none">← Painel da administração</a>
-  <div><p class="lbl">Sociedade Arcádia</p><h1>Respostas da lista de espera</h1><p class="muted" style="margin:6px 0 0" id="turmaT"></p></div>
+  <div><p class="lbl">Sociedade Arcádia</p><h1>Lista de espera e entradas</h1><p class="muted" style="margin:6px 0 0" id="turmaT"></p></div>
   <div class="box" id="state"><p class="muted">Carregando…</p></div>
   <div id="list" class="wrap" style="padding:0"></div>
 </main>
@@ -58,7 +59,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
   try{await auth.getRedirectResult()}catch(e){console.warn(e)}
   function login(){st.innerHTML='<p>Esta página é só para a administração do clube.</p><div class="row"><button class="btn" id="g">Entrar com Google</button></div>';
     $('g').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else st.insertAdjacentHTML('beforeend','<p class="muted">Não foi possível entrar: '+esc(e.code)+'</p>')}}}
-  let rows=[],podeApagar=false,filtro='todas',abertas={};
+  let rows=[],podeApagar=false,filtro='todas',abertas={entrou:true};
   /* respostas antigas (antes de existir o online) são do presencial */
   const mod=r=>r.modalidade==='online'?'online':'presencial';
   /* cada administração vê só a sua turma: a presencial lê o Firebase presencial, a online (cópia em /online/) lê o do online */
@@ -162,6 +163,55 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
         await od.collection('interessadas').doc(r._id).set(d);await db.collection('interessadas').doc(r._id).delete()}
       b.textContent='Pronto'}
     catch(e){console.warn(e);b.disabled=false;b.textContent='Mover para a administração online';alert('Não foi possível mover: '+(e.code||e.message)+'. Confira se as regras novas estão nos dois Firebase.')}}
+  /* ---------- Entrada no clube (antes era a página Entradas): pagamento, link de entrada, formulário e aprovação ---------- */
+  const SITE='https://sociedadearcadia.com.br';let ingPorConvite={},pedidosM={},membrosM={},souAdmin=false;
+  function numero(t){const s=String(t||'').trim();let d=s.replace(/\D/g,'');if(!d)return'';
+    if(s[0]==='+'||d.length>11)return d.replace(/^00/,'');if(d[0]==='0')d=d.replace(/^0+/,'');return d.length>=10?'55'+d:''}
+  const token=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',b=new Uint8Array(24);crypto.getRandomValues(b);return [...b].map(x=>A[x%A.length]).join('')};
+  const linkEntrada=c=>SITE+'/ingresso/?c='+c;
+  const msgLink=(r,c)=>'Oi, '+(String(r.nome||'').trim().split(/\s+/)[0]||'')+'! 💜\n\nPagamento recebido, obrigada! Agora é só completar a sua entrada por este link:\n'+linkEntrada(c)+
+    '\n\nVocê entra com a sua conta Google (ou com e-mail e senha), confere o que já veio da inscrição e responde o resto. Leva uns 5 minutos. Depois eu libero o seu acesso à área das integrantes. ✨';
+  const ETAPA={lista:'Na lista',chamada:'Chamada',pagamento:'Aguardando pagamento',paga:'Link de entrada enviado',ingresso:'Formulário enviado',aprovada:'Aprovada: já está no clube'};
+  function etapaDe(r){const ing=r.convite&&ingPorConvite[r.convite];if(ing)return membrosM[ing._id]?'aprovada':'ingresso';return r.etapa||'lista'}
+  async function extras(){try{const s=await db.collection('ingressos').get();ingPorConvite={};s.docs.forEach(d=>{const x=Object.assign({_id:d.id},d.data());if(x.convite)ingPorConvite[x.convite]=x})}catch(e){console.warn('ingressos',e)}
+    if(souAdmin){try{const [pe,me]=await Promise.all([db.collection('pedidosAcesso').get(),db.collection('membros').get()]);
+      pedidosM={};pe.docs.forEach(d=>pedidosM[d.id]=d.data());membrosM={};me.docs.forEach(d=>membrosM[d.id]=d.data())}catch(e){console.warn('membros',e)}}}
+  function etapaBox(r){const et=etapaDe(r),id=esc(r._id);
+    if(et==='lista'&&resp(r)!=='entrou')return'';
+    let ac='';
+    if(et==='lista'||et==='chamada')ac='<button class="et" data-etapa="pagamento" data-id="'+id+'">Mandei o link de pagamento</button>';
+    else if(et==='pagamento')ac='<button class="et zap" data-pagou="'+id+'">Pagou: mandar o link de entrada</button><button class="lk" data-etapa="lista" data-id="'+id+'">Voltar</button>';
+    else if(et==='paga')ac='<a class="et zap" target="_blank" rel="noopener" data-reenvia="'+id+'" href="#">Mandar o link de entrada de novo</a><button class="lk" data-copia="'+id+'">Copiar o link</button>';
+    else if(et==='ingresso'){const ing=ingPorConvite[r.convite],ped=ing&&pedidosM[ing._id];
+      ac=souAdmin?(ped?'<input data-nome="'+esc(ing._id)+'" maxlength="30" value="'+esc(ped.nome||'')+'" aria-label="Nome no site"><button class="et ok" data-aprovar="'+esc(ing._id)+'">Aprovar</button>':'<span class="quando">Formulário enviado. Se não aparecer o botão Aprovar, veja em Acesso das integrantes.</span>'):'<span class="quando">Formulário enviado. A Bia confere e aprova.</span>'}
+    else if(et==='aprovada'){const ing=ingPorConvite[r.convite],m=ing&&membrosM[ing._id];ac='<span class="quando">No site como <b>'+esc((m&&m.nome)||'')+'</b>'+(ing&&ing.email?' · '+esc(ing.email):'')+'</span>'}
+    return '<div class="res etp"><p class="lbl">Entrada no clube · '+ETAPA[et]+'</p><div class="row">'+ac+'</div></div>'}
+  async function aprovar(uid,nome){const p=pedidosM[uid];if(!p)return;
+    const bt=db.batch();bt.set(db.collection('membros').doc(uid),{email:p.email,nome,...(p.nomeCompleto?{nomeCompleto:String(p.nomeCompleto).slice(0,120)}:{}),casa:p.casa||'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+    bt.delete(db.collection('pedidosAcesso').doc(uid));await bt.commit();
+    try{const t=await db.collection('turma').doc('publico').get();const d=t.exists?t.data():{};const l=Array.isArray(d.lista)?d.lista.slice():[];
+      if(!l.some(x=>(typeof x==='string'?x:x&&x.nome)===nome)){l.push({nome,casa:p.casa||''});
+        await db.collection('turma').doc('publico').set({lista:l,meet:String(d.meet||''),em:firebase.firestore.FieldValue.serverTimestamp()})}}
+    catch(e){console.warn('turma',e)}
+    try{const k=String(nome).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      await db.collection('turma').doc('nomes').set({chaves:firebase.firestore.FieldValue.arrayUnion(k),em:Date.now()},{merge:true})}catch(e){console.warn('nomes',e)}}
+  document.addEventListener('click',async e=>{
+    const et=e.target.closest('[data-etapa]');if(et){et.disabled=true;try{await db.collection('interessadas').doc(et.dataset.id).update({etapa:et.dataset.etapa})}catch(x){et.disabled=false;alert('Não deu: '+(x.code||'erro'))}return}
+    const pg=e.target.closest('[data-pagou]');if(pg){const r=rows.find(x=>x._id===pg.dataset.pagou);if(!r)return;const w=window.open('about:blank','_blank');pg.disabled=true;
+      try{let c=r.convite;if(!c){c=token();
+          await db.collection('convites').doc(c).set({nome:String(r.nome||'').slice(0,120),nascimento:String(r.nascimento||'').slice(0,10),whatsapp:String(r.whatsapp||'').slice(0,20),
+            instagram:String(r.instagram||'').slice(0,60),cidade:String(r.cidade||'').slice(0,80),modalidade:TURMA,interessada:r._id,em:firebase.firestore.FieldValue.serverTimestamp()})}
+        await db.collection('interessadas').doc(r._id).update({etapa:'paga',convite:c});
+        const url='https://wa.me/'+numero(r.whatsapp)+'?text='+encodeURIComponent(msgLink(r,c));if(w)w.location.href=url;else location.href=url}
+      catch(x){if(w)w.close();pg.disabled=false;alert('Não deu: '+(x.code||'erro'))}return}
+    const re=e.target.closest('[data-reenvia]');if(re){const r=rows.find(x=>x._id===re.dataset.reenvia);if(r&&r.convite)re.href='https://wa.me/'+numero(r.whatsapp)+'?text='+encodeURIComponent(msgLink(r,r.convite));return}
+    const cp=e.target.closest('[data-copia]');if(cp){const r=rows.find(x=>x._id===cp.dataset.copia);if(!r||!r.convite)return;
+      try{await navigator.clipboard.writeText(linkEntrada(r.convite));cp.textContent='Link copiado'}catch(x){prompt('Copie o link:',linkEntrada(r.convite))}return}
+    const ap=e.target.closest('[data-aprovar]');if(ap){const uid=ap.dataset.aprovar,inp=document.querySelector('input[data-nome="'+uid+'"]');
+      const nome=(inp?inp.value:'').trim().replace(/\s+/g,' ').slice(0,30);if(nome.length<2)return alert('Escreva o nome que vai aparecer no site');
+      const ch=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(Object.entries(membrosM).some(([id,m])=>id!==uid&&ch(m.nome)===ch(nome)))return alert('Já existe uma integrante com o nome '+nome+'. Mude um pouco (ex.: sobrenome ou inicial) antes de aprovar.');
+      ap.disabled=true;try{await aprovar(uid,nome);await extras();render()}catch(x){ap.disabled=false;alert('Não deu para aprovar: '+(x.code||'erro'))}}});
   function card(r,i,vs){const on=mod(r)==='online',w=(r.whatsapp||'').trim(),n=w.replace(/\D/g,''),wa=w[0]==='+'?n:'55'+n;
     return '<article class="box item"><p class="lbl">#'+(vs.length-i)+' · '+(r.criadoEm?esc(r.criadoEm.toDate().toLocaleString('pt-BR')):'')+'</p><h2>'+esc(r.nome)+'<span class="tag'+(on?' on':'')+'">'+(on?'Online':'Presencial')+'</span></h2><dl>'+
       (r.nascimento?'<dt>Nascimento</dt><dd>'+esc(r.nascimento.split('-').reverse().join('/'))+'</dd>':'')+
@@ -171,16 +221,16 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       (r.favoritos?'<dt>Favoritos</dt><dd>'+esc(r.favoritos)+'</dd>':'')+(r.clube?'<dt>Já fez clube</dt><dd>'+esc(r.clube)+'</dd>':'')+
       (r.expectativas?'<dt>Espera</dt><dd>'+esc(r.expectativas)+'</dd>':'')+'<dt>Conheceu por</dt><dd>'+esc(r.origem)+'</dd>'+(r.via?'<dt>Link</dt><dd>'+esc(r.via)+'</dd>':'')+'</dl>'+
       (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+'</div>'+audios(r,wa)
-        :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+(Object.keys(r.enviadas||{}).some(k=>TIPOS[k])?resposta(r):'')+
+        :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+(Object.keys(r.enviadas||{}).some(k=>TIPOS[k])?resposta(r):'')+etapaBox(r)+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}
-  function render(){const tem=r=>Object.keys(r.enviadas||{}).length>0,todas=vis(),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
-    list.innerHTML=painel()+moverBox()+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+'<h3 class="sec">Falta mandar mensagem ('+falta.length+')</h3>'+(falta.length?falta.map((r,i)=>card(r,i,falta)).join(''):'<p class="muted">Todas já receberam mensagem.</p>')+[['retorno','Sem retorno: falar de novo'],['','Já receberam mensagem, falta a resposta'],['entrou','Confirmaram a entrada no clube'],['online','Entraram no online e seguem na lista do presencial'],['fica','Permanecem na lista de espera']].map(([k,tit])=>{const g=feitas.filter(r=>resp(r)===k);
-      return g.length?'<details class="feitas" data-g="'+k+'"'+(abertas[k]?' open':'')+'><summary>'+tit+' ('+g.length+')</summary>'+g.map((r,i)=>card(r,i,g)).join('')+'</details>':''}).join('');
+  function render(){const tem=r=>Object.keys(r.enviadas||{}).length>0,EM=['pagamento','paga','ingresso'],tudo=vis(),andam=tudo.filter(r=>EM.includes(etapaDe(r))),aprov=tudo.filter(r=>etapaDe(r)==='aprovada'),todas=tudo.filter(r=>!EM.includes(etapaDe(r))&&etapaDe(r)!=='aprovada'),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
+    list.innerHTML=painel()+moverBox()+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+(andam.length?'<h3 class="sec">Entrada em andamento ('+andam.length+')</h3><p class="muted" style="margin:-4px 0 10px">Pagamento, link de entrada e aprovação.</p>'+andam.map((r,i)=>card(r,i,andam)).join(''):'')+'<h3 class="sec">Falta mandar mensagem ('+falta.length+')</h3>'+(falta.length?falta.map((r,i)=>card(r,i,falta)).join(''):'<p class="muted">Todas já receberam mensagem.</p>')+[['retorno','Sem retorno: falar de novo'],['','Já receberam mensagem, falta a resposta'],['entrou','Confirmaram a entrada no clube'],['online','Entraram no online e seguem na lista do presencial'],['fica','Permanecem na lista de espera']].map(([k,tit])=>{const g=feitas.filter(r=>resp(r)===k);
+      return g.length?'<details class="feitas" data-g="'+k+'"'+(abertas[k]?' open':'')+'><summary>'+tit+' ('+g.length+')</summary>'+g.map((r,i)=>card(r,i,g)).join('')+'</details>':''}).join('')+(aprov.length?'<details class="feitas" data-g="aprov"'+(abertas.aprov?' open':'')+'><summary>Já entraram no clube ('+aprov.length+')</summary>'+aprov.map((r,i)=>card(r,i,aprov)).join('')+'</details>':'');
     if($('mover'))$('mover').onclick=mover;
     list.querySelectorAll('a.boas[data-t]').forEach(a=>a.addEventListener('click',()=>marcar(a.dataset.id,a.dataset.t,true)));
     list.querySelectorAll('.marca-p').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,true));
     list.querySelectorAll('.marca').forEach(b=>b.onclick=()=>marcar(b.dataset.id,'manual',true));
-    list.querySelectorAll('.res button').forEach(b=>b.onclick=()=>responder(b.dataset.id,b.dataset.r));
+    list.querySelectorAll('.res:not(.etp) button').forEach(b=>b.onclick=()=>responder(b.dataset.id,b.dataset.r));
     list.querySelectorAll('.desm').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,false));
     list.querySelectorAll('details.feitas').forEach(d=>d.addEventListener('toggle',()=>{abertas[d.dataset.g]=d.open}));
     list.querySelectorAll('.filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
@@ -190,7 +240,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     let admin=false,conselho=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
     // conselho: e-mail Google na lista do conselho (a Bia mantém em /admin). Vê e baixa; não apaga.
     if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
-    podeApagar=admin;if(admin&&TURMA==='presencial')prepararOnline();
+    podeApagar=admin;souAdmin=admin;await extras();if(admin&&TURMA==='presencial')prepararOnline();
     if(!admin&&!conselho){st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
     st.innerHTML='<div class="row"><span id="cnt" class="muted"></span><button class="btn" id="dl">Baixar planilha (CSV)</button><button class="btn ghost" id="out">Sair</button></div>';
     $('out').onclick=()=>auth.signOut();$('dl').onclick=csv;

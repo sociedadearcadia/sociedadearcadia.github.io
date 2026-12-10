@@ -219,9 +219,9 @@
     const peds=docs(pedS),ents=docs(intS).filter(x=>(ONLINE?x.modalidade==='online':x.modalidade!=='online'));
     const pagou=ents.filter(x=>x.etapa==='pagamento'),chamadas=ents.filter(x=>x.etapa==='chamada');
     const linhas=[];
-    if(peds.length)linhas.push('<li><b class="n">'+peds.length+'</b><span class="tx">'+(peds.length>1?'Formulários e pedidos':'Formulário ou pedido')+' de acesso para aprovar<small>'+esc(peds.map(p=>p.nome||p.email).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
-    if(pagou.length)linhas.push('<li><b class="n">'+pagou.length+'</b><span class="tx">Aguardando pagamento<small>'+esc(pagou.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
-    if(chamadas.length)linhas.push('<li><b class="n">'+chamadas.length+'</b><span class="tx">Chamadas da lista de espera, sem link de pagamento<small>'+esc(chamadas.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/admin/entradas/">Abrir</a></li>');
+    if(peds.length)linhas.push('<li><b class="n">'+peds.length+'</b><span class="tx">'+(peds.length>1?'Formulários e pedidos':'Formulário ou pedido')+' de acesso para aprovar<small>'+esc(peds.map(p=>p.nome||p.email).join(', '))+'</small></span><a class="mini" href="/admin/acesso/">Abrir</a></li>');
+    if(pagou.length)linhas.push('<li><b class="n">'+pagou.length+'</b><span class="tx">Aguardando pagamento<small>'+esc(pagou.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/lista-de-espera/respostas/">Abrir</a></li>');
+    if(chamadas.length)linhas.push('<li><b class="n">'+chamadas.length+'</b><span class="tx">Chamadas da lista de espera, sem link de pagamento<small>'+esc(chamadas.map(p=>p.nome).join(', '))+'</small></span><a class="mini" href="/lista-de-espera/respostas/">Abrir</a></li>');
     $('espera').hidden=!linhas.length;
     $('esperaLista').innerHTML=linhas.join('');
 

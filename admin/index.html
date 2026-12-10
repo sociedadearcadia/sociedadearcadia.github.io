@@ -119,12 +119,11 @@ details.grupo[open]>summary{margin-bottom:10px}
 
   /* Todas as áreas de administração do site. Página nova de administração: acrescente uma linha aqui. */
   const GRUPOS=[
-    {t:'Entrada no clube',d:'Na ordem do processo: entradas, inscrições, formulário, acesso e combinados',itens:[
-      {ic:'adicionar',n:'Entradas',d:'1. Cada pessoa da lista de espera por etapa: chamada, pagamento, link de entrada e aprovação (só você vê)',u:'/admin/entradas/'},
-      {ic:'envelope',n:'Respostas da lista de espera',d:'2. Inscrições e mensagens prontas do WhatsApp',u:'/lista-de-espera/respostas/',c:1},
-      {ic:'envelope',n:'Formulário de entrada',d:'3. Respostas de quem entrou (endereço, contatos, leitura)',u:'/ingresso/respostas/',c:1},
-      {ic:'conselho',n:'Acesso das integrantes',d:'4. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/admin/acesso/'},
-      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'5. Colar ou atualizar o texto do Código',u:'/codigo/admin/'}]},
+    {t:'Entrada no clube',d:'Na ordem do processo: lista de espera e entradas, formulário, acesso e combinados',itens:[
+      {ic:'envelope',n:'Lista de espera e entradas',d:'1. Inscrições, mensagens prontas do WhatsApp, pagamento, link de entrada e aprovação',u:'/lista-de-espera/respostas/',c:1},
+      {ic:'envelope',n:'Formulário de entrada',d:'2. Respostas de quem entrou (endereço, contatos, leitura)',u:'/ingresso/respostas/',c:1},
+      {ic:'conselho',n:'Acesso das integrantes',d:'3. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/admin/acesso/'},
+      {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'4. Colar ou atualizar o texto do Código',u:'/codigo/admin/'}]},
     {t:'Integrantes',itens:[
       {ic:'balao',n:'Pendências e cobranças',d:'Quem ainda não confirmou presença, votou, respondeu ou preencheu, com a mensagem pronta no WhatsApp (só você vê)',u:'/admin/pendencias/'},
       {ic:'grafico',n:'Participação das integrantes',d:'Visitas, sprint, leitura, votos e presença de cada uma (só você vê)',u:'/admin/participacao/'},
@@ -220,9 +219,9 @@ details.grupo[open]>summary{margin-bottom:10px}
     const [ps,is]=await Promise.all([db.collection('pedidosAcesso').get(),db.collection('interessadas').get()]);
     const minha=x=>ONL?x.modalidade==='online':x.modalidade!=='online';
     const ints=is.docs.map(d=>d.data()).filter(minha),pg=ints.filter(x=>x.etapa==='pagamento'),ch=ints.filter(x=>x.etapa==='chamada');
-    const E='/'+(ONL?'online/':'')+'admin/entradas/',PD='/'+(ONL?'online/':'')+'admin/pendencias/';
+    const E='/'+(ONL?'online/':'')+'lista-de-espera/respostas/',AC='/'+(ONL?'online/':'')+'admin/acesso/',PD='/'+(ONL?'online/':'')+'admin/pendencias/';
     const L=[];const li=(n,t,sub,u,b)=>L.push('<li><b class="n">'+n+'</b><span class="tx">'+esc(t)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><a href="'+u+'">'+esc(b)+'</a></li>');
-    if(ps.size)li(ps.size,ps.size>1?'Formulários para aprovar':'Formulário para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),E,'Abrir');
+    if(ps.size)li(ps.size,ps.size>1?'Formulários para aprovar':'Formulário para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),AC,'Abrir');
     if(pg.length)li(pg.length,'Aguardando pagamento',pg.map(x=>x.nome).join(', '),E,'Abrir');
     if(ch.length)li(ch.length,'Chamadas sem link de pagamento',ch.map(x=>x.nome).join(', '),E,'Abrir');
     L.push('<li><span class="tx">Pendências das integrantes<small>Quem ainda não votou, respondeu, confirmou presença ou conferiu os dados</small></span><a href="'+PD+'">Ver</a></li>');
