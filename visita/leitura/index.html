@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script src="/visita/guarda.js"></script>
+<title>Minha leitura · Visita · Sociedade Arcádia</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<link rel="stylesheet" href="/visita/visita.css">
+<style>
+.pctbig{font:600 46px var(--display);text-align:center;color:#fff;margin:6px 0}
+.prev{display:block;width:100%;max-width:300px;margin:14px auto 0;border-radius:18px;box-shadow:0 0 0 1px rgba(214,180,108,.55)}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<main class="wrap">
+  <a class="back" href="/visita/#usar">← Voltar à visita</a>
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <p class="lbl">Leitura atual</p>
+      <h1>Quanto você já leu</h1>
+    </div>
+    <p class="muted" style="text-align:center;margin:12px 0 0">Marque o livro que está lendo e quanto já leu. Dá para baixar a imagem pronta para os stories.</p>
+    <p class="vfaixa">Na visita, tudo fica salvo só neste aparelho. Quem assina guarda na conta e abre em qualquer celular.</p>
+  </section>
+  <section class="panel">
+    <form class="form" id="f" autocomplete="off">
+      <label>Livro<input type="text" id="lT" maxlength="120" placeholder="O que você está lendo?"></label>
+      <label>Autora ou autor <small>Opcional</small><input type="text" id="lA" maxlength="120"></label>
+      <div class="pctbig" id="pv">0%</div>
+      <input type="range" id="lP" min="0" max="100" step="1" value="0" aria-label="Porcentagem lida">
+      <div class="btns"><button class="btn" type="submit">Salvar</button><button class="btn ghost" type="button" id="img">Imagem para os stories</button></div>
+    </form>
+    <img class="prev" id="prev" alt="Prévia da imagem para os stories" hidden>
+    <a class="btn wide" id="baixar" download="minha-leitura-arcadia.png" hidden style="display:block;text-align:center;text-decoration:none;margin-top:10px">Baixar imagem</a>
+  </section>
+  <section class="panel">
+    <p class="lbl">Histórico</p>
+    <ul class="itens" id="hist"></ul>
+  </section>
+  <section class="panel assine">
+    <p>Gostou? Na turma online isso fica guardado na sua conta, junto com o clube inteiro. 💜</p>
+    <a class="btn" href="/visita/#assinar" style="text-decoration:none">Quero assinar</a>
+  </section>
+  <p class="foot"><a href="/visita/#usar">Voltar à visita</a></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/visita/local.js"></script>
+<script>
+(function(){const V=VLOCAL,$=id=>document.getElementById(id);let L=V.get('leitura',{t:'',a:'',p:0}),H=V.get('leituraHist',[]);
+  $('lT').value=L.t;$('lA').value=L.a;$('lP').value=L.p;const pv=()=>$('pv').textContent=$('lP').value+'%';pv();$('lP').oninput=pv;
+  function hist(){$('hist').innerHTML=H.length?H.slice(0,20).map(h=>'<li class="item"><div class="q"><span><b>'+V.esc(h.t)+'</b></span><span>'+V.data(h.em)+'</span></div><p>'+h.p+'% lido</p></li>').join(''):'<li class="muted small">Cada vez que você salvar, aparece aqui.</li>'}
+  $('f').onsubmit=e=>{e.preventDefault();const t=$('lT').value.trim();if(!t){V.toast('Escreva o nome do livro.');return}
+    L={t:t.slice(0,120),a:$('lA').value.trim().slice(0,120),p:+$('lP').value};V.set('leitura',L);H.unshift({t:L.t,p:L.p,em:Date.now()});H=H.slice(0,50);V.set('leituraHist',H);hist();V.toast(L.p>=100?'Terminou! Que orgulho ✨':'Leitura salva 💜')};
+  const carrega=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  function linhas(x,txt,max){const w=txt.split(' '),out=[];let l='';w.forEach(p=>{const t=l?l+' '+p:p;if(x.measureText(t).width>max&&l){out.push(l);l=p}else l=t});if(l)out.push(l);return out}
+  $('img').onclick=async()=>{const t=$('lT').value.trim();if(!t){V.toast('Escreva o nome do livro.');return}try{await document.fonts.ready}catch(e){}const p=+$('lP').value,a=$('lA').value.trim();
+    const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+    const [bg,selo]=await Promise.all([carrega('/fundo-arcadia-alto.webp'),carrega('/selo-arcadia.png')]);
+    if(bg){const k=Math.max(1080/bg.width,1920/bg.height);x.drawImage(bg,(1080-bg.width*k)/2,(1920-bg.height*k)/2,bg.width*k,bg.height*k)}else{x.fillStyle='#170f33';x.fillRect(0,0,1080,1920)}
+    x.fillStyle='rgba(23,15,51,.72)';x.beginPath();x.roundRect(90,520,900,880,48);x.fill();x.strokeStyle='rgba(214,180,108,.8)';x.lineWidth=3;x.stroke();
+    if(selo)x.drawImage(selo,450,400,180,180);
+    x.textAlign='center';x.fillStyle='#e8c98a';x.font='500 34px "EB Garamond",Georgia,serif';x.fillText('L E N D O   A G O R A',540,660);
+    x.fillStyle='#fff';x.font='italic 500 70px Lora,Georgia,serif';const ls=linhas(x,t,780).slice(0,3);ls.forEach((l,i)=>x.fillText(l,540,770+i*84));
+    let y=770+ls.length*84;if(a){x.fillStyle='#c9b6f2';x.font='400 40px "Nunito Sans",sans-serif';x.fillText(a,540,y+10);y+=60}
+    x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.roundRect(190,y+70,700,30,15);x.fill();
+    const g=x.createLinearGradient(190,0,890,0);g.addColorStop(0,'#f6c9ff');g.addColorStop(.5,'#c9a2f5');g.addColorStop(1,'#f0d48e');x.fillStyle=g;x.beginPath();x.roundRect(190,y+70,Math.max(30,700*p/100),30,15);x.fill();
+    x.fillStyle='#fff';x.font='600 96px Lora,Georgia,serif';x.fillText(p+'%',540,y+230);
+    x.fillStyle='#e8c98a';x.font='500 34px "EB Garamond",Georgia,serif';x.fillText('S O C I E D A D E   A R C Á D I A',540,1310);
+    const u=c.toDataURL('image/png');$('prev').src=u;$('prev').hidden=false;$('baixar').href=u;$('baixar').hidden=false};
+  hist()})();
+</script>
+</body>
+</html>

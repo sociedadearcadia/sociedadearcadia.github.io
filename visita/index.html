@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Conheça a Sociedade Arcádia por dentro</title>
+<meta name="description" content="Visita guiada de 3 dias à turma online da Sociedade Arcádia, para conhecer por dentro antes de decidir.">
+<meta property="og:title" content="Conheça a Sociedade Arcádia por dentro">
+<meta property="og:description" content="Uma visita guiada de 3 dias para você conhecer a turma online por dentro e decidir se quer fazer parte.">
+<meta property="og:image" content="https://sociedadearcadia.com.br/previa-link.jpg">
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/fx.css">
+<link rel="stylesheet" href="/leitura/leitura.css">
+<style>
+/* Visita de 3 dias da turma online (não é o clube): cadastro com nome e WhatsApp, prazo, fluxos de teste e telas de exemplo.
+   Dados no Firebase da turma online: visitaTel/{número} (uma visita por WhatsApp), visitaPessoa/{uid}, visitaConfig/geral (link da InfinitePay). */
+body{padding-bottom:96px}
+.aviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(232,201,138,.12);border:1px dashed rgba(232,201,138,.6);color:var(--cream);font-size:14.5px;line-height:1.5;margin:14px 0 0}
+.aviso b{color:#e8c98a}
+input[type=tel]{width:100%;font:inherit;color:var(--cream);background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input[type=tel]:focus{outline:none;border-color:var(--gold)}
+.check{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-size:14px;line-height:1.45;font-weight:400}
+.check input{margin-top:3px;accent-color:#c9b6f2;width:18px;height:18px;flex:none}
+.duas{display:grid;gap:14px}
+@media (min-width:720px){.duas{grid-template-columns:1fr 1fr}}
+.lista{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.lista li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.lista li::before{content:"✦";color:var(--gold);flex:none}
+.lista.fora li::before{content:"🔒";font-size:13px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.nav a{font:600 13.5px var(--body);color:var(--cream);text-decoration:none;background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.nav a:hover,.nav a:focus-visible{border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.q{display:flex;flex-direction:column;gap:8px}
+.ql{font-weight:600;font-size:14.5px}
+.ql small{font-weight:400;color:var(--muted)}
+fieldset{border:0;margin:0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:16px;min-width:0}
+legend{font-family:"EB Garamond",Georgia,serif;text-transform:uppercase;letter-spacing:.22em;color:#e8c98a;font-size:13px;padding:0 10px 0 0}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{flex-direction:row;align-items:center;gap:6px;font:600 13.5px var(--body);background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.radios input{accent-color:#c9b6f2}
+.passos{counter-reset:p;list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.passos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5}
+.passos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--display);color:var(--night);background:linear-gradient(180deg,#f0dca6,var(--gold))}
+.passos b{color:var(--cream)}
+.sug{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(23,15,51,.55);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.sug .st{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--night);background:var(--lilac);border-radius:999px;padding:2px 10px}
+.ok{color:#b9f0c9;font-size:14px;margin:8px 0 0}
+.paginas{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.paginas details{background:rgba(23,15,51,.55);border:1px solid var(--line);border-radius:14px;padding:0}
+.paginas details+details{margin:0}
+.ferr{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:rgba(23,15,51,.55);border:1px solid var(--gold);color:var(--cream);text-decoration:none}
+.ferr:hover,.ferr:focus-visible{background:rgba(43,23,72,.75)}
+.ferr .seta{margin-left:auto;color:var(--lilac);flex:none}
+.paginas summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+.paginas summary::-webkit-details-marker{display:none}
+.paginas .ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(120,72,190,.55),rgba(23,15,51,.92) 70%);box-shadow:0 0 0 1px rgba(214,180,108,.55)}
+.paginas .tx{display:flex;flex-direction:column;min-width:0}
+.paginas .tx b{font:600 15.5px var(--display)}
+.paginas .tx small{color:var(--muted);font-size:13px}
+.paginas .tag{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(232,201,138,.16);color:#e8c98a;border:1px solid rgba(232,201,138,.5)}
+.paginas .corpo{padding:0 14px 14px}
+.paginas .corpo p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--cream)}
+.tela{width:100%;max-width:360px;margin:0 auto;border-radius:30px;padding:9px;background:linear-gradient(160deg,#3a2a5e,#120b26);box-shadow:0 0 0 1px rgba(214,180,108,.55),0 14px 30px rgba(0,0,0,.45)}
+.tela .vid{border-radius:23px;overflow:hidden;background:#170f33;max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tela img{display:block;width:100%;height:auto}
+.dica{color:var(--muted);font-size:12.5px;text-align:center;margin:8px 0 0}
+/* barra fixa: prazo + assinar */
+.fixa{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(18,11,38,.94);border-top:1px solid rgba(214,180,108,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fixa .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.fixa .prazo{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--muted)}
+.fixa .prazo b{display:block;color:var(--cream);font:600 15px var(--display)}
+.fixa .btn{flex:none;padding:12px 18px;white-space:nowrap}
+.folha{position:fixed;inset:0;z-index:60;background:rgba(10,6,22,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.folha[hidden]{display:none}
+.folha .panel{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;margin-bottom:env(safe-area-inset-bottom)}
+.folha .fechar{all:unset;cursor:pointer;float:right;color:var(--lilac);font-size:14px;padding:4px 8px}
+.garantia{margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--muted)}
+.fimtela{text-align:center}
+.carregando{text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true" style="background-image:none"><div class="art" id="art"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main class="wrap">
+  <a class="back" href="/">← Sociedade Arcádia</a>
+
+  <section class="panel arch">
+    <div class="top">
+      <img class="seal" src="/selo-arcadia.png" alt="Selo da Sociedade Arcádia" width="72" height="72">
+      <p class="lbl">Visita da turma online</p>
+      <h1>Conheça a Sociedade Arcádia por dentro</h1>
+    </div>
+    <p style="text-align:center;margin:12px 0 0">Isso aqui não é o clube. É uma visita guiada de 3 dias para você explorar como funciona e decidir se quer fazer parte. 💜</p>
+  </section>
+
+  <p class="carregando" id="carregando">Carregando…</p>
+
+  <!-- 1) cadastro -->
+  <section class="panel" id="cadastro" hidden>
+    <p class="lbl">Para começar</p>
+    <h2>Libere a sua visita</h2>
+    <p class="muted" style="margin:0 0 14px">Escreva seu nome e WhatsApp. A visita fica aberta por 3 dias a partir de agora, e cada pessoa pode fazer uma visita.</p>
+    <form class="form" id="fCad" novalidate>
+      <label>Seu nome<input type="text" id="cNome" autocomplete="name" maxlength="80" required></label>
+      <label>WhatsApp<input type="tel" id="cZap" inputmode="tel" autocomplete="tel-national" placeholder="DDD e número (fora do Brasil, comece com +)" maxlength="22" required></label>
+      <label class="check"><input type="checkbox" id="cOk"> Autorizo a Sociedade Arcádia a falar comigo pelo WhatsApp sobre a visita e a turma online.</label>
+      <p class="err" id="cErr" role="alert"></p>
+      <button class="btn wide" id="cBtn" type="submit">Começar a visita</button>
+    </form>
+    <p class="muted small" style="margin:12px 0 0">Já fez a visita em outro aparelho? Escreva o mesmo WhatsApp para continuar de onde parou.</p>
+  </section>
+
+  <!-- 2) visita -->
+  <div id="visita" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel">
+      <p class="lbl" id="vOla">Sua visita</p>
+      <h2 id="vPrazo" style="margin:4px 0 6px"></h2>
+      <p class="muted" id="vAte" style="margin:0"></p>
+      <div class="duas" style="margin-top:16px">
+        <div><p class="lbl" style="margin:0">Na visita você pode</p>
+          <ul class="lista"><li>Usar o timer do sprint, sozinha, e marcar quanto já leu</li><li>Escrever no diário de leitura e montar a lista de desejos</li><li>Jogar o bingo literário e montar artes para os stories</li><li>Testar como funciona a sugestão de livros</li><li>Responder o questionário de apresentação</li><li>Ver a agenda e a estrutura do mês</li><li>Explorar a área de integrantes</li></ul></div>
+        <div><p class="lbl" style="margin:0">Só quem assina tem</p>
+          <ul class="lista fora"><li>Grupo no WhatsApp com a turma</li><li>Encontro mensal ao vivo</li><li>Votação do livro, sprint coletivo e ranking, quiz, bingo e sorteio</li><li>Acesso completo à área de integrantes</li></ul></div>
+      </div>
+      <p class="aviso"><span aria-hidden="true">✦</span><span><b>Visita não é assinatura.</b> Na visita você vê e testa a parte individual. Nada do que você fizer aqui entra no clube, e as telas da área de integrantes usam nomes e dados de exemplo.</span></p>
+      <nav class="nav" aria-label="Partes da visita"><a href="#usar">Usar de verdade</a><a href="#sugestao">Sugerir um livro</a><a href="#questionario">Questionário</a><a href="#mes">Como é o mês</a><a href="#area">Área das integrantes</a></nav>
+    </section>
+
+    <section class="panel" id="usar">
+      <p class="lbl">Para usar durante a visita</p>
+      <h2>Ferramentas que são suas por 3 dias</h2>
+      <p class="muted" style="margin:0 0 14px">Estas funcionam de verdade. O que você fizer fica salvo neste aparelho.</p>
+      <div class="paginas">
+        <a class="ferr" href="/visita/sprint/"><span class="ic" aria-hidden="true" data-ic="ampulheta"></span><span class="tx"><b>Sprint de leitura</b><small>Cronômetro com rodadas de leitura e prosa, alarmes, música, perguntas para pensar no livro, seu histórico e a imagem pronta para os stories</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/leitura/"><span class="ic" aria-hidden="true" data-ic="livro"></span><span class="tx"><b>Minha leitura</b><small>Marque quanto já leu do livro atual e baixe a imagem para os stories</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/diario/"><span class="ic" aria-hidden="true" data-ic="pena"></span><span class="tx"><b>Diário de leitura</b><small>Anotações, frases que marcaram e teorias de cada livro</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/bingo/"><span class="ic" aria-hidden="true" data-ic="cartela"></span><span class="tx"><b>Bingo literário</b><small>A cartela de 2027 com 25 desafios de leitura para ir marcando</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/desejos/"><span class="ic" aria-hidden="true" data-ic="presente"></span><span class="tx"><b>Minha lista de desejos</b><small>Os livros que você quer ganhar</small></span><span class="seta" aria-hidden="true">›</span></a>
+        <a class="ferr" href="/visita/artes/"><span class="ic" aria-hidden="true" data-ic="moldura"></span><span class="tx"><b>Montar arte para os stories</b><small>Escolha o modelo e o fundo do clube, coloque as capas dos seus livros e baixe a arte pronta</small></span><span class="seta" aria-hidden="true">›</span></a>
+      </div>
+      <p class="muted small" style="margin:12px 0 0">Ranking, sprint coletivo, chat e os pontos do bingo ficam para quem assina.</p>
+    </section>
+
+    <section class="panel" id="sugestao">
+      <p class="lbl">Teste 1</p>
+      <h2>Sugerir um livro</h2>
+      <p class="muted" style="margin:0 0 14px">No clube, as integrantes sugerem os livros pelo site. A administração aprova, e o livro entra na lista do sorteio. Todo mês, 3 livros da lista são sorteados e a turma vota no próximo. Faça uma sugestão de teste:</p>
+      <form class="form" id="fSug" novalidate>
+        <label>Nome do livro<input type="text" id="sTit" maxlength="120" autocomplete="off"></label>
+        <label>Autora ou autor<input type="text" id="sAut" maxlength="120" autocomplete="off"></label>
+        <div class="q"><span class="ql">Gênero</span>
+          <div class="radios"><label><input type="radio" name="sGen" value="Romantasia">Romantasia</label><label><input type="radio" name="sGen" value="Fantasia">Fantasia</label><label><input type="radio" name="sGen" value="Outro gênero">Outro gênero</label></div></div>
+        <p class="muted small" style="margin:-6px 0 0">A leitura oficial é de fantasia e romantasia. Os outros gêneros vão para as LCs fixas (romance, suspense e thriller, true crime).</p>
+        <label>Por que você indica? <small>Opcional</small><textarea id="sObs" rows="2" maxlength="400"></textarea></label>
+        <p class="err" id="sErr" role="alert"></p>
+        <button class="btn wide" type="submit" id="sBtn">Enviar sugestão de teste</button>
+      </form>
+      <div id="sLista"></div>
+    </section>
+
+    <section class="panel" id="questionario">
+      <p class="lbl">Teste 2</p>
+      <h2>Questionário de apresentação</h2>
+      <p class="muted" style="margin:0 0 14px">Quem entra no clube responde estas perguntas para a administração te conhecer como leitora. Você pode responder agora. Só a administração vê.</p>
+      <form class="form" id="fQ" novalidate>
+        <div class="q"><span class="ql">Quais gêneros você mais gosta de ler? <small>Pode marcar vários</small></span>
+          <div class="chips" data-name="generos" data-multi><button type="button" class="chip">Fantasia</button><button type="button" class="chip">Romantasia</button><button type="button" class="chip">Romance</button><button type="button" class="chip">Romance de época</button><button type="button" class="chip">Thriller e suspense</button><button type="button" class="chip">Terror</button><button type="button" class="chip">True crime</button><button type="button" class="chip">Ficção científica</button><button type="button" class="chip">Clássicos</button></div></div>
+        <label>Quais são os seus livros favoritos?<textarea id="qFav" rows="3" maxlength="1000"></textarea></label>
+        <label>Qual foi a última leitura que ganhou 5 estrelas de você?<input type="text" id="qCinco" maxlength="160"></label>
+        <div class="q"><span class="ql">Em média, quantos livros você lê por mês?</span>
+          <div class="chips" data-name="ritmo"><button type="button" class="chip">Menos de 1</button><button type="button" class="chip">1 a 2</button><button type="button" class="chip">3 a 4</button><button type="button" class="chip">5 ou mais</button></div></div>
+        <div class="q"><span class="ql">Você costuma abandonar livros?</span>
+          <div class="chips" data-name="abandona"><button type="button" class="chip">Quase nunca</button><button type="button" class="chip">Às vezes</button><button type="button" class="chip">Com frequência</button></div></div>
+        <div class="q"><span class="ql">Como você lê? <small>Pode marcar vários</small></span>
+          <div class="chips" data-name="formato" data-multi><button type="button" class="chip">Livro físico</button><button type="button" class="chip">Kindle ou e-book</button><button type="button" class="chip">Audiobook</button></div></div>
+        <label>O que faz um clube de leitura valer a pena para você?<textarea id="qValer" rows="3" maxlength="1500"></textarea></label>
+        <div class="q"><span class="ql">Como conheceu a Sociedade Arcádia?</span>
+          <div class="chips" data-name="origem"><button type="button" class="chip">Instagram</button><button type="button" class="chip">Indicação de uma integrante</button><button type="button" class="chip">Indicação de outra pessoa</button><button type="button" class="chip">Outro</button></div></div>
+        <p class="err" id="qErr" role="alert"></p>
+        <button class="btn wide" type="submit" id="qBtn">Salvar respostas</button>
+        <p class="ok" id="qOk" hidden></p>
+      </form>
+    </section>
+
+    <section class="panel" id="mes">
+      <p class="lbl">Estrutura</p>
+      <h2>Como é um mês no clube</h2>
+      <ol class="passos">
+        <li><span><b>Sorteio e votação.</b> A administração sorteia 3 livros da lista oficial, de fantasia e romantasia. Cada integrante vota uma vez, pelo site.</span></li>
+        <li><span><b>Leitura.</b> Durante o mês, cada uma marca no site quanto já leu, comenta por capítulos sem spoiler e pode ler junto com as outras nos sprints.</span></li>
+        <li><span><b>Questionário.</b> Quem terminou o livro responde o questionário de avaliação até o dia anterior ao encontro. Não tem nota mínima.</span></li>
+        <li><span><b>Encontro.</b> Encontro oficial online, pelo Google Meet, com o livro discutido até o final. A data fica na agenda do site.</span></li>
+        <li><span><b>Sorteio do livro.</b> Entre quem terminou e respondeu o questionário, um livro é sorteado da lista de desejos da vencedora.</span></li>
+      </ol>
+      <p class="muted" style="margin:14px 0 0">Além do livro do mês, tem LCs fixas a cada dois meses: romance, suspense e thriller, e true crime.</p>
+      <div style="margin-top:16px"><div class="tela"><div class="vid"><img src="telas/agenda.webp" alt="Página Agenda com encontros de exemplo" loading="lazy"></div></div>
+        <p class="dica">A agenda, com dados de exemplo. Role dentro da tela.</p></div>
+    </section>
+
+    <section class="panel" id="area">
+      <p class="lbl">Exploração</p>
+      <h2>Área das integrantes</h2>
+      <p class="muted" style="margin:0">Estas são as páginas que as integrantes usam. Toque em uma para ver como ela é. Os nomes, números e datas são de exemplo.</p>
+      <div class="paginas" id="paginas"></div>
+    </section>
+
+    <section class="panel" style="text-align:center">
+      <p style="margin:0;font:500 19px var(--display)">Gostou do que viu? A assinatura é R$&nbsp;30 por mês e você pode cancelar quando quiser. ✨</p>
+      <button class="btn wide" type="button" data-assinar style="margin-top:14px">Quero assinar</button>
+    </section>
+  </div>
+
+  <!-- 3) fim -->
+  <section class="panel fimtela" id="fim" hidden>
+    <p class="lbl">Visita encerrada</p>
+    <h2>Sua visita terminou</h2>
+    <p style="margin:8px 0 0">Obrigada por conhecer a Sociedade Arcádia por dentro. 💜 Se quiser fazer parte, a assinatura da turma online é R$&nbsp;30 por mês e você pode cancelar quando quiser.</p>
+    <button class="btn wide" type="button" data-assinar style="margin-top:16px">Quero assinar</button>
+    <p class="muted" style="margin:18px 0 8px">Não é a hora agora? Deixe seu nome na lista de espera que eu te chamo depois.</p>
+    <a class="btn ghost wide" href="/lista-de-espera/?m=online" style="display:block;text-decoration:none">Entrar na lista de espera</a>
+  </section>
+</main>
+
+<!-- barra fixa durante a visita -->
+<div class="fixa" id="fixa" hidden>
+  <div class="in">
+    <div class="prazo"><b id="fPrazo"></b>Assinatura R$&nbsp;30/mês</div>
+    <button class="btn" type="button" data-assinar>Assinar</button>
+  </div>
+</div>
+
+<!-- como assinar -->
+<div class="folha" id="folha" hidden role="dialog" aria-modal="true" aria-labelledby="aT">
+  <section class="panel">
+    <button class="fechar" type="button" id="aFechar">Fechar ✕</button>
+    <p class="lbl">Turma online</p>
+    <h2 id="aT">Assinar a Sociedade Arcádia</h2>
+    <p style="margin:6px 0 0"><b>R$&nbsp;30 por mês</b>, pela InfinitePay. A cobrança se repete todo mês no dia do primeiro pagamento, e você pode cancelar quando quiser.</p>
+    <ol class="passos">
+      <li><span>Pague a assinatura pelo link da InfinitePay.</span></li>
+      <li><span>Me mande uma mensagem no WhatsApp avisando que pagou.</span></li>
+      <li><span>Você recebe o link de entrada, preenche o formulário e o seu acesso é liberado.</span></li>
+    </ol>
+    <a class="btn wide" id="aPagar" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:16px">Pagar R$&nbsp;30 na InfinitePay</a>
+    <a class="btn ghost wide" id="aZap" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Falar no WhatsApp</a>
+    <p class="garantia"><b>Garantia de 7 dias:</b> depois do primeiro pagamento, você tem 7 dias para desistir e receber de volta o valor integral.</p>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.ARC_SET={largo:'banner',alto:'frame'}</script>
+<script src="/fx.js"></script>
+<script src="/icones.js"></script>
+<script src="/config.js"></script>
+<script>window.ARC_WHATS_CLUBE=window.ARC_WHATS</script>
+<script src="/online/config.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DIAS=3,DUR=DIAS*864e5,LSK='arcVisitaOnline';
+  const ZAP=String(window.ARC_WHATS_CLUBE||'5567981215910').replace(/\D/g,'');
+  let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
+  const ls={get(){try{return JSON.parse(localStorage.getItem(LSK))||null}catch(e){return null}},set(v){try{localStorage.setItem(LSK,JSON.stringify(v))}catch(e){}}};
+
+  /* páginas da área das integrantes (telas de exemplo da visita guiada); so:1 = só para quem assina */
+  const PAG=[
+    {id:'integrantes',ic:'lacre',n:'Área das integrantes',d:'A porta de entrada',tx:'Depois que o acesso é liberado, a integrante entra com a conta dela e vê todas as páginas organizadas por assunto. Dá para instalar o site como app no celular.'},
+    {id:'leitura',ic:'livro',n:'Atualização de leitura',d:'Quanto você já leu do livro do mês',tx:'Cada integrante marca a porcentagem que já leu, e a turma vê a leitura de todas. Gera uma imagem pronta para os stories.'},
+    {id:'estante',ic:'estrela',n:'Estante do clube',d:'Livros já lidos e a nota da turma',tx:'Todos os livros que o clube já leu, com a nota média de 1 a 5 estrelas. Ninguém vê a nota de cada uma, só a média.'},
+    {id:'livros',ic:'estante',n:'Livros sugeridos',d:'A lista do sorteio',tx:'A lista de livros que entram no sorteio da leitura oficial, com busca. As integrantes sugerem e a administração aprova.'},
+    {id:'codigo',ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'Os combinados do clube',tx:'O regulamento do clube, com índice e busca. Aqui aparece só um resumo de exemplo.'},
+    {id:'desejos',ic:'presente',n:'Minha lista de desejos',d:'Os livros que você quer ganhar',tx:'Cada integrante monta a lista de livros que quer ganhar. Se for sorteada, o prêmio sai daqui.'},
+    {id:'aniversarios',ic:'bolo',n:'Mural de aniversário',d:'Datas e listas de presentes',tx:'Os aniversários da turma em ordem do próximo, com os links de presentes de cada integrante.'},
+    {id:'mensagem',ic:'balao',n:'Fale com a administração',d:'Elogio, reclamação ou problema',tx:'Um canal direto com a administração, com ou sem nome. A resposta aparece na própria página.'},
+    {id:'guia',ic:'bussola',n:'Guia do site',d:'Passo a passo de cada página',tx:'O manual do site, com perguntas e respostas para cada página.'},
+    {id:'votacao',ic:'carta',n:'Votação do livro do mês',d:'Escolha entre os livros sorteados',tx:'Os 3 livros sorteados ficam abertos para votação por alguns dias. Cada integrante vota uma vez.',so:1},
+    {id:'sprint',ic:'ampulheta',n:'Sprint de leitura',d:'Ler junto, com cronômetro e ranking',tx:'Na turma, o sprint tem sala coletiva para ler junto, chat e ranking de minutos lidos. O timer sozinha você já pode usar agora, no começo da visita.',so:1},
+    {id:'quiz',ic:'pergunta',n:'Quiz ao vivo',d:'Perguntas sobre o livro no encontro',tx:'A pergunta aparece na tela do encontro e cada uma responde pelo celular. Quem acerta mais rápido ganha mais pontos.',so:1},
+    {id:'bingo',ic:'cartela',n:'Bingo literário',d:'Cartela de desafios de leitura',tx:'Na turma, cada desafio cumprido vai com a prova para a administração conferir e vale ponto e prêmio. A cartela você já pode marcar agora, no começo da visita.',so:1},
+    {id:'cartas',ic:'lacre',n:'Cartas Seladas',d:'Teorias lacradas até o dia marcado',tx:'Antes de terminar o livro, cada uma escreve uma teoria e lacra a carta. Todas abrem juntas no dia combinado.',so:1},
+    {id:'arcadiana',ic:'coroa',n:'Arcadiana do Ano',d:'Ranking de pontos do ano',tx:'O ranking anual do clube, com pontos por livros terminados, presença nos encontros e atividades.',so:1}];
+  const ic=k=>window.ARC_ICONE?ARC_ICONE(k):'✦';
+  $('paginas').innerHTML=PAG.map(p=>'<details data-id="'+p.id+'"><summary><span class="ic" aria-hidden="true">'+ic(p.ic)+'</span><span class="tx"><b>'+esc(p.n)+'</b><small>'+esc(p.d)+'</small></span>'+(p.so?'<span class="tag">Só quem assina</span>':'')+'</summary>'+
+    '<div class="corpo"><p>'+esc(p.tx)+(p.so?' Na visita você só vê como é; usar fica para quem assina.':'')+'</p><div class="tela"><div class="vid"><img data-src="telas/'+p.id+'.webp" alt="Página '+esc(p.n)+' com dados de exemplo"></div></div><p class="dica">Role dentro da tela para ver a página inteira.</p></div></details>').join('');
+  document.querySelectorAll('[data-ic]').forEach(s=>s.innerHTML=ic(s.dataset.ic));
+  $('paginas').addEventListener('toggle',e=>{const im=e.target.querySelector&&e.target.querySelector('img[data-src]');if(im&&e.target.open){im.src=im.dataset.src;im.removeAttribute('data-src')}},true);
+
+  /* chips (uma escolha ou várias) */
+  document.querySelectorAll('.chips').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+    if(c.hasAttribute('data-multi'))b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');
+    else c.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
+  const pick=n=>[...document.querySelectorAll('.chips[data-name="'+n+'"] .chip[aria-pressed="true"]')].map(b=>b.textContent);
+  const marca=(n,vals)=>document.querySelectorAll('.chips[data-name="'+n+'"] .chip').forEach(b=>b.setAttribute('aria-pressed',(vals||[]).includes(b.textContent)?'true':'false'));
+
+  /* WhatsApp: máscara e número normalizado (Brasil sem +: ganha o 55) */
+  $('cZap').addEventListener('input',e=>{if(/^\s*\+/.test(e.target.value)){e.target.value='+'+e.target.value.replace(/[^\d ]/g,'').replace(/^\s+/,'').slice(0,19);return}let d=e.target.value.replace(/\D/g,'').slice(0,11);
+    e.target.value=d.length>6?'('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4):d.length>2?'('+d.slice(0,2)+') '+d.slice(2):d});
+  const numero=v=>{const d=String(v).replace(/\D/g,'');if(/^\s*\+/.test(v))return d;return d.length===10||d.length===11?'55'+d:d};
+
+  /* assinar */
+  let LINK='';
+  function abrirAssinar(){
+    const nome=(eu&&eu.nome)||'';
+    $('aZap').href='https://wa.me/'+ZAP+'?text='+encodeURIComponent('Oi! Fiz a visita da Sociedade Arcádia e quero assinar a turma online.'+(nome?' Meu nome é '+nome+'.':''));
+    if(LINK){$('aPagar').href=LINK;$('aPagar').hidden=false}else $('aPagar').hidden=true;
+    $('folha').hidden=false}
+  document.addEventListener('click',e=>{if(e.target.closest('[data-assinar]'))abrirAssinar()});
+  $('aFechar').onclick=()=>$('folha').hidden=true;
+  $('folha').addEventListener('click',e=>{if(e.target===$('folha'))$('folha').hidden=true});
+
+  /* Firebase da turma online (entrada anônima, só para a visita) */
+  const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  let db,uid,eu=null,tel='',inicio=0,podeSalvar=false,timer=null;
+  try{const V='10.12.2';
+    await load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`);
+    const app=firebase.initializeApp(window.ARCADIA_FIREBASE,'visita');
+    const auth=app.auth();db=app.firestore();
+    await new Promise(r=>{const off=auth.onAuthStateChanged(u=>{off();r(u)})});
+    if(!auth.currentUser)await auth.signInAnonymously();
+    uid=auth.currentUser.uid}
+  catch(e){console.warn(e);$('carregando').textContent='Sem conexão agora. Recarregue a página.';return}
+  db.collection('visitaConfig').doc('geral').get().then(d=>{if(d.exists)LINK=String(d.data().link||'')}).catch(()=>{});
+
+  const fmt=ms=>{if(ms<=0)return'Visita encerrada';const h=Math.floor(ms/36e5),d=Math.floor(h/24),hr=h%24,m=Math.floor(ms%36e5/6e4);
+    return d>0?'Faltam '+d+(d>1?' dias':' dia')+(hr?' e '+hr+' h':''):h>0?'Faltam '+h+' h e '+m+' min':'Faltam '+Math.max(1,m)+' min'};
+  const dataHora=t=>new Date(t).toLocaleString('pt-BR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+
+  function mostra(q){$('carregando').hidden=true;$('cadastro').hidden=q!=='cad';$('visita').hidden=q!=='vis';$('visita').style.display=q==='vis'?'flex':'none';$('fim').hidden=q!=='fim';$('fixa').hidden=q!=='vis'}
+  function tic(){const r=inicio+DUR-Date.now();if(r<=0){clearInterval(timer);mostra('fim');window.scrollTo(0,0);return}
+    $('vPrazo').textContent=fmt(r);$('fPrazo').textContent=fmt(r)}
+  function entrar(){
+    $('vOla').textContent=eu&&eu.nome?'Olá, '+eu.nome.split(' ')[0]:'Sua visita';
+    $('vAte').textContent='Sua visita fica aberta até '+dataHora(inicio+DUR)+'.'+(podeSalvar?'':' Neste aparelho os testes não ficam salvos.');
+    if(Date.now()>=inicio+DUR){mostra('fim');return}
+    mostra('vis');tic();clearInterval(timer);timer=setInterval(tic,30000);
+    if(location.hash==='#assinar')abrirAssinar();
+    if(eu){desenhaSug();const p=eu.perfil||{};
+      ['generos','ritmo','abandona','formato','origem'].forEach(k=>marca(k,[].concat(p[k]||[])));
+      $('qFav').value=p.favoritos||'';$('qCinco').value=p.cinco||'';$('qValer').value=p.valer||'';
+      if(eu.perfil){$('qOk').hidden=false;$('qOk').textContent='Respostas salvas. Se mudar alguma coisa, é só salvar de novo.'}}}
+  const ms=t=>t&&t.toMillis?t.toMillis():+t||0;
+
+  /* volta de quem já começou: primeiro pelo aparelho, depois pelo número */
+  async function abrir(numeroTel){
+    const t=await db.collection('visitaTel').doc(numeroTel).get();
+    if(!t.exists)return false;
+    tel=numeroTel;inicio=ms(t.data().inicio);ls.set({tel,inicio});
+    podeSalvar=t.data().uid===uid;
+    if(podeSalvar){const p=await db.collection('visitaPessoa').doc(uid).get().catch(()=>null);eu=p&&p.exists?p.data():null}
+    entrar();return true}
+  try{const g=ls.get();if(!(g&&g.tel&&await abrir(g.tel)))mostra('cad')}
+  catch(e){console.warn(e);mostra('cad')}
+
+  $('fCad').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('cErr');err.textContent='';
+    const nome=$('cNome').value.trim().replace(/\s+/g,' '),zap=$('cZap').value.trim(),n=numero(zap);
+    if(nome.length<2){err.textContent='Escreva seu nome.';$('cNome').focus();return}
+    if(n.length<10||n.length>15){err.textContent='Confira o WhatsApp com DDD.';$('cZap').focus();return}
+    if(!$('cOk').checked){err.textContent='Marque a autorização de contato pelo WhatsApp.';return}
+    $('cBtn').disabled=true;
+    try{
+      if(await abrir(n)){if(Date.now()<inicio+DUR)toast('Este WhatsApp já tem uma visita. Continuando…');$('cBtn').disabled=false;return}
+      const bt=db.batch(),TS=firebase.firestore.FieldValue.serverTimestamp();
+      bt.set(db.collection('visitaTel').doc(n),{uid,inicio:TS});
+      bt.set(db.collection('visitaPessoa').doc(uid),{nome:nome.slice(0,80),whatsapp:zap.slice(0,22),tel:n,inicio:TS,aceite:true});
+      await bt.commit();
+      if(!await abrir(n))throw new Error('sem-visita');
+      window.scrollTo(0,0);
+    }catch(e){console.warn(e);
+      err.textContent=e.code==='permission-denied'?'Este aparelho já fez uma visita com outro WhatsApp. Use o mesmo número da primeira vez.':'Não foi possível começar agora. Tente de novo.'}
+    $('cBtn').disabled=false});
+
+  /* teste 1: sugestão (não entra na lista do clube) */
+  function desenhaSug(){const l=(eu&&eu.sugestoes)||[];
+    $('sLista').innerHTML=l.map(s=>'<div class="sug"><b>'+esc(s.t)+'</b>, de '+esc(s.a)+' · '+esc(s.g)+'<br><span class="st">Aguardando aprovação (teste)</span></div>').join('')+
+      (l.length?'<p class="muted small" style="margin:10px 0 0">No clube, a sugestão aprovada entra na lista do sorteio e pode virar o livro do mês. Esta foi só um teste: não entra na lista de verdade.</p>':'')}
+  $('fSug').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('sErr');err.textContent='';
+    const t=$('sTit').value.trim(),a=$('sAut').value.trim(),g=(document.querySelector('input[name=sGen]:checked')||{}).value;
+    if(!t){err.textContent='Escreva o nome do livro.';return}if(!a){err.textContent='Escreva quem escreveu.';return}if(!g){err.textContent='Escolha o gênero.';return}
+    const s={t:t.slice(0,120),a:a.slice(0,120),g,o:$('sObs').value.trim().slice(0,400)};
+    const l=((eu&&eu.sugestoes)||[]).concat([s]).slice(-5);
+    $('sBtn').disabled=true;
+    try{if(podeSalvar)await db.collection('visitaPessoa').doc(uid).update({sugestoes:l});eu=Object.assign(eu||{},{sugestoes:l});
+      $('fSug').reset();desenhaSug();toast('Sugestão de teste enviada ✨')}
+    catch(e){console.warn(e);err.textContent='Não foi possível enviar agora.'}
+    $('sBtn').disabled=false});
+
+  /* teste 2: questionário de apresentação (a administração vê as respostas) */
+  $('fQ').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('qErr');err.textContent='';
+    const p={generos:pick('generos'),favoritos:$('qFav').value.trim().slice(0,1000),cinco:$('qCinco').value.trim().slice(0,160),ritmo:pick('ritmo')[0]||'',
+      abandona:pick('abandona')[0]||'',formato:pick('formato'),valer:$('qValer').value.trim().slice(0,1500),origem:pick('origem')[0]||''};
+    if(!p.generos.length){err.textContent='Marque pelo menos um gênero.';return}
+    $('qBtn').disabled=true;
+    try{if(podeSalvar)await db.collection('visitaPessoa').doc(uid).update({perfil:p});eu=Object.assign(eu||{},{perfil:p});
+      $('qOk').hidden=false;$('qOk').textContent=podeSalvar?'Respostas salvas. 💜 Se mudar alguma coisa, é só salvar de novo.':'Pronto! Neste aparelho as respostas não ficam salvas.'}
+    catch(e){console.warn(e);err.textContent='Não foi possível salvar agora.'}
+    $('qBtn').disabled=false});
+})();
+</script>
+</body>
+</html>
