@@ -112,6 +112,22 @@
 
   /* nomes das integrantes e link do Meet: a administração mantém em turma/publico. O sprint lê a lista guardada no
      aparelho (online/sprint/config.js); se ela mudou, a página abre de novo uma vez para mostrar os nomes novos. */
+
+  /* o nome da conta é o nome nas páginas: os campos "Escolha seu nome" ficam fixos nele (não dá para escolher outra) */
+  function travarNome(n){
+    if(!n||window.__arcNomeTravado)return;window.__arcNomeTravado=1;
+    var IDS=['nome','sNome','fNome','lNome','cNome','painelNome'];
+    try{var st=document.createElement('style');st.textContent='select.arcEu{-webkit-appearance:none;appearance:none;background-image:none!important;pointer-events:none;opacity:1!important}#painelNome.arcEu{display:none!important}';document.head.appendChild(st)}catch(e){}
+    function aplicar(){document.querySelectorAll('select').forEach(function(s){
+      if(IDS.indexOf(s.id)<0||s.dataset.livre)return;
+      var tem=false;for(var i=0;i<s.options.length;i++){if((s.options[i].value||s.options[i].text)===n){tem=true;break}}
+      if(!tem)s.add(new Option(n,n));
+      if(s.value!==n){s.value=n;s.dispatchEvent(new Event('change',{bubbles:true}))}
+      if(!s.classList.contains('arcEu')){s.classList.add('arcEu');s.tabIndex=-1;s.setAttribute('aria-readonly','true');s.title='Seu nome no clube'}
+    })}
+    aplicar();try{new MutationObserver(function(){aplicar()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    document.addEventListener('DOMContentLoaded',aplicar);
+  }
   function turma(eu){
     return db.collection('turma').doc('publico').get().then(function(d){
       var v=d.exists?d.data():{},nomes=(v.lista||[]).map(function(x){return typeof x==='string'?x:x&&x.nome}).filter(Boolean),meet=v.meet||'';
@@ -124,7 +140,7 @@
       /* cada conta só registra no próprio nome (trava nas regras): as páginas já abrem com ele escolhido */
       if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me;try{me=JSON.parse(ls('me')||'null')}catch(e){}
         me=me&&typeof me==='object'?me:{};me.name=n;ls('me',JSON.stringify(me));ls('aprovada',JSON.stringify(n));
-        ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){ls(k,JSON.stringify(n))})}
+        ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){ls(k,JSON.stringify(n))});travarNome(n)}
       /* a lista mudou: abre a página de novo uma vez para cada lista nova (antes era só uma vez por sessão, e quem entrava depois ficava de fora) */
       if(antes!==depois){var k='arcadiaOnline:recarregou';try{if(sessionStorage.getItem(k)!==depois){sessionStorage.setItem(k,depois);location.reload();return new Promise(function(){})}}catch(e){}}
     }).catch(function(e){console.warn('turma',e)})}
