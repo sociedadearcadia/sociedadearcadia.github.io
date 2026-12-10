@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inscrições e lista de espera · Sociedade Arcádia</title>
-<meta name="description" content="Lista de espera da Sociedade Arcádia, clube de leitura para mulheres, presencial em Campo Grande, MS, e online. Turma online com inscrições abertas, começa em 10 de dezembro de 2026. Turma presencial completa, com lista de espera.">
+<meta name="description" content="Lista de espera da Sociedade Arcádia, clube de leitura para mulheres, presencial em Campo Grande, MS, e online. Turma online com inscrições abertas, já começou. Turma presencial completa, com lista de espera.">
 <meta name="theme-color" content="#170f33">
 <meta property="og:title" content="Inscrições · Sociedade Arcádia">
-<meta property="og:description" content="Online: inscrições abertas, começa em 10 de dezembro de 2026. Presencial (Campo Grande, MS): turma completa, lista de espera aberta.">
+<meta property="og:description" content="Online: inscrições abertas, a turma já começou. Presencial (Campo Grande, MS): turma completa, lista de espera aberta.">
 <meta property="og:image" content="https://sociedadearcadia.com.br/previa-link.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -199,11 +199,11 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   .leituras{padding:34px 40px 28px}
   .livros{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 }
-.visitaTopo{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--cream);background:linear-gradient(160deg,rgba(120,72,190,.35),rgba(23,15,51,.7));border:1px solid rgba(214,180,108,.7);text-align:center}
+.visitaTopo{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--cream);background:linear-gradient(160deg,rgba(232,139,214,.38),rgba(23,15,51,.75));border:1.5px solid #e88bd6;box-shadow:0 0 22px rgba(232,139,214,.45);text-align:center}
 .visitaTopo[hidden]{display:none}
 .visitaTopo b{font:600 16px Lora,Georgia,serif;color:#fff}
 .visitaTopo span{font-size:13.5px;color:#d9cdee;line-height:1.4}
-.visitaTopo em{font-style:normal;font-weight:700;color:#e8c98a;margin-top:4px}
+.visitaTopo em{font-style:normal;font-weight:700;color:#2a0d2e;background:linear-gradient(180deg,#ffc2ea,#e88bd6);border-radius:999px;padding:8px 16px;margin:8px auto 0}
 </style>
 </head>
 <body>
@@ -394,7 +394,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       <ol class="passos" id="passos" hidden>
         <li class="feito">Cadastro recebido.</li>
         <li>Você recebe uma mensagem da Bia no WhatsApp com o link de pagamento da assinatura.</li>
-        <li>Com o pagamento confirmado, você recebe o acesso ao clube. A turma começa em 10/12.</li>
+        <li>Com o pagamento confirmado, você recebe o acesso ao clube.</li>
       </ol>
       <p id="dTour" hidden><a class="tbtn" href="/visita-k7q3lua/">Conhecer o clube por dentro</a><a class="tbtn zap" id="dZap" data-zap="Oi! Acabei de me inscrever na turma online da Sociedade Arcádia." target="_blank" rel="noopener" hidden>Falar no WhatsApp</a></p>
       <p>Enquanto isso, acompanhe o clube no <a href="https://www.instagram.com/sociedadearcadia/" target="_blank" rel="noopener">Instagram</a>.</p>
@@ -438,8 +438,8 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   if(ZAP){document.querySelectorAll('[data-zap]').forEach(a=>{a.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent(a.dataset.zap);a.hidden=false});$('duvida').hidden=false}
   const modal=()=>{const c=document.querySelector('.chips[data-name="modalidade"] .chip[aria-pressed="true"]');return c?c.dataset.m:''};
   const TXT={
-    online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Começa em 10/12/2026','Assinatura de R$ 30/mês','Mulheres 18+'],
-      intro:'A Sociedade Arcádia Online começa em 10 de dezembro de 2026. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. É uma assinatura mensal de R$ 30, cobrada todo mês, e dá para cancelar quando quiser (quem cancela libera a vaga para a lista de espera). A primeira leitura será escolhida por votação em dezembro.',
+    online:{lbl:'Inscrições abertas',h1:'Quero fazer parte',facts:['Online','Já começou','Assinatura de R$ 30/mês','Mulheres 18+'],
+      intro:'A Sociedade Arcádia Online começou em 10 de dezembro de 2026, e dá para entrar quando quiser. Para mulheres a partir de 18 anos, de qualquer lugar do Brasil ou do mundo. É uma assinatura mensal de R$ 30, cobrada todo mês, e dá para cancelar quando quiser (quem cancela libera a vaga para a lista de espera). A primeira leitura será escolhida por votação em dezembro.',
       ok:'Autorizo o contato pelo WhatsApp sobre a minha inscrição.',btn:'Quero fazer parte',
       dLbl:'Cadastro recebido',dH2:'Que bom ter você!',dP:'A administração vai falar com você pelo WhatsApp para confirmar a sua entrada e enviar o pagamento. O acesso é liberado depois que o pagamento é confirmado.',
       dP2:'Plataforma e horários dos encontros saem na agenda do clube. A primeira leitura será escolhida por votação em dezembro.'},
