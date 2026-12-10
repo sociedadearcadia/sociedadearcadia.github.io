@@ -104,13 +104,29 @@
       return db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:'',desejos:'',em:firebase.firestore.FieldValue.serverTimestamp()})
         .then(function(){aguardando(u,{nome:nome})})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
 
+
+  /* o nome da conta é o nome nas páginas: os campos "Escolha seu nome" ficam fixos nele (não dá para escolher outra) */
+  function travarNome(n){
+    if(!n||window.__arcNomeTravado)return;window.__arcNomeTravado=1;
+    var IDS=['nome','sNome','fNome','lNome','cNome','painelNome'];
+    try{var st=document.createElement('style');st.textContent='select.arcEu{-webkit-appearance:none;appearance:none;background-image:none!important;pointer-events:none;opacity:1!important}#painelNome.arcEu{display:none!important}';document.head.appendChild(st)}catch(e){}
+    function aplicar(){document.querySelectorAll('select').forEach(function(s){
+      if(IDS.indexOf(s.id)<0||s.dataset.livre)return;
+      var tem=false;for(var i=0;i<s.options.length;i++){if((s.options[i].value||s.options[i].text)===n){tem=true;break}}
+      if(!tem)s.add(new Option(n,n));
+      if(s.value!==n){s.value=n;s.dispatchEvent(new Event('change',{bubbles:true}))}
+      if(!s.classList.contains('arcEu')){s.classList.add('arcEu');s.tabIndex=-1;s.setAttribute('aria-readonly','true');s.title='Seu nome no clube'}
+    })}
+    aplicar();try{new MutationObserver(function(){aplicar()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    document.addEventListener('DOMContentLoaded',aplicar);
+  }
   /* o nome aprovado vira o nome escolhido nas páginas (sprint, leitura, agenda...) deste aparelho */
   function turma(eu){
     try{if(eu&&eu.nome){var n=String(eu.nome).slice(0,30),me=JSON.parse(localStorage.getItem('arcadia:me')||'null');
       localStorage.setItem('arcadia:aprovada',JSON.stringify(n));
       /* cada conta só registra no próprio nome (trava nas regras): as páginas já abrem com ele escolhido */
       me=me&&typeof me==='object'?me:{};me.name=n;localStorage.setItem('arcadia:me',JSON.stringify(me));
-      ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){localStorage.setItem('arcadia:'+k,JSON.stringify(n))})}}catch(e){}
+      ['leituraNome','agendaNome','desafioNome','desejosNome','livrosNome','ideiasNome','votacaoNome','redesNome','limpezaNome','estanteNome','arcadianaNome','bingoNome','cartasNome','lcNome','painelNome'].forEach(function(k){localStorage.setItem('arcadia:'+k,JSON.stringify(n))});travarNome(n)}}catch(e){}
     /* nomes das integrantes aprovadas (inclui quem entrou depois da lista fixa): /sprint/config.js junta na lista */
     return db.collection('turma').doc('publico').get().then(function(d){
       var l=d.exists?(d.data().lista||[]):[];var nomes=l.map(function(x){return typeof x==='string'?x:(x&&x.nome)||''}).filter(Boolean);
