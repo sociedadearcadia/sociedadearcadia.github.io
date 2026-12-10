@@ -199,11 +199,11 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   .leituras{padding:34px 40px 28px}
   .livros{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 }
-.visitaTopo{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--cream);background:linear-gradient(160deg,rgba(232,139,214,.38),rgba(23,15,51,.75));border:1.5px solid #e88bd6;box-shadow:0 0 22px rgba(232,139,214,.45);text-align:center}
-.visitaTopo[hidden]{display:none}
-.visitaTopo b{font:600 16px Lora,Georgia,serif;color:#fff}
-.visitaTopo span{font-size:13.5px;color:#d9cdee;line-height:1.4}
-.visitaTopo em{font-style:normal;font-weight:700;color:#2a0d2e;background:linear-gradient(180deg,#ffc2ea,#e88bd6);border-radius:999px;padding:8px 16px;margin:8px auto 0}
+.visitaTopo{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:320px;margin:16px auto 0;padding:12px 16px;border-radius:18px;text-decoration:none;text-align:center;line-height:1.2;background:linear-gradient(180deg,#ffd0ef,#ec9ad9);color:#2a0d2e;box-shadow:0 6px 24px rgba(236,154,217,.45)}
+.visitaTopo[hidden],.visitaNota[hidden]{display:none}
+.visitaTopo b{font-weight:700;font-size:16.5px}
+.visitaTopo small{font-size:12.5px;font-weight:600;opacity:.75}
+.visitaNota{margin:8px auto 0;max-width:320px;font-size:13px;line-height:1.4;color:#d9cdee;text-align:center}
 </style>
 </head>
 <body>
@@ -221,11 +221,12 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       <p class="lbl" id="tLbl">Inscrições</p>
       <h1 id="tH1">Faça parte</h1>
       <ul class="facts" id="tFacts"><li>Online: inscrições abertas</li><li>Presencial: turma completa</li><li>Mulheres 18+</li></ul>
+      <a class="visitaTopo" id="visitaTopo" href="/visita/"><b id="visitaB">Fazer uma visita</b><small>grátis, por 3 dias</small></a>
+      <p class="visitaNota" id="visitaNota" hidden></p>
     </div>
 
     <div id="formBox">
       <p class="intro" id="tIntro">Escolha a turma no formulário abaixo.</p>
-      <a class="visitaTopo" id="visitaTopo" href="/visita/" hidden><b>Ainda em dúvida? Conheça por dentro antes de decidir.</b><span>Visita grátis de 3 dias: use o sprint, o diário, o bingo e veja como o clube funciona.</span><em>Fazer a visita ›</em></a>
       <section class="inclui" id="inclui" hidden aria-labelledby="incluiT">
         <p class="lbl" style="text-align:center">Mensalidade de R$ 30</p>
         <h2 id="incluiT">O que você recebe</h2>
@@ -450,7 +451,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       dP2:'Enquanto isso, você pode participar da turma online e pedir a migração quando houver vaga ou ampliação do presencial. Você continua na lista de espera presencial, na mesma posição. A migração não é imediata nem garantida.'}};
   let txt=null;
   function aplicaModal(){const m=modal();$('ondeOn').hidden=m!=='online';$('ondePres').hidden=m==='online';$('mDica').textContent=DICA[m]||'';
-    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('visitaTopo').hidden=m!=='online';$('inclui').hidden=!m;document.querySelectorAll('#inclui [data-t]').forEach(li=>li.hidden=li.dataset.t!==m);$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
+    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('visitaB').textContent=m==='presencial'?'Conhecer a turma online':'Fazer uma visita';$('visitaNota').hidden=m!=='presencial';$('visitaNota').textContent=m==='presencial'?'Com pressa? Faça uma visita grátis de 3 dias à turma online. Quem entra no online continua nesta lista, na mesma posição.':'';$('inclui').hidden=!m;document.querySelectorAll('#inclui [data-t]').forEach(li=>li.hidden=li.dataset.t!==m);$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
     if(txt){$('tLbl').textContent=txt.lbl;$('tH1').textContent=txt.h1;$('tIntro').textContent=txt.intro;$('okT').textContent=txt.ok;$('send').textContent=txt.btn;
       $('tFacts').innerHTML=txt.facts.map(x=>'<li>'+x+'</li>').join('');document.title=txt.h1+' · Sociedade Arcádia'}
     $('zap').placeholder=m==='online'?'DDD e número (fora do Brasil, comece com +)':'(67) 99999-9999'}
