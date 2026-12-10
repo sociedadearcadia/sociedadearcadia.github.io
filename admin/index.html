@@ -125,6 +125,7 @@ details.grupo[open]>summary{margin-bottom:10px}
       {ic:'conselho',n:'Acesso das integrantes',d:'3. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/admin/acesso/'},
       {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'4. Colar ou atualizar o texto do Código',u:'/codigo/admin/'}]},
     {t:'Integrantes',itens:[
+      {ic:'calendario',n:'Minhas pendências',d:'O que chegou no site para você e os prazos do mês (votação, questionário, sorteio, prêmio), com Feito (só você vê)',u:'/admin/tarefas/'},
       {ic:'balao',n:'Pendências e cobranças',d:'Quem ainda não confirmou presença, votou, respondeu ou preencheu, com a mensagem pronta no WhatsApp (só você vê)',u:'/admin/pendencias/'},
       {ic:'grafico',n:'Participação das integrantes',d:'Visitas, sprint, leitura, votos e presença de cada uma (só você vê)',u:'/admin/participacao/'},
       {ic:'balao',n:'Mensagens para a administração',d:'Elogios, reclamações e problemas (só você vê)',u:'/mensagem/admin/'},
@@ -224,6 +225,7 @@ details.grupo[open]>summary{margin-bottom:10px}
     if(ps.size)li(ps.size,ps.size>1?'Formulários para aprovar':'Formulário para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),AC,'Abrir');
     if(pg.length)li(pg.length,'Aguardando pagamento',pg.map(x=>x.nome).join(', '),E,'Abrir');
     if(ch.length)li(ch.length,'Chamadas sem link de pagamento',ch.map(x=>x.nome).join(', '),E,'Abrir');
+    L.push('<li><span class="tx">Minhas pendências<small>O que chegou no site e os prazos do mês, com Feito</small></span><a href="/'+(ONL?'online/':'')+'admin/tarefas/">Ver</a></li>');
     L.push('<li><span class="tx">Pendências das integrantes<small>Quem ainda não votou, respondeu, confirmou presença ou conferiu os dados</small></span><a href="'+PD+'">Ver</a></li>');
     $('hoje').innerHTML=L.join('');$('hojeP').hidden=false}catch(e){console.warn('hoje',e)}}
 
