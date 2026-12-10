@@ -43,6 +43,8 @@ def reescrever(t, todas):
     # links e arquivos absolutos das páginas das integrantes -> /online/...
     t = re.sub(r'''(["'`(=,\s])/(%s)(?=[/"'`?#)\s]|$)''' % alt, r'\1/online/\2', t)
     t = re.sub(r'sociedadearcadia\.com\.br/(%s)(?=[/\s"\'`<)]|$)' % alt, r'sociedadearcadia.com.br/online/\1', t)
+    # lista de espera e entradas da administração (a página pública /lista-de-espera/ continua uma só)
+    t = re.sub(r'(?<!/online)/lista-de-espera/respostas/', '/online/lista-de-espera/respostas/', t)
     t = t.replace('"/config.js"', '"/online/config.js"').replace("'/config.js'", "'/online/config.js'")
     # memória do aparelho separada da do presencial
     t = t.replace("'arcadia:", "'arcadiaOnline:").replace('"arcadia:', '"arcadiaOnline:').replace('`arcadia:', '`arcadiaOnline:')
