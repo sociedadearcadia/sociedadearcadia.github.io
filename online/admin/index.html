@@ -143,6 +143,7 @@ details.grupo[open]>summary{margin-bottom:10px}
       {ic:'calendario',n:'Agenda',d:'Adicionar encontros e ver confirmações',u:'/online/agenda/admin/',c:1},
       {ic:'lanterna',n:'Ideias de atividades',d:'Aprovar ou recusar ideias',u:'/online/ideias/admin/',c:1}]},
     {t:'Jogos e pontos',itens:[
+      {ic:'coroa',n:'Títulos Fora da Estante (Natal 2026)',d:'Temporário: abrir e encerrar a votação, elegíveis, resultados, distribuição e revelação ao vivo',u:'/titulos/admin/',presencial:1},
       {ic:'cartela',n:'Bingo',d:'Tabela, cartelas, códigos e provas para conferir',u:'/online/bingo/admin/',c:1},
       {ic:'coroa',n:'Arcadiana do Ano',d:'Lançar pontos e ver o ranking',u:'/online/arcadiana/admin/'},
       {ic:'estrela',n:'Desafio do mês',d:'Publicar o desafio do mês e ver quem cumpriu',u:'/online/desafio/admin/',c:1},
@@ -168,7 +169,7 @@ details.grupo[open]>summary{margin-bottom:10px}
     q=(q||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
     let total=0;
     $('grupos').innerHTML=GRUPOS.map(g=>{
-      const its=g.itens.filter(i=>(papel==='admin'||i.c)).filter(i=>!q||(i.n+' '+i.d+' '+g.t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q));
+      const its=g.itens.filter(i=>(papel==='admin'||i.c)&&!(i.presencial&&/^\/online(\/|$)/.test(location.pathname))).filter(i=>!q||(i.n+' '+i.d+' '+g.t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q));
       total+=its.length;if(!its.length)return'';
       const ab=q||abertosG.includes(g.t);
       return '<details class="panel grupo" data-g="'+esc(g.t)+'"'+(ab?' open':'')+'><summary><p class="lbl">'+esc(g.t)+'</p><span class="gq">'+its.length+'</span></summary>'+(g.d?'<p class="muted small" style="margin:-4px 0 8px">'+esc(g.d)+'</p>':'')+'<ul class="atalhos">'+its.map(i=>

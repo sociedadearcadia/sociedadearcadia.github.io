@@ -654,6 +654,8 @@ const $=id=>document.getElementById(id);
 if(!HG.janela(HGC.datas,'biblioteca').aberta){$('hgCarrega').innerHTML='<div style="text-align:center;padding:20px;max-width:420px"><p style="font-size:18px">A Biblioteca de Hogwarts abre em '+HG.fmtD(HGC.datas.biblioteca)+'.</p><p><a href="/online/hogwarts/" style="color:#e6be6e">Voltar ao Salão Principal</a></p></div>';return}
 if(!HGC.casa){$('hgCarrega').hidden=true;await HG.pedirCasa(HGC,{titulo:'Bem-vinda à Biblioteca de Hogwarts!',texto:'Antes de começar, precisamos saber quem chegou à Biblioteca e a qual casa você pertence.'})}
 $('hgCarrega').hidden=true;
+/* a administração recomeçou a LC (aba "Recomeçar a LC"): limpa o histórico e os sprints guardados neste aparelho */
+{const Z=+(HGC.geral||{}).zerado||0;try{if(Z&&(+localStorage.getItem('hogwartsOnline:bib:zerado')||0)<Z){['log','rankFila','colUltimo','colDesde','colSalvo','grupoJoined','presenca'].forEach(k=>localStorage.removeItem('hogwartsOnline:bib:'+k));localStorage.setItem('hogwartsOnline:bib:zerado',String(Z))}}catch(e){}}
 const GE=HGC.geral,TEMPO=k=>Math.max(1,Math.min(180,Math.round(+GE[k]||HG.GERAL_PADRAO[k])));
 window.ARCADIA_CONFIG={firebase:window.ARCADIA_FIREBASE,coletivo:{leitura:TEMPO('leitura'),prosa:TEMPO('prosa'),rodadas:1},abertura:TEMPO('org'),sala:GE.sala||'',
   frases:[['Malfeito feito.','Harry Potter'],['É Leviôsa, não Leviosá.','Harry Potter'],['Juro solenemente não fazer nada de bom.','Harry Potter'],['Você é um bruxo, Harry.','Harry Potter'],
