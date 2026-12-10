@@ -187,12 +187,14 @@
 
   /* aprovar: cria o acesso, apaga o pedido e coloca o nome na lista da turma (sprint, Hogwarts online e listas de nomes) */
   async function aprovar(uid,nome){const p=pedidosM[uid];if(!p)return;
-    const bt=db.batch();bt.set(db.collection('membros').doc(uid),{email:p.email,nome,casa:p.casa||'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+    const bt=db.batch();bt.set(db.collection('membros').doc(uid),{email:p.email,nome,...(p.nomeCompleto?{nomeCompleto:String(p.nomeCompleto).slice(0,120)}:{}),casa:p.casa||'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:firebase.firestore.FieldValue.serverTimestamp()});
     bt.delete(db.collection('pedidosAcesso').doc(uid));await bt.commit();
     try{const t=await db.collection('turma').doc('publico').get();const d=t.exists?t.data():{};const l=Array.isArray(d.lista)?d.lista.slice():[];
       if(!l.some(x=>(typeof x==='string'?x:x&&x.nome)===nome)){l.push({nome,casa:p.casa||''});
         await db.collection('turma').doc('publico').set({lista:l,meet:String(d.meet||''),em:firebase.firestore.FieldValue.serverTimestamp()})}}
-    catch(e){console.warn('turma',e)}}
+    catch(e){console.warn('turma',e)}
+    try{const k=String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      await db.collection('turma').doc('nomes').set({chaves:firebase.firestore.FieldValue.arrayUnion(k),em:Date.now()},{merge:true})}catch(e){console.warn('nomes',e)}}
 
   document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value.trim();desenhar()}});
   document.addEventListener('click',async e=>{
@@ -215,6 +217,7 @@
       try{await navigator.clipboard.writeText(linkEntrada(p.convite));toast('Link copiado')}catch(x){prompt('Copie o link:',linkEntrada(p.convite))}return}
     const ap=e.target.closest('[data-aprovar]');if(ap){const uid=ap.dataset.aprovar,inp=document.querySelector('input[data-nome="'+uid+'"]');
       const nome=(inp?inp.value:'').trim().replace(/\s+/g,' ').slice(0,30);if(nome.length<2)return toast('Escreva o nome que vai aparecer no site');
+      const chaveNome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');if(Object.entries(membrosM).some(([id,m])=>id!==uid&&chaveNome(m.nome)===chaveNome(nome)))return toast('Já existe uma integrante com o nome '+nome+'. Mude um pouco (ex.: sobrenome ou inicial) antes de aprovar.');
       ap.disabled=true;try{await aprovar(uid,nome);toast(nome+' aprovada');carregar()}catch(x){ap.disabled=false;toast('Não deu para aprovar: '+(x.code||'erro'))}}});
   $('recarregar').onclick=()=>carregar();
 

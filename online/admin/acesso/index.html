@@ -107,6 +107,10 @@
   let pedidos=[],membros=[],offs=[],editando=null,publico=null;
   /* lista pública da turma (nomes e casas) + link do Meet: o sprint online e o Hogwarts online leem daqui */
   function listaPublica(){const vistos=new Set();return membros.map(m=>({nome:String(m.nome||'').trim().slice(0,30),casa:m.casa||''})).filter(x=>{const k=x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!x.nome||vistos.has(k))return false;vistos.add(k);return true})}
+  /* só as chaves dos nomes (sem e-mail): quem pede acesso vê na hora se o nome já está em uso */
+  let nomesPub='';
+  async function publicarNomes(){const chaves=[...new Set(membros.map(m=>chaveNome(m.nome)).filter(Boolean))].sort().slice(0,500),j=JSON.stringify(chaves);
+    if(j===nomesPub)return;nomesPub=j;try{await db.collection('turma').doc('nomes').set({chaves,em:Date.now()})}catch(e){nomesPub='';console.warn('nomes',e)}}
   async function publicar(meet){
     if(publico===null)return;
     const novo={lista:listaPublica(),meet:meet===undefined?(publico.meet||''):meet};
@@ -118,7 +122,7 @@
     if(publico===null)return toast('Espere carregar e tente de novo');
     publico.meet=null;await publicar(v);toast(v?'Link do Meet salvo':'Link do Meet apagado')};
   function desenhar(){
-    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b><small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+' · '+link(p.desejos)+'</small></span>'+
+    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b>'+(p.nomeCompleto?'<small>'+esc(p.nomeCompleto)+'</small>':'')+'<small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+' · '+link(p.desejos)+'</small></span>'+
       '<button type="button" class="no" data-recusar="'+esc(p._id)+'">Recusar</button><button type="button" class="ok" data-aprovar="'+esc(p._id)+'">Aprovar</button></li>').join('')
       :'<li><span class="tx"><small>Nenhum pedido agora.</small></span></li>';
     const q=$('busca').value.trim().toLowerCase();
@@ -129,20 +133,26 @@
       '<label class="campo">Casa de Hogwarts<select id="edC"><option value="">Ainda não sabe</option>'+Object.entries(CASAS).map(([k,n])=>'<option value="'+k+'"'+(m.casa===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
       '<label class="campo">Lista de desejos (Amazon ou Mercado Livre)<input id="edD" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="400" value="'+esc(m.desejos||'')+'"></label>'+
       '<div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="no" data-cancelar="1">Cancelar</button><button type="button" class="ok" data-salvar="'+esc(m._id)+'">Salvar</button></div></li>'
-      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b><small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+' · '+link(m.desejos)+'</small></span>'+
+      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b>'+(m.nomeCompleto?'<small>'+esc(m.nomeCompleto)+'</small>':'')+'<small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+' · '+link(m.desejos)+'</small></span>'+
       '<button type="button" class="ed" data-editar="'+esc(m._id)+'">Editar</button><button type="button" class="no" data-remover="'+esc(m._id)+'">Remover</button></li>').join('')
       :'<li><span class="tx"><small>'+(membros.length?'Ninguém com esse nome.':'Ninguém aprovada ainda.')+'</small></span></li>'}
+  /* nomes iguais confundem as listas "Quem é você?": não deixa aprovar nem salvar um nome que outra integrante já usa */
+  const chaveNome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const nomeUsado=(nome,id)=>membros.some(m=>m._id!==id&&chaveNome(m.nome)===chaveNome(nome));
   $('busca').addEventListener('input',desenhar);
 
   document.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-aprovar],button[data-recusar],button[data-remover],button[data-editar],button[data-cancelar],button[data-salvar]');if(!b)return;
     if(b.dataset.editar){editando=b.dataset.editar;desenhar();return}
     if(b.dataset.cancelar){editando=null;desenhar();return}
     if(b.dataset.salvar){const m=membros.find(x=>x._id===b.dataset.salvar);if(!m)return;const nome=$('edN').value.trim().replace(/\s+/g,' ').slice(0,30);
-      if(nome.length<2)return toast('Escreva o nome');b.disabled=true;
+      if(nome.length<2)return toast('Escreva o nome');if(nomeUsado(nome,m._id))return toast('Já existe uma integrante com o nome '+nome+'. Mude um pouco (ex.: sobrenome ou inicial).');b.disabled=true;
       try{await db.collection('membros').doc(m._id).update({nome,casa:$('edC').value,desejos:$('edD').value.trim().slice(0,400)});editando=null;toast('Salvo')}
       catch(e){b.disabled=false;toast('Não deu para salvar: '+e.code)}return}
-    if(b.dataset.aprovar){const p=pedidos.find(x=>x._id===b.dataset.aprovar);if(!p)return;b.disabled=true;
-      try{const bt=db.batch();bt.set(db.collection('membros').doc(p._id),{email:p.email,nome:String(p.nome||'').slice(0,30),casa:CASAS[p.casa]?p.casa:'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:FV.serverTimestamp()});
+    if(b.dataset.aprovar){const p=pedidos.find(x=>x._id===b.dataset.aprovar);if(!p)return;
+      let nomeAp=String(p.nome||'').trim().replace(/\s+/g,' ').slice(0,30);
+      while(nomeUsado(nomeAp,p._id)){const n=prompt('Já existe uma integrante chamada '+nomeAp+'. Escreva outro nome para '+(p.email||'esta pessoa')+' (ex.: com sobrenome ou inicial):',nomeAp);if(n===null)return;nomeAp=n.trim().replace(/\s+/g,' ').slice(0,30);if(nomeAp.length<2)return toast('Escreva o nome')}
+      p.nome=nomeAp;b.disabled=true;
+      try{const bt=db.batch();bt.set(db.collection('membros').doc(p._id),{email:p.email,nome:String(p.nome||'').slice(0,30),...(p.nomeCompleto?{nomeCompleto:String(p.nomeCompleto).slice(0,120)}:{}),casa:CASAS[p.casa]?p.casa:'',desejos:String(p.desejos||'').slice(0,400),em:Date.now(),aprovadoEm:FV.serverTimestamp()});
         bt.delete(db.collection('pedidosAcesso').doc(p._id));await bt.commit();toast((p.nome||p.email)+' aprovada')}
       catch(e){b.disabled=false;toast('Não deu para aprovar: '+e.code)}}
     else if(b.dataset.recusar){const p=pedidos.find(x=>x._id===b.dataset.recusar);if(!p||!confirm('Recusar o pedido de '+(p.nome||p.email)+'?'))return;
@@ -160,7 +170,7 @@
     let membrosOk=false;
     offs.push(db.collection('turma').doc('publico').onSnapshot(d=>{const v=d.exists?d.data():{};const primeira=publico===null;publico={lista:v.lista||[],meet:v.meet||''};
       if(primeira||document.activeElement!==$('meet'))$('meet').value=publico.meet;if(membrosOk)publicar()},e=>toast('Erro ao ler a lista da turma: '+e.code)));
-    offs.push(db.collection('membros').onSnapshot(s=>{membros=s.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(m=>m.email).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),'pt-BR'));membrosOk=true;desenhar();publicar()},e=>toast('Erro ao ler integrantes: '+e.code)));
+    offs.push(db.collection('membros').onSnapshot(s=>{membros=s.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(m=>m.email).sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email),'pt-BR'));membrosOk=true;desenhar();publicar();publicarNomes()},e=>toast('Erro ao ler integrantes: '+e.code)));
   });
 })();
 </script>

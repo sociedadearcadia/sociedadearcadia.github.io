@@ -87,8 +87,10 @@
   var CASAS=[['grifinoria','Grifinória'],['sonserina','Sonserina'],['corvinal','Corvinal'],['lufalufa','Lufa-Lufa']];
   function pedir(u,encerrado){
     tela('<h2>'+(encerrado?'Acesso encerrado':'Pedir acesso')+'</h2><p>'+(encerrado?'O acesso desta conta foi encerrado. Se precisar, peça de novo e a administração avalia.':'Você entrou como <b>'+esc(u.email)+'</b>. Escreva seu nome para a administração saber quem é.')+'</p>'+
-      '<p class="ct">Seu nome, do jeito que vai aparecer no clube</p>'+
-      '<input id="aaN" maxlength="30" autocomplete="name" placeholder="Seu nome" value="'+esc((u.displayName||ls('nome')||'').slice(0,30))+'">'+
+      '<p class="ct">Seu nome completo <span style="color:#cfc3e6">(nome e sobrenome)</span></p>'+
+      '<input id="aaF" maxlength="120" autocomplete="name" placeholder="Nome e sobrenome" value="'+esc((u.displayName||'').slice(0,120))+'">'+
+      '<p class="ct">Como prefere ser chamada? <span style="color:#cfc3e6">(é esse nome que aparece no site, em "Quem é você?")</span></p>'+
+      '<input id="aaN" maxlength="30" autocomplete="nickname" placeholder="Ex.: Ana Flávia" value="'+esc((ls('nome')||'').slice(0,30))+'">'+
       '<p class="ct">Sua casa de Hogwarts</p><div class="casas">'+CASAS.map(function(c){return '<button type="button" data-c="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>'}).join('')+
       '<button type="button" class="nao" data-c="" aria-pressed="false">Ainda não sei</button></div>'+
       '<p class="ct">Link da sua lista de desejos na Amazon ou no Mercado Livre <span style="color:#cfc3e6">(os prêmios são enviados por lá)</span></p>'+
@@ -97,10 +99,16 @@
     box.querySelector('#aaS').onclick=sair;var casa=null;
     box.querySelectorAll('.casas button').forEach(function(b){b.onclick=function(){casa=b.dataset.c;box.querySelectorAll('.casas button').forEach(function(o){o.setAttribute('aria-pressed',o===b)})}});
     box.querySelector('#aaP').onclick=function(){var nome=box.querySelector('#aaN').value.trim().replace(/\s+/g,' ').slice(0,30);
-      if(nome.length<2)return erro('Escreva seu nome.');if(casa===null)return erro('Escolha sua casa de Hogwarts (ou "Ainda não sei").');this.disabled=true;var b=this;
+      var completo=box.querySelector('#aaF').value.trim().replace(/\s+/g,' ').slice(0,120);
+      if(completo.split(' ').length<2)return erro('Escreva seu nome completo, com sobrenome.');
+      if(nome.length<2)return erro('Escreva como prefere ser chamada.');if(casa===null)return erro('Escolha sua casa de Hogwarts (ou "Ainda não sei").');this.disabled=true;var b=this;
       var des=box.querySelector('#aaD').value.trim().slice(0,400);
-      db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:casa,desejos:des,em:firebase.firestore.FieldValue.serverTimestamp()})
-        .then(function(){aguardando(u,{nome:nome})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
+      /* nome repetido não entra: se outra integrante já usa esse nome, pede outro */
+      var chave=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      db.collection('turma').doc('nomes').get().then(function(d){var l=d.exists&&Array.isArray(d.data().chaves)?d.data().chaves:[];return l.indexOf(chave)>=0},function(){return false}).then(function(usado){
+      if(usado){b.disabled=false;var i=box.querySelector('#aaN');i.focus();return erro('Já existe uma integrante com o nome "'+nome+'". Escolha outro nome, por exemplo com sobrenome ou inicial.')}
+      return db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,nomeCompleto:completo,casa:casa,desejos:des,em:firebase.firestore.FieldValue.serverTimestamp()})
+        .then(function(){aguardando(u,{nome:nome})})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
 
   /* nomes das integrantes e link do Meet: a administração mantém em turma/publico. O sprint lê a lista guardada no
      aparelho (online/sprint/config.js); se ela mudou, a página abre de novo uma vez para mostrar os nomes novos. */

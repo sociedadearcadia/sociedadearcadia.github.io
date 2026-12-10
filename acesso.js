@@ -97,8 +97,12 @@
     if(lembrado&&M.indexOf(lembrado)>=0)box.querySelector('#aaN').value=lembrado;
     box.querySelector('#aaP').onclick=function(){var nome=box.querySelector('#aaN').value.trim().replace(/\s+/g,' ').slice(0,30);
       if(nome.length<2)return erro('Escolha o seu nome.');this.disabled=true;var b=this;
-      db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:'',desejos:'',em:firebase.firestore.FieldValue.serverTimestamp()})
-        .then(function(){aguardando(u,{nome:nome})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
+      /* nome repetido não entra: se outra integrante já usa esse nome, pede outro */
+      var chave=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+      db.collection('turma').doc('nomes').get().then(function(d){var l=d.exists&&Array.isArray(d.data().chaves)?d.data().chaves:[];return l.indexOf(chave)>=0},function(){return false}).then(function(usado){
+      if(usado){b.disabled=false;return erro('Já existe uma integrante com o nome "'+nome+'". Escolha outro nome, por exemplo com sobrenome ou inicial.')}
+      return db.collection('pedidosAcesso').doc(u.uid).set({email:u.email,nome:nome,casa:'',desejos:'',em:firebase.firestore.FieldValue.serverTimestamp()})
+        .then(function(){aguardando(u,{nome:nome})})}).catch(function(e){b.disabled=false;erro('Não deu para enviar ('+(e.code||'erro')+'). Tente de novo.')})}}
 
   /* o nome aprovado vira o nome escolhido nas páginas (sprint, leitura, agenda...) deste aparelho */
   function turma(eu){
