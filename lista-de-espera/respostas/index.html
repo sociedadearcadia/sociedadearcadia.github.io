@@ -38,6 +38,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .visitas{margin-bottom:14px}.tab{overflow-x:auto}.visitas table{border-collapse:collapse;width:100%;font-size:13.5px}
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
 .etp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.etp .et{font:700 13.5px var(--body);border-radius:999px;padding:9px 14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;text-decoration:none}.etp .zap{background:linear-gradient(180deg,#c9f0d3,#8fd6a6);color:#0f2a19;border:0}.etp .ok{background:linear-gradient(180deg,#e1d2ff,#c9b6f2);color:#170f33;border:0}.etp .lk{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer}.etp input{flex:1;min-width:140px;padding:8px 12px;font-size:15px}
+.bw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.feito-b{font:600 12.5px 'Nunito Sans',sans-serif;color:#cdbfe6;background:none;border:1px dashed rgba(214,180,108,.5);border-radius:999px;padding:6px 10px;cursor:pointer}.fe{font:600 12.5px 'Nunito Sans',sans-serif;color:#c9f0d3}
 </style>
 </head>
 <body>
@@ -146,7 +147,10 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       '<button class="retorno" data-id="'+esc(r._id)+'" data-r="retorno" aria-pressed="'+(k==='retorno')+'">'+(k==='retorno'?'✓ ':'')+RES.retorno+'</button></div>'+
       (k?'<p class="quando">Marcado em '+(d||'agora')+'. Toque de novo no botão para desmarcar.</p>':'')+
       (e.copiaOnline?'<p class="quando">Cadastro copiado para a lista de espera online'+(e.copiaOnline.toDate?' em '+e.copiaOnline.toDate().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')+'.</p>':(k==='online'&&!podeApagar?'<p class="quando">A cópia para a lista online é feita quando a Bia marca.</p>':''))+'</div>'}
-  function btn(r,wa,tipo,txt,rot,cls){return '<a class="boas'+(cls?' '+cls:'')+'" data-id="'+esc(r._id)+'" data-t="'+tipo+'" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">'+rot+'</a>'}
+  /* cada botão de mensagem tem ao lado "Marcar como feito", para quando a mensagem foi mandada direto no WhatsApp */
+  function btn(r,wa,tipo,txt,rot,cls){const feito=(r.enviadas||{})[tipo];
+    return '<span class="bw"><a class="boas'+(cls?' '+cls:'')+'" data-id="'+esc(r._id)+'" data-t="'+tipo+'" href="https://wa.me/'+wa+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">'+rot+'</a>'+
+      (feito?'<span class="fe">✓ feito</span>':'<button class="feito-b" data-id="'+esc(r._id)+'" data-t="'+tipo+'">Marcar como feito</button>')+'</span>'}
   /* presencial: abriu vaga e ela entrou na turma */
   const INGRESSO='https://sociedadearcadia.com.br/ingresso/';
   function vaga(r){const nome=String(r.nome||'').trim().split(/\s+/)[0]||'';
@@ -180,7 +184,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     if(et==='lista'&&resp(r)!=='entrou')return'';
     let ac='';
     if(et==='lista'||et==='chamada')ac='<button class="et" data-etapa="pagamento" data-id="'+id+'">Mandei o link de pagamento</button>';
-    else if(et==='pagamento')ac='<button class="et zap" data-pagou="'+id+'">Pagou: mandar o link de entrada</button><button class="lk" data-etapa="lista" data-id="'+id+'">Voltar</button>';
+    else if(et==='pagamento')ac='<button class="et zap" data-pagou="'+id+'">Pagou: mandar o link de entrada</button><button class="et" data-pagou="'+id+'" data-sem="1">Pagou: só marcar e gerar o link</button><button class="lk" data-etapa="lista" data-id="'+id+'">Voltar</button>';
     else if(et==='paga')ac='<a class="et zap" target="_blank" rel="noopener" data-reenvia="'+id+'" href="#">Mandar o link de entrada de novo</a><button class="lk" data-copia="'+id+'">Copiar o link</button>';
     else if(et==='ingresso'){const ing=ingPorConvite[r.convite],ped=ing&&pedidosM[ing._id];
       ac=souAdmin?(ped?'<input data-nome="'+esc(ing._id)+'" maxlength="30" value="'+esc(ped.nome||'')+'" aria-label="Nome no site"><button class="et ok" data-aprovar="'+esc(ing._id)+'">Aprovar</button>':'<span class="quando">Formulário enviado. Se não aparecer o botão Aprovar, veja em Acesso das integrantes.</span>'):'<span class="quando">Formulário enviado. A Bia confere e aprova.</span>'}
@@ -197,12 +201,12 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       await db.collection('turma').doc('nomes').set({chaves:firebase.firestore.FieldValue.arrayUnion(k),em:Date.now()},{merge:true})}catch(e){console.warn('nomes',e)}}
   document.addEventListener('click',async e=>{
     const et=e.target.closest('[data-etapa]');if(et){et.disabled=true;try{await db.collection('interessadas').doc(et.dataset.id).update({etapa:et.dataset.etapa})}catch(x){et.disabled=false;alert('Não deu: '+(x.code||'erro'))}return}
-    const pg=e.target.closest('[data-pagou]');if(pg){const r=rows.find(x=>x._id===pg.dataset.pagou);if(!r)return;const w=window.open('about:blank','_blank');pg.disabled=true;
+    const pg=e.target.closest('[data-pagou]');if(pg){const r=rows.find(x=>x._id===pg.dataset.pagou);if(!r)return;const sem=!!pg.dataset.sem,w=sem?null:window.open('about:blank','_blank');pg.disabled=true;
       try{let c=r.convite;if(!c){c=token();
           await db.collection('convites').doc(c).set({nome:String(r.nome||'').slice(0,120),nascimento:String(r.nascimento||'').slice(0,10),whatsapp:String(r.whatsapp||'').slice(0,20),
             instagram:String(r.instagram||'').slice(0,60),cidade:String(r.cidade||'').slice(0,80),modalidade:TURMA,interessada:r._id,em:firebase.firestore.FieldValue.serverTimestamp()})}
         await db.collection('interessadas').doc(r._id).update({etapa:'paga',convite:c});
-        const url='https://wa.me/'+numero(r.whatsapp)+'?text='+encodeURIComponent(msgLink(r,c));if(w)w.location.href=url;else location.href=url}
+        if(sem)return;const url='https://wa.me/'+numero(r.whatsapp)+'?text='+encodeURIComponent(msgLink(r,c));if(w)w.location.href=url;else location.href=url}
       catch(x){if(w)w.close();pg.disabled=false;alert('Não deu: '+(x.code||'erro'))}return}
     const re=e.target.closest('[data-reenvia]');if(re){const r=rows.find(x=>x._id===re.dataset.reenvia);if(r&&r.convite)re.href='https://wa.me/'+numero(r.whatsapp)+'?text='+encodeURIComponent(msgLink(r,r.convite));return}
     const cp=e.target.closest('[data-copia]');if(cp){const r=rows.find(x=>x._id===cp.dataset.copia);if(!r||!r.convite)return;
@@ -228,6 +232,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       return g.length?'<details class="feitas" data-g="'+k+'"'+(abertas[k]?' open':'')+'><summary>'+tit+' ('+g.length+')</summary>'+g.map((r,i)=>card(r,i,g)).join('')+'</details>':''}).join('')+(aprov.length?'<details class="feitas" data-g="aprov"'+(abertas.aprov?' open':'')+'><summary>Já entraram no clube ('+aprov.length+')</summary>'+aprov.map((r,i)=>card(r,i,aprov)).join('')+'</details>':'');
     if($('mover'))$('mover').onclick=mover;
     list.querySelectorAll('a.boas[data-t]').forEach(a=>a.addEventListener('click',()=>marcar(a.dataset.id,a.dataset.t,true)));
+    list.querySelectorAll('.feito-b').forEach(b=>b.onclick=()=>{b.disabled=true;marcar(b.dataset.id,b.dataset.t,true)});
     list.querySelectorAll('.marca-p').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,true));
     list.querySelectorAll('.marca').forEach(b=>b.onclick=()=>marcar(b.dataset.id,'manual',true));
     list.querySelectorAll('.res:not(.etp) button').forEach(b=>b.onclick=()=>responder(b.dataset.id,b.dataset.r));
