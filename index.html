@@ -165,10 +165,15 @@ a.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .btn.primary{background:linear-gradient(180deg,#e1d2ff,var(--lilac));color:var(--night);box-shadow:0 6px 24px rgba(201,182,242,.3)}
 .btn.cta{background:linear-gradient(180deg,#7a4bb5,#4a1f7a);color:var(--cream);border:1px solid rgba(214,180,108,.7);box-shadow:0 6px 20px rgba(74,31,122,.45)}
 .btn svg{width:20px;height:20px;flex:none}
-/* convite da visita de 3 dias: rosa, para não se confundir com os outros botões */
-.btn.visita{text-align:center;justify-content:center;background:linear-gradient(180deg,#ffc2ea,#e88bd6 55%,#c95fb6);color:#2a0d2e;border:1px solid rgba(255,230,246,.9);box-shadow:0 0 0 3px rgba(232,139,214,.25),0 8px 28px rgba(232,139,214,.55);animation:visitaBrilho 2.6s ease-in-out infinite}
-@keyframes visitaBrilho{50%{box-shadow:0 0 0 6px rgba(232,139,214,.12),0 10px 36px rgba(232,139,214,.8)}}
-@media (prefers-reduced-motion:reduce){.btn.visita{animation:none}}
+/* turma online: Quero fazer parte e Fazer uma visita lado a lado, do mesmo tamanho; a visita em rosa */
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+.btns.par{display:grid;margin-top:14px}
+.par a.btn{flex-direction:column;gap:2px;padding:12px 10px;line-height:1.2;text-align:center;font-size:16px;text-wrap:balance;overflow-wrap:normal;border-radius:18px}
+.par a.btn small{font-size:12.5px;font-weight:600;opacity:.75}
+.cta-blk .par a.btn{display:flex}
+.cta-blk .par+.duo{width:100%;max-width:520px;margin:10px auto 0}
+.cta-blk .par+.duo a.btn{width:100%;margin:0;border-radius:18px;justify-content:center}
+.btn.visita{background:linear-gradient(180deg,#ffd0ef,#ec9ad9);color:#2a0d2e;box-shadow:0 6px 24px rgba(236,154,217,.45)}
 footer{text-align:center;font-size:13px;color:var(--muted)}
 
 @media (min-width:700px){.wrap{padding-top:56px}}
@@ -408,7 +413,7 @@ html{scroll-behavior:smooth}
   </div>
   <div class="blk" id="f1" style="top:calc(790 / 1920 * 100%)"><p class="phr" style="font-size:max(19px,calc(62 * var(--u)))"><span class="hl">Turma online: inscrições abertas</span><span style="font-size:.72em">Já começou · R$ 30 por mês</span><span style="font-size:.72em">Presencial: lista de espera aberta</span></p></div>
   <div class="blk cta-blk" id="f2" style="top:calc(1040 / 1920 * 100%)"><p class="lbl">Escolha a sua turma</p>
-    <div class="duo"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte (online)</a><a class="btn primary" href="lista-de-espera/?m=presencial">Entrar na lista de espera (presencial)</a></div><div style="display:flex;justify-content:center;margin-top:12px"><a class="btn visita" href="visita/">Conheça a turma online por dentro: visita grátis de 3 dias</a></div></div>
+    <div class="par"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte<small>turma online</small></a><a class="btn visita" href="visita/">Fazer uma visita<small>grátis, por 3 dias</small></a></div><div class="duo"><a class="btn primary" href="lista-de-espera/?m=presencial">Entrar na lista de espera (presencial)</a></div></div>
 
   <button class="skip" id="skip" type="button">Pular</button>
   <a class="scroll" href="#sobre">Conheça o clube<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
@@ -551,7 +556,7 @@ html{scroll-behavior:smooth}
         <li><span class="ic" data-ic="livro"></span><div><h3>Primeira leitura</h3><p>Será escolhida por votação em dezembro.</p></div></li>
         <li><span class="ic" data-ic="calendario"></span><div><h3>Encontros</h3><p>Online. Plataforma e horários saem na agenda do clube.</p></div></li>
       </ul>
-      <div class="btns"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte</a><a class="btn visita" href="visita/">Ainda em dúvida? Visita grátis de 3 dias</a></div>
+      <div class="btns par"><a class="btn primary" href="lista-de-espera/?m=online">Quero fazer parte<small>turma online</small></a><a class="btn visita" href="visita/">Fazer uma visita<small>grátis, por 3 dias</small></a></div>
     </div>
     <div class="turma">
       <div class="status fechada"><i></i>Presencial: turma completa</div>
