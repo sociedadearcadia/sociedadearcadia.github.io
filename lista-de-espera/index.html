@@ -199,6 +199,11 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
   .leituras{padding:34px 40px 28px}
   .livros{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 }
+.visitaTopo{display:flex;flex-direction:column;gap:4px;margin:14px 0 0;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--cream);background:linear-gradient(160deg,rgba(120,72,190,.35),rgba(23,15,51,.7));border:1px solid rgba(214,180,108,.7);text-align:center}
+.visitaTopo[hidden]{display:none}
+.visitaTopo b{font:600 16px Lora,Georgia,serif;color:#fff}
+.visitaTopo span{font-size:13.5px;color:#d9cdee;line-height:1.4}
+.visitaTopo em{font-style:normal;font-weight:700;color:#e8c98a;margin-top:4px}
 </style>
 </head>
 <body>
@@ -220,6 +225,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
 
     <div id="formBox">
       <p class="intro" id="tIntro">Escolha a turma no formulário abaixo.</p>
+      <a class="visitaTopo" id="visitaTopo" href="/visita/" hidden><b>Ainda em dúvida? Conheça por dentro antes de decidir.</b><span>Visita grátis de 3 dias: use o sprint, o diário, o bingo e veja como o clube funciona.</span><em>Fazer a visita ›</em></a>
       <section class="inclui" id="inclui" hidden aria-labelledby="incluiT">
         <p class="lbl" style="text-align:center">Mensalidade de R$ 30</p>
         <h2 id="incluiT">O que você recebe</h2>
@@ -444,7 +450,7 @@ textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(2
       dP2:'Enquanto isso, você pode participar da turma online e pedir a migração quando houver vaga ou ampliação do presencial. Você continua na lista de espera presencial, na mesma posição. A migração não é imediata nem garantida.'}};
   let txt=null;
   function aplicaModal(){const m=modal();$('ondeOn').hidden=m!=='online';$('ondePres').hidden=m==='online';$('mDica').textContent=DICA[m]||'';
-    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('inclui').hidden=!m;document.querySelectorAll('#inclui [data-t]').forEach(li=>li.hidden=li.dataset.t!==m);$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
+    txt=TXT[m]||null;document.querySelectorAll('[data-longo]').forEach(el=>el.hidden=m==='online');$('migra').hidden=m==='online';$('tour').hidden=m!=='online';$('visitaTopo').hidden=m!=='online';$('inclui').hidden=!m;document.querySelectorAll('#inclui [data-t]').forEach(li=>li.hidden=li.dataset.t!==m);$('condOn').hidden=m!=='online';$('condPres').hidden=m!=='presencial';$('aceiteL').hidden=m!=='online';
     if(txt){$('tLbl').textContent=txt.lbl;$('tH1').textContent=txt.h1;$('tIntro').textContent=txt.intro;$('okT').textContent=txt.ok;$('send').textContent=txt.btn;
       $('tFacts').innerHTML=txt.facts.map(x=>'<li>'+x+'</li>').join('');document.title=txt.h1+' · Sociedade Arcádia'}
     $('zap').placeholder=m==='online'?'DDD e número (fora do Brasil, comece com +)':'(67) 99999-9999'}
