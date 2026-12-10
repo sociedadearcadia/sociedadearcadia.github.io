@@ -271,6 +271,10 @@ def main():
     gerar_sprint(todas)
     gerar_respostas(todas)
     print('online/ gerado:', ', '.join(todas + ['sprint']))
+    # ferramentas da visita de 3 dias (/visita/sprint/ e /visita/artes/) também vêm do sprint e de /artes/montar/
+    import importlib.util; sys.dont_write_bytecode = True
+    s = importlib.util.spec_from_file_location('gerar_visita', os.path.join(RAIZ, 'ferramentas', 'gerar-visita.py'))
+    gv = importlib.util.module_from_spec(s); s.loader.exec_module(gv); gv.SPRINT = SPRINT; gv.main()
 
 
 if __name__ == '__main__':
