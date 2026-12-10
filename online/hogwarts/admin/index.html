@@ -92,8 +92,10 @@ async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copia
 /* ---------- abas ---------- */
 const ABAS=[['pessoas','Participantes'],['senha','Senha'],['datas','Datas'],['chapeu','Chapéu Seletor'],['bib','Biblioteca'],['figs','Figurinhas'],['quiz','Mistérios'],['espelho','Espelho'],['correio','Correio-Coruja'],['questionario','Cerimônia (questionário)'],['afinidade','Teste de Afinidade']];
 /* Recomeçar a LC (zerar marcadores): por enquanto só na turma online */
-if(location.pathname.indexOf('/online/')===0)ABAS.push(['zerar','Recomeçar a LC']);
-let aba=HG.LS.get('admAba','pessoas');
+const ONLINE=location.pathname.indexOf('/online/')===0;
+/* turma online: sem senha nem código do Salão (a conta aprovada entra direto) */
+if(ONLINE){ABAS.splice(ABAS.findIndex(x=>x[0]==='senha'),1);ABAS.push(['zerar','Recomeçar a LC'])}
+let aba=HG.LS.get('admAba','pessoas');if(!ABAS.some(x=>x[0]===aba))aba='pessoas';
 function abas(){$('abas').hidden=false;$('abas').innerHTML=ABAS.map(([k,n])=>`<button type="button" data-a="${k}" aria-pressed="${k===aba}">${n}</button>`).join('');
   $('abas').querySelectorAll('button').forEach(b=>b.onclick=()=>{aba=b.dataset.a;HG.LS.set('admAba',aba);abas();mostra()})}
 const C=()=>$('conteudo');
@@ -124,7 +126,7 @@ async function afinidade(){const [L,ps]=await Promise.all([lista('hgAfinidade'),
     try{await col('hgAfinidade').doc(b.dataset.z).delete();toast('Tentativa apagada.');afinidade()}catch(e){toast('Não deu para apagar.')}})}
 
 /* ---------- participantes e códigos ---------- */
-async function pessoas(){const [ps,pv,perf]=await Promise.all([lista('hgPessoas'),lista('hgPrivado'),lista('hgPerfis')]);
+async function pessoas(){if(ONLINE)return pessoasOnline();const [ps,pv,perf]=await Promise.all([lista('hgPessoas'),lista('hgPrivado'),lista('hgPerfis')]);
   const P={};pv.forEach(x=>P[x._id]=x);const F={};perf.forEach(x=>F[x._id]=x);ps.sort((a,b)=>a.nome.localeCompare(b.nome));
   C().innerHTML=`<section class="hg-painel sec"><h2>Participantes (${ps.length} de 8)</h2>
     <p class="hg-muted">Cadastre cada uma pelo nome. O site gera um código pessoal; mande para ela no privado com o botão "Copiar mensagem". Para entrar no Salão ela precisa da senha do clube, da senha do Salão e do código dela. O código fica sempre visível aqui.</p>
@@ -144,6 +146,13 @@ async function pessoas(){const [ps,pv,perf]=await Promise.all([lista('hgPessoas'
     try{if(v.hash)await col('hgCodigos').doc(v.hash).delete();await col('hgPrivado').doc(b.dataset.rev).set({revogado:true,codigo:'',hash:''});toast('Acesso revogado.');pessoas()}catch(e){toast('Não deu para revogar.')}});
   C().querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const p=ps.find(x=>x._id===b.dataset.del);if(!confirm(`Excluir ${p.nome} do Salão? Ela perde o acesso. O que ela já respondeu continua guardado.`))return;const v=P[p._id]||{};
     try{if(v.hash)await col('hgCodigos').doc(v.hash).delete();await col('hgPrivado').doc(p._id).delete();await col('hgPessoas').doc(p._id).delete();toast('Excluída.');pessoas()}catch(e){toast('Não deu para excluir.')}})}
+/* turma online: só a lista de quem já entrou no Salão (não tem código nem senha) */
+async function pessoasOnline(){const [ps,perf]=await Promise.all([lista('hgPessoas'),lista('hgPerfis')]);
+  const F={};perf.forEach(x=>F[x._id]=x);ps.sort((a,b)=>String(a.nome).localeCompare(b.nome));
+  C().innerHTML=`<section class="hg-painel sec"><h2>Participantes (${ps.length})</h2>
+    <p class="hg-muted">Na turma online não tem senha nem código do Salão: toda integrante com acesso aprovado entra direto com a conta dela. O nome aparece aqui na primeira vez que ela abre o Salão. Para tirar alguém, remova o acesso em Administração online &gt; Acesso das integrantes.</p>
+    <div class="rolar"><table class="tab"><tr><th>Nome</th><th>Casa</th></tr>
+    ${ps.map(p=>`<tr><td><b>${esc(p.nome)}</b></td><td>${F[p._id]&&CASAS[F[p._id].casa]?casaIc(F[p._id].casa)+' '+esc(CASAS[F[p._id].casa].n):'<span class="hg-muted">ainda não informou</span>'}</td></tr>`).join('')||'<tr><td colspan="2" class="hg-muted">Ninguém entrou no Salão ainda.</td></tr>'}</table></div></section>`}
 async function gerar(pid){const ant=await pega('hgPrivado',pid);const codigo=novoCodigo(pid),hash=await HG.sha(HG.normCodigo(codigo));
   await col('hgCodigos').doc(hash).set({pid});if(ant&&ant.hash)try{await col('hgCodigos').doc(ant.hash).delete()}catch(e){}
   await col('hgPrivado').doc(pid).set({codigo,hash,revogado:false,em:Date.now()})}
