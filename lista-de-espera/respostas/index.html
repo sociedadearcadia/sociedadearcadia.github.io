@@ -39,6 +39,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
 .visitas th,.visitas td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(200,182,240,.2);white-space:nowrap}.visitas th:first-child,.visitas td:first-child{text-align:left}
 .etp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.etp .et{font:700 13.5px var(--body);border-radius:999px;padding:9px 14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;text-decoration:none}.etp .zap{background:linear-gradient(180deg,#c9f0d3,#8fd6a6);color:#0f2a19;border:0}.etp .ok{background:linear-gradient(180deg,#e1d2ff,#c9b6f2);color:#170f33;border:0}.etp .lk{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer}.etp input{flex:1;min-width:140px;padding:8px 12px;font-size:15px}
 .bw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.feito-b{font:600 12.5px 'Nunito Sans',sans-serif;color:#cdbfe6;background:none;border:1px dashed rgba(214,180,108,.5);border-radius:999px;padding:6px 10px;cursor:pointer}.fe{font:600 12.5px 'Nunito Sans',sans-serif;color:#c9f0d3}
+#list .box input{font:16px 'Nunito Sans',sans-serif;padding:10px 12px;border-radius:12px;border:1px solid rgba(214,180,108,.45);background:rgba(20,10,40,.55);color:inherit;box-sizing:border-box;width:100%}#list label input{margin-top:4px}
 </style>
 </head>
 <body>
@@ -232,11 +233,34 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
       (n?(on?'<div class="msgs">'+btn(r,wa,'boas',boasVindas(r,on),'Mandar boas-vindas no WhatsApp')+'</div>'+audios(r,wa)
         :'<div class="msgs">'+btn(r,wa,'lista',boasVindas(r,on),'Sem vaga: continuar na lista ou ir para o online')+btn(r,wa,'vaga',vaga(r),'Abriu vaga: entrou na turma','vaga')+btn(r,wa,'tour',tourAviso(r),'Já entrou e recebeu o guia: aviso do tour','tour')+'</div>'):'')+enviadas(r)+(Object.keys(r.enviadas||{}).some(k=>TIPOS[k])?resposta(r):'')+etapaBox(r)+
       (podeApagar?'<button class="del" data-id="'+esc(r._id)+'">Apagar resposta</button>':'')+'</article>'}
-  function render(){const tem=r=>Object.keys(r.enviadas||{}).length>0,EM=['pagamento','paga','ingresso'],tudo=vis(),andam=tudo.filter(r=>EM.includes(etapaDe(r))),aprov=tudo.filter(r=>etapaDe(r)==='aprovada'),todas=tudo.filter(r=>!EM.includes(etapaDe(r))&&etapaDe(r)!=='aprovada'),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
+  /* Lixeira (só a Bia): Apagar resposta guarda aqui; Recuperar devolve com a data original. E Colocar alguém na lista à mão, com a data da inscrição. */
+  let lixo=[],abreAdd=false;
+  const dt=x=>x&&x.toDate?x.toDate().toLocaleDateString('pt-BR'):'';
+  function extraAdmin(){if(!podeApagar)return'';
+    const lx=lixo.filter(achou);
+    return '<details class="feitas" data-g="add"'+(abertas.add?' open':'')+'><summary>Colocar alguém na lista à mão</summary><div class="box" style="display:grid;gap:8px"><p class="muted" style="margin:0">Para quem foi apagada sem querer ou se inscreveu por mensagem. A data da inscrição define o lugar na fila.</p>'+
+      '<input id="adNome" placeholder="Nome completo" maxlength="120"><input id="adZap" placeholder="WhatsApp com DDD" maxlength="20" inputmode="tel"><input id="adInsta" placeholder="Instagram (opcional)" maxlength="60"><input id="adCid" placeholder="Cidade" maxlength="80" value="'+(TURMA==='presencial'?'Campo Grande':'')+'">'+
+      '<label class="muted" style="font-size:14px">Data da inscrição <input id="adData" type="date"></label><div class="row"><button class="btn" id="adOk">Colocar na lista</button></div></div></details>'+
+      (lx.length?'<details class="feitas" data-g="lixo"'+(abertas.lixo||busca?' open':'')+'><summary>Lixeira ('+lx.length+')</summary><p class="muted" style="margin:4px 0 10px">Respostas apagadas. Recuperar devolve para a lista com a data original.</p>'+
+      lx.map(x=>'<div class="box" style="margin-bottom:8px"><p style="margin:0 0 4px"><b>'+esc(x.nome)+'</b> · '+esc(x.whatsapp||'')+'</p><p class="muted" style="margin:0 0 8px;font-size:13px">Inscrição em '+dt(x.criadoEm)+(x.apagadaEm?' · apagada em '+dt(x.apagadaEm):'')+'</p><div class="row"><button class="btn" data-recupera="'+esc(x._id)+'">Recuperar</button><button class="del" data-devez="'+esc(x._id)+'">Apagar de vez</button></div></div>').join('')+'</details>':'')}
+  async function apagar(id){const r=rows.find(x=>x._id===id)||outras.find(x=>x._id===id);if(!r)return;const d=Object.assign({},r);delete d._id;d.apagadaEm=firebase.firestore.FieldValue.serverTimestamp();
+    const b=db.batch();b.set(db.collection('lixeira').doc(id),d);b.delete(db.collection('interessadas').doc(id));
+    try{await b.commit()}catch(e){alert('Não deu para apagar: '+(e.code||e.message)+'. Confira se as regras novas estão no Firebase.')}}
+  async function recuperar(id){const x=lixo.find(y=>y._id===id);if(!x)return;const d=Object.assign({},x);delete d._id;delete d.apagadaEm;
+    const b=db.batch();b.set(db.collection('interessadas').doc(id),d);b.delete(db.collection('lixeira').doc(id));
+    try{await b.commit()}catch(e){alert('Não deu para recuperar: '+(e.code||e.message))}}
+  async function adicionar(){const v=id=>($(id).value||'').trim();const nome=v('adNome').replace(/\s+/g,' '),zap=v('adZap'),cid=v('adCid'),data=v('adData');
+    if(nome.length<3)return alert('Escreva o nome');if(zap.replace(/\D/g,'').length<10)return alert('Escreva o WhatsApp com DDD');if(!cid)return alert('Escreva a cidade');if(!data)return alert('Escolha a data da inscrição');
+    const [a,m,d]=data.split('-').map(Number),quando=new Date(a,m-1,d,12);if(quando>new Date())return alert('A data não pode ser no futuro');
+    const doc={nome,whatsapp:zap.slice(0,20),cidade:cid,modalidade:TURMA,origem:'Colocada pela administração',generos:[],consentimento:true,criadoEm:firebase.firestore.Timestamp.fromDate(quando)};if(v('adInsta'))doc.instagram=v('adInsta');
+    $('adOk').disabled=true;try{await db.collection('interessadas').add(doc);abertas.add=false;['adNome','adZap','adInsta','adData'].forEach(k=>{if($(k))$(k).value=''});if($('adOk'))$('adOk').disabled=false;alert(nome+' voltou para a lista ✨')}catch(e){$('adOk').disabled=false;alert('Não deu: '+(e.code||e.message)+'. Confira se as regras novas estão no Firebase.')}}
+  function render(){const guarda={};['adNome','adZap','adInsta','adCid','adData'].forEach(k=>{if($(k))guarda[k]=$(k).value});
+    render2();Object.keys(guarda).forEach(k=>{if($(k))$(k).value=guarda[k]})}
+  function render2(){const tem=r=>Object.keys(r.enviadas||{}).length>0,EM=['pagamento','paga','ingresso'],tudo=vis(),andam=tudo.filter(r=>EM.includes(etapaDe(r))),aprov=tudo.filter(r=>etapaDe(r)==='aprovada'),todas=tudo.filter(r=>!EM.includes(etapaDe(r))&&etapaDe(r)!=='aprovada'),falta=todas.filter(r=>!tem(r)),feitas=todas.filter(tem);
     if(busca){const n=tudo.length,fora=outras.filter(achou).length;
       list.innerHTML='<div class="box"><p style="margin:0">'+(n?'<b>'+n+(n>1?' inscrições encontradas':' inscrição encontrada')+'</b> para "'+esc(busca)+'". Os grupos abaixo mostram em qual parte ela está.':'Nenhuma inscrição da turma '+TURMA+' com "'+esc(busca)+'".')+(fora?' Há '+fora+' na outra turma (veja na administração dela).':(n?'':' Se ela se inscreveu na outra turma, procure na administração dela. Se a resposta foi apagada, ela não aparece mais.'))+'</p></div>'}else list.innerHTML='';
     list.innerHTML+=(busca?'':painel()+moverBox())+(false?'<div class="filtro">'+[['todas','Todas'],['presencial','Presencial'],['online','Online']].map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(filtro===k)+'">'+n+' ('+(k==='todas'?rows.length:rows.filter(r=>mod(r)===k).length)+')</button>').join('')+'</div>':'')+(andam.length?'<h3 class="sec">Entrada em andamento ('+andam.length+')</h3><p class="muted" style="margin:-4px 0 10px">Pagamento, link de entrada e aprovação.</p>'+andam.map((r,i)=>card(r,i,andam)).join(''):'')+(busca&&!falta.length?'':'<h3 class="sec">Falta mandar mensagem ('+falta.length+')</h3>'+(falta.length?falta.map((r,i)=>card(r,i,falta)).join(''):'<p class="muted">Todas já receberam mensagem.</p>'))+[['retorno','Sem retorno: falar de novo'],['','Já receberam mensagem, falta a resposta'],['entrou','Confirmaram a entrada no clube'],['online','Entraram no online e seguem na lista do presencial'],['fica','Permanecem na lista de espera']].map(([k,tit])=>{const g=feitas.filter(r=>resp(r)===k);
-      return g.length?'<details class="feitas" data-g="'+k+'"'+(abertas[k]||busca?' open':'')+'><summary>'+tit+' ('+g.length+')</summary>'+g.map((r,i)=>card(r,i,g)).join('')+'</details>':''}).join('')+(aprov.length?'<details class="feitas" data-g="aprov"'+(abertas.aprov||busca?' open':'')+'><summary>Já entraram no clube ('+aprov.length+')</summary>'+aprov.map((r,i)=>card(r,i,aprov)).join('')+'</details>':'');
+      return g.length?'<details class="feitas" data-g="'+k+'"'+(abertas[k]||busca?' open':'')+'><summary>'+tit+' ('+g.length+')</summary>'+g.map((r,i)=>card(r,i,g)).join('')+'</details>':''}).join('')+(aprov.length?'<details class="feitas" data-g="aprov"'+(abertas.aprov||busca?' open':'')+'><summary>Já entraram no clube ('+aprov.length+')</summary>'+aprov.map((r,i)=>card(r,i,aprov)).join('')+'</details>':'')+(busca?'':extraAdmin());
     if($('mover'))$('mover').onclick=mover;
     list.querySelectorAll('a.boas[data-t]').forEach(a=>a.addEventListener('click',()=>marcar(a.dataset.id,a.dataset.t,true)));
     list.querySelectorAll('.feito-b').forEach(b=>b.onclick=()=>{b.disabled=true;marcar(b.dataset.id,b.dataset.t,true)});
@@ -246,13 +270,16 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     list.querySelectorAll('.desm').forEach(b=>b.onclick=()=>marcar(b.dataset.id,b.dataset.t,false));
     list.querySelectorAll('details.feitas').forEach(d=>d.addEventListener('toggle',()=>{abertas[d.dataset.g]=d.open}));
     list.querySelectorAll('.filtro button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
-    list.querySelectorAll('.del').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta para sempre?'))return;await db.collection('interessadas').doc(b.dataset.id).delete()})}
+    list.querySelectorAll('.del[data-id]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta resposta? Ela vai para a Lixeira, no fim da página, e dá para recuperar.'))return;b.disabled=true;await apagar(b.dataset.id)});
+    list.querySelectorAll('[data-recupera]').forEach(b=>b.onclick=()=>{b.disabled=true;recuperar(b.dataset.recupera)});
+    list.querySelectorAll('[data-devez]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar para sempre? Depois não dá para recuperar.'))return;b.disabled=true;try{await db.collection('lixeira').doc(b.dataset.devez).delete()}catch(e){alert('Não deu: '+(e.code||e.message))}});
+    if($('adOk'))$('adOk').onclick=adicionar}
   auth.onAuthStateChanged(async u=>{
     if(!u||u.isAnonymous)return login();
     let admin=false,conselho=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
     // conselho: e-mail Google na lista do conselho (a Bia mantém em /admin). Vê e baixa; não apaga.
     if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
-    podeApagar=admin;souAdmin=admin;await extras();if(admin&&TURMA==='presencial')prepararOnline();
+    podeApagar=admin;souAdmin=admin;if(admin)db.collection('lixeira').onSnapshot(s=>{lixo=s.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>mod(x)===TURMA).sort((a,b)=>((b.apagadaEm&&b.apagadaEm.seconds)||0)-((a.apagadaEm&&a.apagadaEm.seconds)||0));render()},e=>console.warn('lixeira',e));await extras();if(admin&&TURMA==='presencial')prepararOnline();
     if(!admin&&!conselho){st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
     st.innerHTML='<div class="row"><span id="cnt" class="muted"></span><button class="btn" id="dl">Baixar planilha (CSV)</button><button class="btn ghost" id="out">Sair</button></div>';
     $('out').onclick=()=>auth.signOut();$('dl').onclick=csv;
