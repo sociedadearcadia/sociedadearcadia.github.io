@@ -123,6 +123,7 @@ details.grupo[open]>summary{margin-bottom:10px}
       {ic:'envelope',n:'Lista de espera e entradas',d:'1. Inscrições, mensagens prontas do WhatsApp, pagamento, link de entrada e aprovação',u:'/online/lista-de-espera/respostas/',c:1},
       {ic:'envelope',n:'Formulário de entrada',d:'2. Respostas de quem entrou (endereço, contatos, leitura)',u:'/online/ingresso/respostas/',c:1},
       {ic:'conselho',n:'Acesso das integrantes',d:'3. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/online/admin/acesso/'},
+      {ic:'bussola',n:'Visitas de 3 dias',d:'Quem fez a visita da turma online, respostas, quem assinou e o link da InfinitePay',u:'/online/admin/visitas/',online:1},
       {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'4. Colar ou atualizar o texto do Código',u:'/online/codigo/admin/'}]},
     {t:'Integrantes',itens:[
       {ic:'calendario',n:'Minhas pendências',d:'O que chegou no site para você e os prazos do mês (votação, questionário, sorteio, prêmio), com Feito (só você vê)',u:'/online/admin/tarefas/'},
@@ -143,6 +144,7 @@ details.grupo[open]>summary{margin-bottom:10px}
       {ic:'calendario',n:'Agenda',d:'Adicionar encontros e ver confirmações',u:'/online/agenda/admin/',c:1},
       {ic:'lanterna',n:'Ideias de atividades',d:'Aprovar ou recusar ideias',u:'/online/ideias/admin/',c:1}]},
     {t:'Jogos e pontos',itens:[
+      {ic:'coroa',n:'Títulos Fora da Estante (Natal 2026)',d:'Temporário: abrir e encerrar a votação, elegíveis, resultados, distribuição e revelação ao vivo',u:'/titulos/admin/',presencial:1},
       {ic:'cartela',n:'Bingo',d:'Tabela, cartelas, códigos e provas para conferir',u:'/online/bingo/admin/',c:1},
       {ic:'coroa',n:'Arcadiana do Ano',d:'Lançar pontos e ver o ranking',u:'/online/arcadiana/admin/'},
       {ic:'estrela',n:'Desafio do mês',d:'Publicar o desafio do mês e ver quem cumpriu',u:'/online/desafio/admin/',c:1},
@@ -168,7 +170,7 @@ details.grupo[open]>summary{margin-bottom:10px}
     q=(q||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
     let total=0;
     $('grupos').innerHTML=GRUPOS.map(g=>{
-      const its=g.itens.filter(i=>(papel==='admin'||i.c)).filter(i=>!q||(i.n+' '+i.d+' '+g.t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q));
+      const its=g.itens.filter(i=>(papel==='admin'||i.c)&&!(i.presencial&&/^\/online(\/|$)/.test(location.pathname))&&!(i.online&&!/^\/online(\/|$)/.test(location.pathname))).filter(i=>!q||(i.n+' '+i.d+' '+g.t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q));
       total+=its.length;if(!its.length)return'';
       const ab=q||abertosG.includes(g.t);
       return '<details class="panel grupo" data-g="'+esc(g.t)+'"'+(ab?' open':'')+'><summary><p class="lbl">'+esc(g.t)+'</p><span class="gq">'+its.length+'</span></summary>'+(g.d?'<p class="muted small" style="margin:-4px 0 8px">'+esc(g.d)+'</p>':'')+'<ul class="atalhos">'+its.map(i=>

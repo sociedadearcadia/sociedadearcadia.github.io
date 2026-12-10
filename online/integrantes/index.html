@@ -151,6 +151,7 @@ details.grupo[open]>summary{margin-bottom:12px}
       {ic:'calendario',n:'Agenda',d:'Encontros e confirmação de presença',u:'/online/agenda/'},
       {ic:'lanterna',n:'Ideias de atividades',d:'Sugira desafios, competições e encontros extras',u:'/online/ideias/'}]},
     {t:'Jogos e desafios',itens:[
+      {ic:'coroa',n:'Títulos Fora da Estante',d:'Edição 2026: vote em quem representa cada título. Revelação no encontro de Natal',u:'/titulos/',presencial:1},
       {ic:'estrela',n:'Desafio do mês',d:'Um desafio para todas, tenha lido o livro do mês ou não',u:'/online/desafio/'},
       {ic:'cartela',n:'Bingo',d:'Sua cartela e os desafios',u:'/online/bingo/'},
       {ic:'coroa',n:'Arcadiana do Ano',d:'Ranking de pontos do ano',u:'/online/arcadiana/'},
@@ -175,7 +176,7 @@ details.grupo[open]>summary{margin-bottom:12px}
   function desenhar(){
     /* grupos que abrem e fecham: o aparelho lembra quais ficaram abertos (o primeiro começa aberto) */
     const abertos=LS.get('gruposAbertos',null)||[GRUPOS[0].t];
-    $('grupos').innerHTML=GRUPOS.map(g=>{const its=g.itens.filter(i=>(!i.limpeza||limpezaAberta));if(!its.length)return'';
+    $('grupos').innerHTML=GRUPOS.map(g=>{const its=g.itens.filter(i=>(!i.limpeza||limpezaAberta)&&!(i.presencial&&/^\/online(\/|$)/.test(location.pathname)));if(!its.length)return'';
       return '<details class="panel grupo" data-g="'+esc(g.t)+'"'+(abertos.includes(g.t)?' open':'')+'><summary><span class="gt">'+esc(g.t)+'</span><span class="gq">'+its.length+'</span></summary><ul class="atalhos">'+its.map(i=>
         '<li><a href="'+esc(i.u)+'"><span class="ic" aria-hidden="true">'+ARC_ICONE(i.ic)+'</span><span class="tx"><b>'+esc(i.n)+'</b><small>'+esc(i.d)+'</small></span>'+
         (i.limpeza?'<span class="novo">Aberta</span>':'')+'<span class="seta" aria-hidden="true">›</span></a></li>').join('')+'</ul></details>'}).join('');
