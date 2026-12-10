@@ -80,28 +80,34 @@
   if(!eu){try{eu=JSON.parse(localStorage.getItem('arcadia:aprovada')||'""')}catch(e){}}
 
   /* ---------- estado ---------- */
-  let cfg=null,carregou=false,votei=null,checouVoto=false;
+  const qV=db.collection('lcsQuiz').doc(F.VOT),qR=db.collection('lcsQuiz').doc(F.REV);
+  const meuRef=()=>qV.collection('respostas').doc(F.slug(eu));
+  let cfg=null,vot=null,rev=null,carregou=0,votei=null,checouVoto=false,revelados=[];
   const LSK='arcadia:titulos:'+uid;
   let r=(()=>{try{return JSON.parse(localStorage.getItem(LSK))||null}catch(e){return null}})()||{votos:{},proprio:'',passo:-1};
   let tela='intro';   /* intro | etapa | extra | revisao */
   let passo=0,busca='';
-  try{const d=await db.collection('titulosRascunho').doc(uid).get();
-    if(d.exists){const x=d.data();if(!r.em||(x.em&&x.em>r.em))r={votos:x.votos||{},proprio:x.proprio||'',passo:x.passo==null?-1:x.passo,em:x.em||0}}}catch(e){}
-  try{const v=await db.collection('titulosVotos').doc(uid).get();if(v.exists)votei=v.data()}catch(e){console.warn(e)}
+  if(eu){try{const v=await meuRef().get();if(v.exists)votei=v.data()}catch(e){console.warn(e)}}
   checouVoto=true;
 
-  let st=null;
+  /* o progresso fica guardado neste aparelho até o envio */
   function salvar(){r.em=Date.now();try{localStorage.setItem(LSK,JSON.stringify(r))}catch(e){}
-    const s=$('salvo');if(s)s.textContent='Progresso salvo neste aparelho';
-    clearTimeout(st);st=setTimeout(()=>{db.collection('titulosRascunho').doc(uid).set({votos:r.votos,proprio:r.proprio||'',passo:r.passo,em:r.em})
-      .then(()=>{const s=$('salvo');if(s)s.textContent='Progresso salvo'}).catch(e=>console.warn(e))},1200)}
+    const s=$('salvo');if(s)s.textContent='Progresso salvo neste aparelho'}
 
   /* candidatas: as elegíveis escolhidas pela administração, em ordem alfabética, sem o próprio nome */
   const candidatas=()=>F.ordenar(((cfg&&cfg.candidatas)||[]).filter(n=>chave(n)!==chave(eu)));
   const valido=n=>!!n&&candidatas().includes(n);
 
-  db.collection('titulosConfig').doc('geral').onSnapshot(s=>{cfg=s.exists?s.data():null;carregou=true;render()},
-    e=>{console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Não foi possível abrir agora. Tente recarregar a página.</p>'});
+  function juntar(){
+    const h=(rev&&Array.isArray(rev.perguntas)&&rev.perguntas[0])||{};
+    cfg={estado:h.estado||(vot&&vot.aberto?'aberta':'preparo'),cerimonia:!!h.cerimonia,concluida:!!h.concluida,candidatas:(vot&&vot.liberado)||[]};
+    if(cfg.estado==='aberta'&&!(vot&&vot.aberto))cfg.estado='preparo';
+    revelados=((rev&&rev.perguntas)||[]).slice(1).filter(x=>x&&x.id&&x.ganhadora).map(x=>Object.assign({_id:x.id},x)).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+    if(carregou>=2)render()}
+  const erro=e=>{console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Não foi possível abrir agora. Tente recarregar a página.</p>'};
+  let viuV=false,viuR=false;
+  qV.onSnapshot(s=>{vot=s.exists?s.data():null;if(!viuV){viuV=true;carregou++}juntar()},erro);
+  qR.onSnapshot(s=>{rev=s.exists?s.data():null;if(!viuR){viuR=true;carregou++}juntar()},erro);
 
   /* ---------- telas ---------- */
   const INTRO='<div class="tfe-intro"><p>Entre tantos títulos que lemos durante o ano, chegou a hora de cada leitora receber o seu.</p>'+
@@ -115,7 +121,7 @@
     '<p style="margin-top:12px">Os resultados serão revelados durante nosso encontro de Natal, no dia 12 de dezembro.</p></div>';
 
   function render(){
-    if(!carregou||!checouVoto)return;
+    if(carregou<2||!checouVoto)return;
     const est=(cfg&&cfg.estado)||'preparo';
     if(est==='encerrada')return cerimonia();
     $('colP').hidden=true;
@@ -173,15 +179,14 @@
     if(!eu){toast('Não encontrei o seu nome na conta. Fale com a administração.');return}
     if(!confirm('Deseja finalizar sua votação? Após o envio, suas escolhas não poderão ser alteradas.'))return;
     const b=$('enviar');b.disabled=true;
-    const votos={};T.forEach(t=>{const v=r.votos[t.id];votos[t.id]=valido(v)?v:''});
-    const proprio=r.proprio&&F.porId(r.proprio)?r.proprio:'';
-    try{await db.collection('titulosVotos').doc(uid).set({nome:eu,votos,proprio,em:FV.serverTimestamp()});
+    const lista=T.map(t=>{const v=r.votos[t.id];return valido(v)?v:''});
+    lista.push(r.proprio&&F.porId(r.proprio)?r.proprio:'');
+    try{await meuRef().set({nome:eu,r:lista,uid,em:FV.serverTimestamp()});
       votei={nome:eu};try{localStorage.removeItem(LSK)}catch(e){}
-      db.collection('titulosRascunho').doc(uid).delete().catch(()=>{});
       render();window.scrollTo({top:0,behavior:'smooth'})}
     catch(e){console.warn(e);b.disabled=false;
       if(e.code==='permission-denied'){
-        const ja=await db.collection('titulosVotos').doc(uid).get().then(d=>d.exists).catch(()=>false);
+        const ja=await meuRef().get().then(d=>d.exists).catch(()=>false);
         if(ja){votei={nome:eu};render();return}
         toast('Não foi possível enviar. A votação pode ter sido encerrada.')}
       else toast('Não foi possível enviar. Confira a internet e tente de novo.')}}
@@ -192,19 +197,13 @@
       '<p>Entre tantos livros e histórias compartilhados, chegou a hora de descobrirmos quais títulos melhor representam cada uma de nós.</p></div>'}
 
   /* ---------- cerimônia ---------- */
-  let revelados=[],ouvindo=false,primeira=true,conhecidos=new Set(),fila=[];
+  let primeira=true,conhecidos=new Set(),fila=[];
   function cerimonia(){
-    if(!ouvindo){ouvindo=true;
-      db.collection('titulosRevelados').onSnapshot(s=>{
-        revelados=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
-        const novos=revelados.filter(x=>!conhecidos.has(x._id));revelados.forEach(x=>conhecidos.add(x._id));
-        /* quem está com a página aberta vê o livro abrir; várias de uma vez (revelar todos) vão direto para a coleção */
-        if(!primeira&&novos.length&&novos.length<=2)novos.forEach(x=>fila.push(x));
-        primeira=false;desenharCerimonia();proximo()},
-        e=>{console.warn(e);box.innerHTML='<p class="muted" style="margin:0">Não foi possível abrir agora. Tente recarregar a página.</p>'})}
-    desenharCerimonia()}
+    const novos=revelados.filter(x=>!conhecidos.has(x._id));revelados.forEach(x=>conhecidos.add(x._id));
+    /* quem está com a página aberta vê o livro abrir; várias de uma vez (revelar todos) vão direto para a coleção */
+    if(!primeira&&novos.length&&novos.length<=2)novos.forEach(x=>fila.push(x));
+    primeira=false;desenharCerimonia();proximo()}
   function desenharCerimonia(){
-    if(primeira)return;
     if(cfg&&cfg.concluida&&revelados.length){
       box.innerHTML='<div class="msg"><h2>Nossa coleção está completa!</h2><p>Durante o ano, compartilhamos inúmeras histórias. Hoje, cada uma de nós recebeu um título para chamar de seu.</p>'+
         '<p>Diferentes personalidades, diferentes capítulos e o mesmo amor pelos livros.</p><p class="tfe-ed" style="margin-top:14px">Títulos Fora da Estante — Edição 2026</p><p class="lbl" style="margin-top:6px">Sociedade Arcádia</p></div>'}

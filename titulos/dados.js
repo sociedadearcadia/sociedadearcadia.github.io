@@ -1,7 +1,7 @@
 /* Títulos Fora da Estante — Edição 2026 (página temporária, só presencial, encontro de Natal 12/12/2026).
    Os 25 títulos na ordem oficial. No site cada título aparece como uma capa de livro desenhada em CSS (as capas do PDF são só para as plaquinhas impressas).
    Para remover a dinâmica depois do encontro: apagar a pasta /titulos, a linha dela em /integrantes e em /admin,
-   e o bloco "Títulos Fora da Estante" das regras do Firestore (antes, use "Apagar os dados da dinâmica" no painel). */
+   (antes, use "Apagar os dados da dinâmica" no painel). Não há regras próprias no Firestore. */
 window.TITULOS=[
 {id:'01',titulo:'Entre Lágrimas e Capítulos',
  descricao:'Representa aquela leitora que se envolve intensamente com as histórias, sofre pelos personagens, chora com os acontecimentos e compartilha suas reações emocionais durante as leituras. Vive as emoções dos livros como se estivesse dentro deles.',
@@ -87,5 +87,13 @@ window.TFE={
   /* capa em formato de livro (as capas impressas ficam para as plaquinhas do encontro): roxo e bege alternados, com dourado */
   img(t,cls){const e=window.TFE.esc,n=parseInt(t.id,10);return '<span class="capa '+(n%2?'roxa':'bege')+' '+(cls||'')+'" role="img" aria-label="'+e(t.titulo)+'"><span class="capa-in"><small>Nº '+t.id+'</small><span class="orn" aria-hidden="true"></span><b>'+e(t.titulo)+'</b><span class="orn" aria-hidden="true"></span><em>Sociedade Arcádia</em></span></span>'},
   paragrafos:s=>String(s||'').split(/\n\n+/).map(p=>'<p>'+window.TFE.esc(p)+'</p>').join(''),
-  porId:id=>window.TITULOS.find(t=>t.id===id)
+  porId:id=>window.TITULOS.find(t=>t.id===id),
+  /* Sem regras novas no Firestore: a dinâmica usa a estrutura do questionário das LCs (lcsQuiz), em dois documentos que nenhuma LC usa.
+     VOT: perguntas = os 25 números + 'extra', aberto = votação aberta, liberado = integrantes elegíveis;
+          respostas/{nome} = um formulário por integrante {nome, r:[25 escolhas ('' = não sei) + título dela], uid, em}, só ela e a administração leem;
+          gabarito/escolhas = ganhadoras e ordem (só a administração lê).
+     REV: perguntas[0] = {estado:'preparo'|'aberta'|'encerrada', cerimonia, concluida}; perguntas[1..] = títulos já revelados {id, ganhadora, ordem}. */
+  VOT:'titulos-fora-da-estante-2026',
+  REV:'titulos-fora-da-estante-2026-revelacao',
+  slug:s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 };

@@ -84,15 +84,31 @@
     const box=$('conteudo');
     let aba=(location.hash||'').slice(1)||'votacao';
     let nomes=[],cfg=null,esc2={ganhadoras:{},ordem:[]},votos=[],revelados={};
-    const refG=db.collection('titulosConfig').doc('geral'),refE=db.collection('titulosConfig').doc('escolhas');
+    /* sem regras novas: usa dois documentos do questionário das LCs (ver dados.js) */
+    const qV=db.collection('lcsQuiz').doc(F.VOT),qR=db.collection('lcsQuiz').doc(F.REV),refE=qV.collection('gabarito').doc('escolhas');
+    let vot=null,rev=null,cab={},itens=[];
     const okNomes=new Set();
     /* integrantes presenciais cadastradas: as contas aprovadas (membros com nome) */
     db.collection('membros').get().then(s=>{const set=new Set();s.docs.forEach(d=>{const n=String(d.data().nome||'').trim();if(n)set.add(n)});nomes=F.ordenar([...set]);okNomes.add('membros');desenhar()})
       .catch(e=>{console.warn(e);toast('Não consegui ler a lista de integrantes: '+e.code)});
-    refG.onSnapshot(s=>{cfg=s.exists?s.data():null;okNomes.add('cfg');desenhar()},e=>toast('Erro: '+e.code));
+    function juntar(){
+      cab=(rev&&Array.isArray(rev.perguntas)&&rev.perguntas[0])||{};
+      itens=((rev&&rev.perguntas)||[]).slice(1).filter(x=>x&&x.id);
+      cfg={estado:cab.estado||(vot&&vot.aberto?'aberta':'preparo'),candidatas:(vot&&vot.liberado)||[],cerimonia:!!cab.cerimonia,concluida:!!cab.concluida};
+      revelados={};itens.forEach(x=>revelados[x.id]=x);desenhar()}
+    qV.onSnapshot(s=>{vot=s.exists?s.data():null;okNomes.add('v');juntar()},e=>toast('Erro: '+e.code));
+    qR.onSnapshot(s=>{rev=s.exists?s.data():null;okNomes.add('cfg');juntar()},e=>toast('Erro: '+e.code));
     refE.onSnapshot(s=>{const d=s.exists?s.data():{};esc2={ganhadoras:d.ganhadoras||{},ordem:d.ordem||[]};desenhar()},e=>console.warn(e));
-    db.collection('titulosVotos').onSnapshot(s=>{votos=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));desenhar()},e=>console.warn(e));
-    db.collection('titulosRevelados').onSnapshot(s=>{revelados={};s.docs.forEach(d=>revelados[d.id]=d.data());desenhar()},e=>console.warn(e));
+    /* um formulário por integrante (se houver dois com o mesmo nome, vale o primeiro); autovoto não conta */
+    qV.collection('respostas').onSnapshot(s=>{const vistos=new Set();
+      votos=s.docs.map(d=>{const x=d.data(),rr=Array.isArray(x.r)?x.r:[];const v={};T.forEach((t,i)=>{const n=String(rr[i]||'');v[t.id]=n&&chave(n)!==chave(x.nome)?n:''});
+        return {_id:d.id,nome:x.nome||'',votos:v,proprio:String(rr[N]||''),em:x.em}})
+        .sort((a,b)=>((a.em&&a.em.toMillis)?a.em.toMillis():0)-((b.em&&b.em.toMillis)?b.em.toMillis():0))
+        .filter(v=>{const k=chave(v.nome);if(!k||vistos.has(k))return false;vistos.add(k);return true})
+        .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));desenhar()},e=>console.warn(e));
+    const salvarV=(aberto,cand)=>qV.set({perguntas:T.map(t=>t.id).concat(['extra']),aberto:!!aberto,liberado:cand,em:FV.serverTimestamp()});
+    const salvarR=(c,its)=>qR.set({perguntas:[Object.assign({estado:'preparo',cerimonia:false,concluida:false},c)].concat(its),aberto:false,liberado:[],em:FV.serverTimestamp()});
+    const mudar=patch=>salvarR(Object.assign({},cab,patch),itens);
 
     $('abas').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;aba=b.dataset.a;history.replaceState(null,'','#'+aba);desenhar();window.scrollTo({top:$('abas').offsetTop-10,behavior:'smooth'})};
 
@@ -108,7 +124,7 @@
     const data=ts=>ts&&ts.toDate?ts.toDate().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 
     function desenhar(){
-      if(!okNomes.has('membros')||!okNomes.has('cfg'))return;
+      if(!okNomes.has('membros')||!okNomes.has('cfg')||!okNomes.has('v'))return;
       $('abas').querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===aba?'true':'false'));
       const f={votacao,elegiveis,categoria,integrante,eleitora,distribuicao,cerimonia,exportar}[aba]||votacao;f()}
 
@@ -127,10 +143,10 @@
         '<p class="lbl" style="margin:8px 0 6px">Já finalizaram</p><div>'+(votos.length?votos.map(v=>'<span class="pill ok">'+esc(v.nome)+'</span>').join(''):'<span class="muted small">Ninguém ainda.</span>')+'</div>'+
         '<p class="lbl" style="margin:14px 0 6px">Ainda não</p><div>'+(faltam.length?faltam.map(n=>'<span class="pill">'+esc(n)+'</span>').join(''):'<span class="muted small">Todas votaram.</span>')+'</div>';
       const a=$('abrir');if(a)a.onclick=async()=>{const c=eleg().length?eleg():nomes;
-        try{await refG.set({estado:'aberta',candidatas:c,cerimonia:false,concluida:false,em:FV.serverTimestamp()},{merge:true});toast('Votação aberta ✨')}catch(x){toast('Erro: '+x.code)}};
-      const d=$('desab');if(d)d.onclick=()=>refG.set({estado:'preparo',em:FV.serverTimestamp()},{merge:true}).then(()=>toast('Votação desabilitada')).catch(x=>toast('Erro: '+x.code));
+        try{await salvarV(true,c);await mudar({estado:'aberta'});toast('Votação aberta ✨')}catch(x){toast('Erro: '+x.code)}};
+      const d=$('desab');if(d)d.onclick=()=>salvarV(false,eleg().length?eleg():nomes).then(()=>mudar({estado:'preparo'})).then(()=>toast('Votação desabilitada')).catch(x=>toast('Erro: '+x.code));
       const en=$('encerrar');if(en)en.onclick=()=>{if(!confirm('Encerrar a votação? Ninguém mais consegue votar e as integrantes passam a ver a tela de espera da cerimônia.'))return;
-        refG.set({estado:'encerrada',em:FV.serverTimestamp()},{merge:true}).then(()=>toast('Votação encerrada')).catch(x=>toast('Erro: '+x.code))}}
+        salvarV(false,eleg().length?eleg():nomes).then(()=>mudar({estado:'encerrada'})).then(()=>toast('Votação encerrada')).catch(x=>toast('Erro: '+x.code))}}
 
     /* ---------- Elegíveis ---------- */
     function elegiveis(){
@@ -148,7 +164,7 @@
         if(!c.length){toast('Marque pelo menos uma integrante');return}
         const fora=Object.entries(esc2.ganhadoras).filter(([,n])=>n&&!c.includes(n));
         if(fora.length&&!confirm('Estas ganhadoras já escolhidas não estão marcadas e vão perder o título: '+fora.map(x=>x[1]).join(', ')+'. Continuar?'))return;
-        try{await refG.set({candidatas:c,em:FV.serverTimestamp()},{merge:true});
+        try{await salvarV(estado()==='aberta',c);
           if(fora.length){const g=Object.assign({},esc2.ganhadoras);fora.forEach(([id])=>{if(!revelados[id])delete g[id]});await refE.set({ganhadoras:g,ordem:esc2.ordem.filter(id=>g[id])})}
           toast('Elegíveis salvas')}catch(x){toast('Erro: '+x.code)}}}
 
@@ -207,11 +223,9 @@
       const usadas=new Set(Object.values(revelados).map(x=>x.ganhadora));
       for(const id of ids){const n=g[id];if(!n||!E.includes(n)){toast('Defina uma ganhadora elegível para '+F.porId(id).titulo);return}
         if(usadas.has(n)){toast(n+' já recebeu outro título');return}usadas.add(n)}
-      const b=db.batch();
-      ids.forEach(id=>b.set(db.collection('titulosRevelados').doc(id),{titulo:F.porId(id).titulo,ganhadora:g[id],ordem:o.indexOf(id)+1,em:FV.serverTimestamp()}));
-      const fim=o.every(id=>revelados[id]||ids.includes(id));
-      b.set(refG,{cerimonia:true,concluida:fim,em:FV.serverTimestamp()},{merge:true});
-      try{await b.commit();toast(ids.length>1?'Todos revelados ✨':'Revelado: '+g[ids[0]]+' ✨')}catch(x){toast('Erro: '+x.code)}}
+      const novos=itens.filter(x=>!ids.includes(x.id)).concat(ids.map(id=>({id,ganhadora:g[id],ordem:o.indexOf(id)+1})));
+      const fim=o.every(id=>novos.some(x=>x.id===id));
+      try{await salvarR(Object.assign({},cab,{cerimonia:true,concluida:fim}),novos);toast(ids.length>1?'Todos revelados ✨':'Revelado: '+g[ids[0]]+' ✨')}catch(x){toast('Erro: '+x.code)}}
     function cerimonia(){
       const o=ordemAtual(),g=esc2.ganhadoras,nr=o.filter(id=>revelados[id]).length,e=estado();
       const pronta=e==='encerrada';
@@ -232,8 +246,8 @@
       box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mover(+b.dataset.dn,1));
       box.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{b.disabled=true;revelar([b.dataset.rev])});
       box.querySelectorAll('[data-desf]').forEach(b=>b.onclick=async()=>{if(!confirm('Desfazer a revelação deste título? Ele some da página das integrantes.'))return;
-        try{const bt=db.batch();bt.delete(db.collection('titulosRevelados').doc(b.dataset.desf));bt.set(refG,{concluida:false},{merge:true});await bt.commit();toast('Revelação desfeita')}catch(x){toast('Erro: '+x.code)}});
-      const ini=$('iniciar');if(ini)ini.onclick=()=>refG.set({cerimonia:true,em:FV.serverTimestamp()},{merge:true}).then(()=>toast('Cerimônia iniciada')).catch(x=>toast('Erro: '+x.code));
+        try{await salvarR(Object.assign({},cab,{concluida:false}),itens.filter(x=>x.id!==b.dataset.desf));toast('Revelação desfeita')}catch(x){toast('Erro: '+x.code)}});
+      const ini=$('iniciar');if(ini)ini.onclick=()=>mudar({cerimonia:true}).then(()=>toast('Cerimônia iniciada')).catch(x=>toast('Erro: '+x.code));
       const td=$('todos');if(td)td.onclick=()=>{const rest=o.filter(id=>!revelados[id]);if(confirm('Revelar de uma vez os '+rest.length+' títulos restantes?'))revelar(rest)}}
 
     /* ---------- Exportar e apagar ---------- */
@@ -242,7 +256,7 @@
     function exportar(){
       box.innerHTML='<p class="lbl">Exportar</p><h2>Planilhas (CSV)</h2><p class="muted small">Abre no Excel e no Google Planilhas.</p>'+
         '<div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="btn" type="button" id="csvR">Resultados por título</button><button class="btn" type="button" id="csvF">Lista final de títulos e ganhadoras</button></div>'+
-        '<p class="lbl" style="margin-top:22px">Depois do encontro</p><h2>Apagar os dados da dinâmica</h2><p class="muted small">Apaga votos, rascunhos, revelações e configurações desta dinâmica. Não mexe no cadastro das integrantes nem em outras páginas. Baixe as planilhas antes, se quiser guardar.</p>'+
+        '<p class="lbl" style="margin-top:22px">Depois do encontro</p><h2>Apagar os dados da dinâmica</h2><p class="muted small">Apaga votos, ganhadoras, revelações e configurações desta dinâmica. Não mexe no cadastro das integrantes nem em outras páginas. Baixe as planilhas antes, se quiser guardar.</p>'+
         '<button class="btn ghost" type="button" id="apagar">Apagar os dados da dinâmica</button>';
       $('csvR').onclick=()=>{const L=[['Nº','Título','Posição','Integrante','Votos','% dos válidos','Total de votos válidos','Não sei indicar','Ganhadora definida']];
         T.forEach(t=>{const a=apurar(t.id);if(!a.lista.length)L.push([t.id,t.titulo,'','',0,'',0,a.ns,esc2.ganhadoras[t.id]||'']);
@@ -251,8 +265,9 @@
       $('csvF').onclick=()=>{const o=ordemAtual(),L=[['Ordem','Nº','Título','Ganhadora','Revelado']];
         o.forEach((id,i)=>L.push([i+1,id,F.porId(id).titulo,esc2.ganhadoras[id],revelados[id]?'sim':'não']));baixar('titulos-lista-final.csv',L)};
       $('apagar').onclick=async()=>{const s=prompt('Para apagar tudo desta dinâmica, digite APAGAR');if(s!=='APAGAR')return;
-        try{for(const c of ['titulosVotos','titulosRascunho','titulosRevelados','titulosConfig']){const q=await db.collection(c).get();
-            for(let i=0;i<q.docs.length;i+=400){const b=db.batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}}
+        try{const q=await qV.collection('respostas').get();
+            for(let i=0;i<q.docs.length;i+=400){const b=db.batch();q.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+            await refE.delete();await qV.delete();await qR.delete();
           toast('Dados da dinâmica apagados')}catch(x){toast('Erro: '+x.code)}}}
   }
 })();
