@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Idade das inscritas · Administração</title>
+<meta name="theme-color" content="#170f33">
+<link rel="icon" type="image/png" href="/selo-arcadia.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Lora:ital,wght@0,500;1,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--night:#170f33;--line:rgba(200,182,240,.25);--gold:#d6b46c;--lilac:#c9b6f2;--cream:#f4e8da;--muted:#b9acd6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font:15px/1.5 "Nunito Sans",system-ui,sans-serif;background:radial-gradient(120% 70% at 50% 0%,#3a2a78,#24184e 38%,#170f33 75%) fixed,#170f33}
+.wrap{max-width:760px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:Lora,serif;font-style:italic;font-weight:500;font-size:30px;margin:0}
+.lbl{font-family:"EB Garamond",serif;text-transform:uppercase;letter-spacing:.22em;color:#e8c98a;font-size:12px;margin:0}
+.box{background:linear-gradient(180deg,rgba(43,23,72,.75),rgba(31,16,54,.85));border:1px solid rgba(214,180,108,.45);border-radius:14px;padding:18px}
+.btn{font:700 14px "Nunito Sans",sans-serif;padding:10px 16px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(180deg,#e1d2ff,var(--lilac));color:var(--night);text-decoration:none;display:inline-flex}
+.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.item{display:flex;flex-direction:column;gap:8px}
+.item h2{font-family:Lora,serif;font-size:20px;font-weight:500;margin:0}
+.item h3{font:700 11.5px "Nunito Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8c98a;margin:8px 0 0}
+.item dl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px;margin:0;font-size:14px}
+.item dt{color:var(--muted)}.item dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.item a{color:var(--lilac)}
+.tag{display:inline-block;font:700 10.5px "Nunito Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(214,180,108,.18);color:#e7c987;margin-left:6px;vertical-align:middle}
+.tag.nao{background:rgba(242,160,184,.16);color:#f2a0b8}
+.del{align-self:flex-end;font:600 12px "Nunito Sans",sans-serif;color:#f2a0b8;background:none;border:0;cursor:pointer;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:rgba(23,15,51,.95);border:1px solid var(--gold);padding:10px 16px;border-radius:999px;transition:.3s;z-index:5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:700 13px "Nunito Sans",sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#e1d2ff,var(--lilac));color:var(--night);border-color:transparent}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.num{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:rgba(23,15,51,.45)}
+.num b{display:block;font:500 30px/1.1 Lora,serif;color:#f1d79c}
+.num span{font-size:12.5px;color:var(--muted)}
+.faixas{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fx{display:grid;grid-template-columns:78px 1fr 64px;gap:10px;align-items:center;font-size:14px}
+.fx .bar{height:18px;border-radius:999px;background:rgba(200,182,240,.12);overflow:hidden}
+.fx .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#b9a2ec,#e8c98a)}
+.fx .q{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+h2{font-family:Lora,serif;font-weight:500;font-size:21px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="turma-adm" style="align-self:center;width:max-content;max-width:100%;margin:0 auto 4px;padding:5px 14px;border:1px solid rgba(214,180,108,.55);border-radius:999px;font:700 12px/1.3 'Nunito Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e7c987;background:rgba(23,15,51,.6)">Administração presencial</p>
+  <a href="/admin/" style="align-self:flex-start;color:var(--lilac);font-weight:600;font-size:14px;text-decoration:none">← Painel da administração</a>
+  <div><p class="lbl">Sociedade Arcádia</p><h1>Idade das inscritas</h1><p class="muted" style="margin:6px 0 0">Média, mais nova, mais velha e faixas de idade, contadas pela data de nascimento que cada uma escreveu. Os números são de quando você abre a página.</p></div>
+  <div class="box" id="state"><p class="muted">Carregando…</p></div>
+  <div id="painel" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="box"><p class="lbl" style="margin-bottom:8px">Quem entra na conta</p>
+      <div class="seg" id="grupo">
+        <button data-g="todas" aria-pressed="true">Todas</button>
+        <button data-g="integrantes" aria-pressed="false">Só integrantes</button>
+        <button data-g="espera" aria-pressed="false">Só lista de espera</button>
+      </div>
+      <p class="muted" id="explica" style="margin:10px 0 0;font-size:13.5px"></p></div>
+    <div class="box"><div class="nums" id="nums"></div></div>
+    <div class="box"><h2>Faixas de idade</h2><div class="faixas" id="faixas"></div></div>
+    <div class="box" id="aviso" hidden><p class="muted" id="avisoTxt" style="margin:0;font-size:13.5px"></p></div>
+  </div>
+</main>
+<script src="/config.js"></script>
+<script>
+(async function(){
+  const $=id=>document.getElementById(id),st=$('state');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const load=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  const V='10.12.2';
+  try{await load(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-auth-compat.js`);await load(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`)}
+  catch(e){st.innerHTML='<p class="muted">Sem conexão agora. Recarregue a página.</p>';return}
+  const ONLINE=/^\/online\//.test(location.pathname),TURMA=ONLINE?'online':'presencial';
+  // mesmo login das outras páginas de administração (app 'admin')
+  const app=firebase.initializeApp(window.ARCADIA_FIREBASE,'admin');const auth=app.auth(),db=app.firestore();
+  try{await auth.getRedirectResult()}catch(e){console.warn(e)}
+  function login(){$('painel').hidden=true;st.innerHTML='<p>Esta página é só para a administração do clube.</p><div class="row"><button class="btn" id="g">Entrar com Google</button></div>';
+    $('g').onclick=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);else if(e.code!=='auth/popup-closed-by-user')st.insertAdjacentHTML('beforeend','<p class="muted">Não foi possível entrar: '+esc(e.code)+'</p>')}}}
+
+  /* idade de hoje a partir de "aaaa-mm-dd" */
+  function idade(n){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(n||''));if(!m)return null;const y=+m[1],mo=+m[2],d=+m[3];
+    const h=new Date();let a=h.getFullYear()-y;if(h<new Date(h.getFullYear(),mo-1,d))a--;return a>=10&&a<=110?a:null}
+  const semAc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  /* a mesma pessoa conta uma vez só: mesmo WhatsApp (8 últimos números) ou mesmo nome */
+  const chaves=r=>{const k=[],z=String(r.whatsapp||'').replace(/\D/g,'');if(z.length>=8)k.push('z'+z.slice(-8));const n=semAc(r.nome);if(n.length>=3)k.push('n'+n);return k};
+  function juntar(lista){const visto=new Map(),out=[];
+    for(const r of lista){const ks=chaves(r);let p=ks.map(k=>visto.get(k)).find(Boolean);
+      if(!p){p={nascimento:''};out.push(p)}if(!p.nascimento&&idade(r.nascimento)!=null)p.nascimento=r.nascimento;
+      ks.forEach(k=>visto.set(k,p))}
+    return out}
+
+  let dados={integrantes:[],espera:[]},grupo='todas';
+  const FAIXAS=[[18,24],[25,29],[30,34],[35,39],[40,44],[45,49],[50,59],[60,200]];
+  const fmt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  function desenhar(){
+    const base=grupo==='todas'?juntar(dados.integrantes.concat(dados.espera)):juntar(dados[grupo]);
+    const ids=base.map(r=>idade(r.nascimento)).filter(a=>a!=null).sort((a,b)=>a-b),sem=base.length-ids.length;
+    $('explica').textContent=grupo==='todas'?'Integrantes e lista de espera juntas, sem contar a mesma pessoa duas vezes.'
+      :grupo==='integrantes'?'Quem já entrou no clube (formulário de entrada, Meus dados e cadastro antigo).'
+      :'Quem se inscreveu na lista de espera da turma '+TURMA+'.';
+    if(!ids.length){$('nums').innerHTML='<p class="muted" style="margin:0">Ainda não há datas de nascimento aqui.</p>';$('faixas').innerHTML=''}
+    else{const media=ids.reduce((s,a)=>s+a,0)/ids.length,meio=ids.length>>1,med=ids.length%2?ids[meio]:(ids[meio-1]+ids[meio])/2;
+      const n=(v,t)=>'<div class="num"><b>'+v+'</b><span>'+t+'</span></div>';
+      $('nums').innerHTML=n(fmt(media),'anos em média')+n(ids[0]+' a '+ids[ids.length-1],'de quantos a quantos anos')+n(fmt(med),'anos (idade do meio)')+n(ids.length,ids.length===1?'pessoa contada':'pessoas contadas');
+      const cont=FAIXAS.map(([a,b])=>ids.filter(x=>x>=a&&x<=b).length),max=Math.max(...cont,1);
+      $('faixas').innerHTML=FAIXAS.map(([a,b],i)=>'<div class="fx"><span>'+(b>=200?a+' ou mais':a<=18?'até '+b:a+' a '+b)+'</span><div class="bar"><i style="width:'+(cont[i]/max*100)+'%"></i></div><span class="q">'+cont[i]+' · '+Math.round(cont[i]/ids.length*100)+'%</span></div>').join('')+
+        (ids[0]<18?'<p class="muted" style="margin:4px 0 0;font-size:13px">'+ids.filter(x=>x<18).length+' com menos de 18 anos (confira a data que ela escreveu).</p>':'')}
+    const avisos=[];
+    if(sem)avisos.push(sem+(sem===1?' pessoa não informou':' pessoas não informaram')+' a data de nascimento e '+(sem===1?'ficou':'ficaram')+' fora da conta.');
+    if(ONLINE&&grupo!=='integrantes')avisos.push('A lista de espera da turma online não pergunta a data de nascimento (só a confirmação de 18 anos ou mais). Por isso, no online, a idade aparece quando ela preenche o formulário de entrada.');
+    $('aviso').hidden=!avisos.length;$('avisoTxt').innerHTML=avisos.map(esc).join('<br>')}
+  $('grupo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grupo=b.dataset.g;
+    $('grupo').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));desenhar()});
+
+  auth.onAuthStateChanged(async u=>{
+    if(!u||u.isAnonymous)return login();
+    let admin=false,conselho=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
+    if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
+    if(!admin&&!conselho){$('painel').hidden=true;st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
+    st.innerHTML='<p class="muted">Lendo as inscrições…</p>';
+    const ler=async c=>{try{return (await db.collection(c).get()).docs.map(d=>d.data())}catch(e){console.warn(c,e);return null}};
+    const [ing,meus,cad,esp]=await Promise.all(['ingressos','dados','cadastros','interessadas'].map(ler));
+    // Meus dados primeiro: é a versão mais nova que cada uma confere
+    dados.integrantes=[].concat(meus||[],ing||[],ONLINE?[]:(cad||[]));
+    dados.espera=(esp||[]).filter(r=>(r.modalidade==='online'?'online':'presencial')===TURMA);
+    const falhou=[[ing,'formulário de entrada'],[meus,'Meus dados'],[esp,'lista de espera']].filter(x=>!x[0]).map(x=>x[1]);
+    st.innerHTML='<div class="row"><span class="muted">Turma '+TURMA+' · '+esc(u.email||'')+'</span><button class="btn ghost" id="out">Sair</button></div>'+
+      (falhou.length?'<p class="muted" style="margin:8px 0 0">Não consegui ler: '+esc(falhou.join(', '))+'.</p>':'');
+    $('out').onclick=()=>auth.signOut();
+    $('painel').hidden=false;desenhar()});
+})();
+</script>
+<script src="/troca-turma.js" defer></script>
+</body>
+</html>
