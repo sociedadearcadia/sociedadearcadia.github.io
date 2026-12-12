@@ -178,13 +178,13 @@
     function integrante(){
       const ap={};T.forEach(t=>ap[t.id]=apurar(t.id));
       const todos=F.ordenar([...new Set(nomes.concat(...T.map(t=>ap[t.id].lista.map(x=>x.n))))]);
-      box.innerHTML='<p class="lbl">Resultados por integrante</p><h2>Onde cada uma recebeu votos</h2>'+todos.map(n=>{
+      box.innerHTML='<p class="lbl">Resultados por integrante</p><h2>Onde cada uma recebeu votos</h2>'+blocoSorteio()+todos.map(n=>{
         const linhas=T.map(t=>{const x=ap[t.id].lista.find(y=>y.n===n);return x?{t,x,tot:ap[t.id].tot}:null}).filter(Boolean).sort((a,b)=>a.x.pos-b.x.pos||b.x.q-a.x.q);
         const v=votos.find(y=>chave(y.nome)===chave(n)),pr=v&&v.proprio?F.porId(v.proprio):null,def=tituloDe(n);
         return '<details style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><summary><b>'+esc(n)+'</b> <span class="muted small">· '+linhas.length+' títulos com voto'+(def?' · <span style="color:#f3dfae">'+esc(def.titulo)+'</span>':'')+(eleg().length&&!eleg().includes(n)?' · não elegível':'')+'</span></summary>'+
           (linhas.length?'<table class="tab" style="margin-top:8px"><tr><th>Título</th><th class="n">Votos</th><th class="n">%</th><th class="n">Pos.</th></tr>'+linhas.map(l=>'<tr><td>'+l.t.id+'. '+esc(l.t.titulo)+'</td><td class="n">'+l.x.q+'</td><td class="n">'+pct(l.x.q,l.tot)+'</td><td class="n">'+l.x.pos+'º</td></tr>').join('')+'</table>':'<p class="muted small">Sem votos.</p>')+
           '<p class="small" style="margin:8px 0 0">Pergunta complementar: <b>'+(v?(pr?esc(pr.titulo):'Prefiro não responder'):'<span class="muted">não votou</span>')+'</b></p>'+
-          '<p class="small" style="margin:4px 0 0">Título definido: <b>'+(def?esc(def.titulo):'<span class="muted">nenhum ainda</span>')+'</b></p></details>'}).join('')}
+          '<p class="small" style="margin:4px 0 0">Título definido: <b>'+(def?esc(def.titulo):'<span class="muted">nenhum ainda</span>')+'</b></p></details>'}).join('');ligarSorteio()}
 
     /* ---------- Por eleitora (só a administradora principal) ---------- */
     function eleitora(){
@@ -194,6 +194,40 @@
             '<table class="tab" style="margin-top:8px">'+T.map(t=>'<tr><td>'+t.id+'. '+esc(t.titulo)+'</td><td>'+((v.votos||{})[t.id]?esc(v.votos[t.id]):'<span class="muted">Não sei indicar</span>')+'</td></tr>').join('')+'</table>'+
             '<p class="small" style="margin:8px 0 0">Pergunta complementar: <b>'+(pr?esc(pr.titulo):'Prefiro não responder')+'</b></p></details>'}).join(''):'<p class="muted">Nenhum formulário ainda.</p>')}
 
+
+    /* ---------- Sorteio: integrante mais votada em mais de um título ---------- */
+    let ultimoSorteio='';
+    const sortear=a=>a[Math.floor(Math.random()*a.length)];
+    function multiplas(){const E=eleg().length?eleg():nomes,m={};
+      T.forEach(t=>{if(revelados[t.id])return;apurar(t.id).lista.filter(x=>x.pos===1&&E.includes(x.n)).forEach(x=>(m[x.n]=m[x.n]||[]).push(t.id))});
+      return Object.entries(m).filter(([,ids])=>ids.length>1).map(([n,ids])=>({n,ids})).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'))}
+    function blocoSorteio(){const L=multiplas(),g=esc2.ganhadoras;if(!L.length&&!ultimoSorteio)return '';
+      return '<div style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:rgba(214,180,108,.08)">'+
+        '<p class="lbl" style="margin:0 0 4px">Mais votada em mais de um título</p>'+
+        '<p class="muted small" style="margin:0 0 8px">Sortear escolhe ao acaso qual título ela fica. Os outros passam para a próxima mais votada que ainda não tem título (empate entre elas também é sorteado).</p>'+
+        (L.length?L.map(x=>{const tem=x.ids.find(id=>g[id]===x.n),feito=tem&&x.ids.every(id=>id===tem||(g[id]&&g[id]!==x.n));
+          return '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:200px"><b>'+esc(x.n)+'</b> <span class="muted small">· '+x.ids.length+' títulos: '+x.ids.map(id=>esc(F.porId(id).titulo)).join(', ')+'</span>'+
+            (feito?'<br><span class="small" style="color:#f3dfae">Ficou com '+esc(F.porId(tem).titulo)+'</span>':'')+'</div>'+
+            '<button class="btn'+(feito?' ghost':'')+'" type="button" data-sortear="'+esc(x.n)+'">'+(feito?'Sortear de novo':'Sortear')+'</button></div>'}).join(''):'<p class="small" style="margin:0">Ninguém mais está em primeiro em mais de um título.</p>')+
+        (ultimoSorteio?'<p class="small" style="margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)"><b>Último sorteio:</b> '+ultimoSorteio+'</p>':'')+'</div>'}
+    function ligarSorteio(){box.querySelectorAll('[data-sortear]').forEach(b=>b.onclick=async()=>{
+      const n=b.dataset.sortear,x=multiplas().find(y=>y.n===n);if(!x)return;
+      if(!confirm('Sortear qual título fica com '+n+'?\n\n'+x.ids.map(id=>'• '+F.porId(id).titulo).join('\n')+'\n\nOs outros passam para a próxima mais votada sem título.'))return;
+      const E=eleg().length?eleg():nomes,g2=Object.assign({},esc2.ganhadoras);
+      const fica=sortear(x.ids);
+      Object.keys(g2).forEach(id=>{if(g2[id]===n&&id!==fica&&!revelados[id])delete g2[id]});
+      x.ids.forEach(id=>{if(id!==fica&&g2[id]===n)delete g2[id]});
+      g2[fica]=n;
+      const passou=[];
+      x.ids.filter(id=>id!==fica).forEach(id=>{const usadas=new Set(Object.values(g2));
+        const c=apurar(id).lista.filter(y=>y.n!==n&&E.includes(y.n)&&!usadas.has(y.n));
+        if(c.length){const top=c.filter(y=>y.q===c[0].q),p=sortear(top).n;g2[id]=p;passou.push(esc(F.porId(id).titulo)+' foi para <b>'+esc(p)+'</b>'+(top.length>1?' (empate sorteado)':''))}
+        else{delete g2[id];passou.push(esc(F.porId(id).titulo)+' ficou sem ganhadora (ninguém sem título recebeu voto)')}});
+      let ordem=esc2.ordem.filter(id=>g2[id]);Object.keys(g2).forEach(id=>{if(!ordem.includes(id))ordem.push(id)});
+      b.disabled=true;
+      try{await refE.set({ganhadoras:g2,ordem});ultimoSorteio='<b>'+esc(n)+'</b> ficou com '+esc(F.porId(fica).titulo)+(passou.length?'; '+passou.join('; '):'')+'.';
+        toast(n+' ficou com '+F.porId(fica).titulo+' ✨');desenhar()}catch(e){b.disabled=false;toast('Erro: '+e.code)}})}
+
     /* ---------- Distribuição ---------- */
     function distribuicao(){
       const E=F.ordenar(eleg().length?eleg():nomes),g=esc2.ganhadoras;
@@ -201,7 +235,7 @@
       box.innerHTML='<p class="lbl">Distribuição final</p><h2>'+com.length+' de '+E.length+' elegíveis com título</h2>'+
         '<p class="muted small" style="margin-top:-6px">'+Object.keys(g).length+' de '+N+' títulos usados. Títulos sem ganhadora ficam ocultos na cerimônia. A mais votada não precisa ser a ganhadora.</p>'+
         (sem.length?'<p class="small" style="margin:0 0 4px"><b>Ainda sem título:</b></p><div style="margin-bottom:12px">'+sem.map(n=>'<span class="pill no">'+esc(n)+'</span>').join('')+'</div>':'<p class="small"><span class="pill ok">Todas as elegíveis têm título</span></p>')+
-        '<div class="atrib">'+T.map(t=>{const a=apurar(t.id),q=n=>(a.lista.find(x=>x.n===n)||{}).q||0,atual=g[t.id]||'',rev=!!revelados[t.id];
+        blocoSorteio()+'<div class="atrib">'+T.map(t=>{const a=apurar(t.id),q=n=>(a.lista.find(x=>x.n===n)||{}).q||0,atual=g[t.id]||'',rev=!!revelados[t.id];
           const ops=E.slice().sort((x,y)=>q(y)-q(x)||x.localeCompare(y,'pt-BR')).map(n=>{const outro=Object.keys(g).find(k=>k!==t.id&&g[k]===n);
             return '<option value="'+esc(n)+'"'+(n===atual?' selected':'')+(outro?' disabled':'')+'>'+esc(n)+' · '+q(n)+(q(n)===1?' voto':' votos')+(outro?' (já tem: '+esc(F.porId(outro).titulo)+')':'')+'</option>'}).join('');
           return '<div class="cat">'+F.img(t)+'<div style="flex:1;min-width:0"><h3>'+t.id+'. '+esc(t.titulo)+'</h3>'+
@@ -214,7 +248,8 @@
           const outro=Object.keys(g2).find(k=>k!==id&&g2[k]===n);if(outro){toast(n+' já tem o título '+F.porId(outro).titulo);desenhar();return}
           g2[id]=n}else delete g2[id];
         let ordem=esc2.ordem.filter(x=>g2[x]);if(n&&!ordem.includes(id))ordem.push(id);
-        try{await refE.set({ganhadoras:g2,ordem});toast(n?'Salvo: '+n:'Título sem ganhadora')}catch(x){toast('Erro: '+x.code)}})}
+        try{await refE.set({ganhadoras:g2,ordem});toast(n?'Salvo: '+n:'Título sem ganhadora')}catch(x){toast('Erro: '+x.code)}})
+      ligarSorteio()}
 
     /* ---------- Cerimônia ---------- */
     function ordemAtual(){const g=esc2.ganhadoras;const o=esc2.ordem.filter(id=>g[id]);T.forEach(t=>{if(g[t.id]&&!o.includes(t.id))o.push(t.id)});return o}
