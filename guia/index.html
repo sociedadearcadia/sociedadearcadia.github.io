@@ -27,7 +27,7 @@
 <div class="grain" aria-hidden="true"></div>
 
 <main class="wrap">
-  <a class="back" href="/">← Sociedade Arcádia</a>
+  <a class="back" href="/integrantes/">← Área das integrantes</a>
 
   <section class="panel arch">
     <div class="top">
@@ -35,743 +35,636 @@
       <p class="lbl">Passo a passo</p>
       <h1>Guia do site</h1>
     </div>
-    <p class="intro muted">Tudo o que dá para fazer no site da Arcádia. Escolha uma página e toque na pergunta para ver os passos.</p>
-    <nav class="indice" id="indice" aria-label="Páginas do guia"></nav>
-    <div class="busca"><input type="search" id="busca" placeholder="Procurar no guia (ex.: senha, ranking)" aria-label="Procurar no guia" autocomplete="off"></div>
+    <p class="intro muted">Escreva a sua dúvida ou escolha um assunto. Cada resposta tem um botão que leva direto para o lugar certo.</p>
+    <div class="busca">
+      <input type="search" id="busca" placeholder="Ex.: presença, senha, ranking" aria-label="Procurar no guia" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="limpar" class="limpar" aria-label="Limpar a busca" hidden>×</button>
+    </div>
+    <p class="contagem muted" id="contagem" aria-live="polite" hidden></p>
+    <div class="procuradas" id="procuradas">
+      <p class="lbl">Mais procuradas</p>
+      <div class="chips">
+        <a href="#entrar-primeira-vez">Como entro no site</a>
+        <a href="#agenda-presenca">Confirmar presença</a>
+        <a href="#leitura-atualizar">Atualizar minha leitura</a>
+        <a href="#sprint-coletivo">Sprint coletivo</a>
+        <a href="#lcs-ver">Onde estão as LCs</a>
+        <a href="#problemas-codigo">Esqueci meu código</a>
+      </div>
+    </div>
+    <nav class="indice" id="indice" aria-label="Assuntos do guia"></nav>
   </section>
 
-  <p class="panel nada muted" id="nada" hidden>Nada encontrado. Tente outra palavra.</p>
+  <div class="panel nada" id="nada" hidden>
+    <p>Não achei nada com essa palavra. Tente outra, mais curta (por exemplo, <b>nome</b> em vez de "trocar o meu nome").</p>
+    <p>Continua com dúvida? <a href="/mensagem/">Fale com a administração</a>.</p>
+  </div>
 
   <!--
-    Cada página do site tem uma <section class="panel secao">.
-    Para incluir uma página nova no guia, copie uma seção, troque o id,
-    o data-titulo (nome no índice), o link do botão "Abrir" e as perguntas.
-    O índice do topo e a busca se atualizam sozinhos.
+    Como mexer neste guia:
+    - Cada página do site tem uma <section class="panel secao" data-grupo="..">. O grupo é o mesmo da Área das integrantes.
+    - Cada pergunta é um <details id=".."> (o id vira link direto: /guia/#sprint-coletivo) e termina com <a class="ir"> para a página.
+    - data-chaves="..." nos <details> são palavras extras para a busca (sinônimos que a pessoa pode digitar).
+    - data-so="presencial" ou data-so="online" mostra o trecho só em uma turma (o online é gerado por ferramentas/gerar-online.py).
+    - O índice, a busca e os links se montam sozinhos.
   -->
 
-  <section class="panel secao" id="comecar" data-titulo="Primeiro acesso">
-    <div class="cab"><div><p class="lbl">Para começar</p><h2>Primeiro acesso</h2></div></div>
-    <p class="resumo">O que fazer na primeira vez que você abre o site em um aparelho.</p>
-    <details>
-      <summary>Como entro nas páginas das integrantes?</summary>
+  <!-- ================= PARA COMEÇAR ================= -->
+  <section class="panel secao" id="comecar" data-grupo="Para começar" data-titulo="Entrar no site">
+    <div class="cab"><div><p class="lbl">Para começar</p><h2>Entrar no site</h2></div></div>
+    <p class="resumo">Cada integrante entra com a própria conta. Depois de entrar uma vez, o aparelho lembra.</p>
+    <details id="entrar-primeira-vez" data-chaves="login acesso conta google email e-mail senha entrar primeira vez aprovar aprovação">
+      <summary>Como entro pela primeira vez?</summary>
       <ol class="passos">
-        <li>Abra a <b>Área das integrantes</b>, no menu da página inicial.</li>
-        <li>Digite a <b>senha do clube</b>. É a mesma do sprint.</li>
-        <li>Toque em <b>Entrar</b>.</li>
+        <li>Abra a <b>Área das integrantes</b>.</li>
+        <li>Toque em <b>Entrar com Google</b> ou em <b>Entrar com e-mail e senha</b>. Com e-mail, toque em <b>Criar conta</b> e escolha uma senha de pelo menos 6 letras ou números.</li>
+        <li>Preencha o pedido. Em <b>Como prefere ser chamada</b>, escreva o nome que vai aparecer no site.</li>
+        <li>Espere a aprovação da administração e toque em <b>Já fui aprovada, verificar</b>.</li>
       </ol>
-      <p class="txt">Você só digita a senha uma vez em cada aparelho. Ela vale para todas as páginas.</p>
-      <p class="dica">Se pedir a senha de novo, é porque você trocou de aparelho, de navegador ou apagou os dados do navegador. É só digitar outra vez.</p>
+      <p class="txt">Depois disso, todas as páginas abrem com a mesma conta. Em outro celular, entre com a mesma conta Google ou o mesmo e-mail.</p>
+      <a class="ir" href="/integrantes/">Ir para a Área das integrantes</a>
     </details>
-    <details>
-      <summary>Como escolho o meu nome?</summary>
+    <details id="entrar-esqueci-senha" data-chaves="senha esqueci perdi recuperar redefinir">
+      <summary>Esqueci a senha do e-mail</summary>
       <ol class="passos">
-        <li>Nas páginas que pedem, toque em <b>Seu nome</b>.</li>
-        <li>Escolha o seu nome na lista.</li>
+        <li>Na tela de entrada, toque em <b>Entrar com e-mail e senha</b>.</li>
+        <li>Escreva o seu e-mail e toque em <b>Esqueci minha senha</b>.</li>
+        <li>Abra o e-mail que chegou (confira o spam) e crie uma senha nova.</li>
       </ol>
-      <p class="txt">O site lembra o seu nome neste aparelho. Se escolheu errado, é só escolher de novo na mesma lista.</p>
+      <a class="ir" href="/integrantes/">Ir para a tela de entrada</a>
     </details>
-    <details>
+    <details id="entrar-nome" data-chaves="nome trocar mudar apelido errado como prefere ser chamada">
+      <summary>Por que não consigo trocar o meu nome?</summary>
+      <p class="txt">O seu nome vem da sua conta: é o que você escreveu em <b>Como prefere ser chamada</b>. Ele aparece sozinho em todas as páginas, então ninguém escolhe o nome errado. Para mudar, fale com a administração.</p>
+      <a class="ir" href="/mensagem/">Falar com a administração</a>
+    </details>
+    <details id="entrar-app" data-chaves="instalar app aplicativo tela de início atalho ícone iphone android">
       <summary>Como coloco o site na tela de início do celular?</summary>
-      <p class="txt"><b>iPhone (Safari):</b></p>
-      <ol class="passos">
-        <li>Abra <b>sociedadearcadia.com.br</b> no Safari.</li>
-        <li>Toque no botão de <b>compartilhar</b> (o quadrado com a seta para cima).</li>
-        <li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
-      </ol>
-      <p class="txt"><b>Android (Chrome):</b></p>
-      <ol class="passos">
-        <li>Abra o site no Chrome.</li>
-        <li>Toque nos <b>três pontinhos</b> no canto de cima.</li>
-        <li>Toque em <b>Adicionar à tela inicial</b>.</li>
-      </ol>
-      <p class="dica">Faça o mesmo com o sprint (sociedadearcadia.com.br/sprint) para abrir o timer direto.</p>
-    </details>
-    <details>
-      <summary>Onde ficam as páginas?</summary>
-      <ol class="passos">
-        <li>Na página inicial, toque no botão de menu, no alto da tela, e depois em <b>Área das integrantes</b>.</li>
-        <li>Escolha a página. Dá para salvar o endereço <b>sociedadearcadia.com.br/integrantes</b> nos favoritos. Em todas elas, o botão <b>← Sociedade Arcádia</b> volta para o início.</li>
-      </ol>
+      <p class="txt"><b>iPhone (Safari):</b> abra o site, toque em <b>compartilhar</b> (o quadrado com a seta para cima), depois em <b>Adicionar à Tela de Início</b> e em <b>Adicionar</b>.</p>
+      <p class="txt"><b>Android (Chrome):</b> abra o site, toque nos <b>três pontinhos</b> no canto de cima e em <b>Adicionar à tela inicial</b>.</p>
+      <p class="dica">Faça o mesmo com o sprint para abrir o timer direto. No iPhone, use sempre o mesmo jeito (só o Safari ou só o ícone): para o celular, os dois são como aparelhos diferentes.</p>
+      <a class="ir" href="/integrantes/">Ir para a Área das integrantes</a>
     </details>
   </section>
 
-  <section class="panel secao" id="meus-dados" data-titulo="Meus dados">
-    <div class="cab"><div><p class="lbl">Para começar</p><h2>Meus dados</h2></div><a class="btn ghost abrir" href="/meus-dados/">Abrir</a></div>
-    <p class="resumo">Seus contatos, endereço, aniversário e autorizações. Confira uma vez e volte quando algo mudar. Só você e a administração veem.</p>
-    <details>
-      <summary>Como confiro os meus dados?</summary>
+  <section class="panel secao" id="area" data-grupo="Para começar" data-titulo="Área das integrantes">
+    <div class="cab"><div><p class="lbl">Para começar</p><h2>Área das integrantes</h2></div><a class="btn ghost abrir" href="/integrantes/">Abrir</a></div>
+    <p class="resumo">A página de onde saem todas as outras. Salve nos favoritos.</p>
+    <details id="area-como-usar" data-chaves="menu botões páginas onde fica favoritos início aberto agora painel">
+      <summary>O que aparece na Área das integrantes?</summary>
       <ol class="passos">
-        <li>Na <b>Área das integrantes</b>, toque em <b>Meus dados</b> (no grupo <b>Meu perfil</b>). Enquanto você não conferir, aparece um aviso no alto da área.</li>
-        <li>Quem entrou pelo formulário de entrada já encontra tudo preenchido. Confira <b>Sobre você</b>, o <b>Endereço</b> e as alergias.</li>
-        <li>Em <b>Uso de imagem e nome</b>, escolha se autoriza ou não.</li>
+        <li>No alto ficam o <b>livro do mês</b> com a sua porcentagem e o <b>próximo encontro</b>. Toque neles para atualizar a leitura ou confirmar presença.</li>
+        <li>Em <b>Aberto agora</b> aparece o que está esperando você: votação, questionário, desafio, cartas ou sprint coletivo acontecendo.</li>
+        <li>Mais abaixo, as páginas ficam em grupos. Toque no nome do grupo para abrir ou fechar.</li>
+      </ol>
+      <p class="txt">Quem acabou de chegar vê os <b>Primeiros passos</b>: cada item fica marcado quando você abre. Quando terminar, toque em <b>Já conheço tudo, esconder</b>.</p>
+      <a class="ir" href="/integrantes/">Ir para a Área das integrantes</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="meus-dados" data-grupo="Para começar" data-titulo="Meus dados">
+    <div class="cab"><div><p class="lbl">Meu perfil</p><h2>Meus dados</h2></div><a class="btn ghost abrir" href="/meus-dados/">Abrir</a></div>
+    <p class="resumo">Contatos, endereço, aniversário e autorizações. Só você e a administração veem.</p>
+    <details id="meus-dados-conferir" data-chaves="cadastro endereço telefone whatsapp aniversário dados atualizar alergia imagem">
+      <summary>Como confiro ou corrijo os meus dados?</summary>
+      <ol class="passos">
+        <li>Abra <b>Meus dados</b>. Quem entrou pelo formulário de entrada já encontra tudo preenchido.</li>
+        <li>Confira e corrija o que precisar. Em <b>Uso de imagem e nome</b>, escolha se autoriza.</li>
         <li>Marque a confirmação e toque em <b>Salvar meus dados</b>.</li>
       </ol>
-      <p class="txt">Mudou de endereço ou de número? É só abrir de novo, corrigir e salvar. O dia e o mês do seu aniversário entram sozinhos no Mural de aniversário.</p>
+      <p class="txt">Enquanto você não salvar, a Área das integrantes mostra um aviso. O seu aniversário entra sozinho no Mural de aniversário.</p>
+      <a class="ir" href="/meus-dados/">Ir para Meus dados</a>
     </details>
   </section>
 
-  <section class="panel secao" id="agenda" data-titulo="Agenda">
-    <div class="cab"><div><p class="lbl">Encontros e eventos</p><h2>Agenda</h2></div><a class="btn ghost abrir" href="/agenda/">Abrir</a></div>
-    <p class="resumo">Calendário com todos os encontros do clube.</p>
-    <details>
-      <summary>Como vejo os próximos encontros?</summary>
+  <!-- ================= LEITURAS ================= -->
+  <section class="panel secao" id="leitura" data-grupo="Leituras" data-titulo="Atualização de leitura">
+    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Atualização de leitura</h2></div><a class="btn ghost abrir" href="/leitura/">Abrir</a></div>
+    <p class="resumo">Onde você conta quanto já leu do livro do mês.</p>
+    <details id="leitura-atualizar" data-chaves="porcentagem progresso quanto li livro do mês atualizar terminei abandonei">
+      <summary>Como atualizo a minha leitura?</summary>
       <ol class="passos">
-        <li>Abra a <b>Agenda</b>.</li>
-        <li>No alto aparece quanto tempo falta para o próximo encontro.</li>
-        <li>Use as setas <b>‹ ›</b> do calendário para trocar de mês. Os encontros do mês aparecem embaixo.</li>
+        <li>Abra a <b>Atualização de leitura</b>.</li>
+        <li>Arraste a barra ou toque em 25%, 50%, 75% ou <b>Terminei</b>.</li>
+        <li>Toque em <b>Salvar minha leitura</b>.</li>
       </ol>
+      <p class="txt">Pode atualizar quantas vezes quiser. Vale a última. Em <b>Como está o grupo</b> aparece a leitura de todas.</p>
+      <a class="ir" href="/leitura/">Ir para a Atualização de leitura</a>
     </details>
-    <details>
-      <summary>Como confirmo minha presença?</summary>
+    <details id="leitura-capitulos" data-chaves="comentar comentário spoiler capítulo parte opinião">
+      <summary>Como comento o livro sem pegar spoiler?</summary>
       <ol class="passos">
-        <li>Toque no encontro.</li>
-        <li>Escolha o seu nome, se o site pedir.</li>
-        <li>Toque em <b>Vou</b>, <b>Talvez</b> ou <b>Não vou</b>.</li>
+        <li>Abra os <b>Comentários por capítulos</b>.</li>
+        <li>Quando terminar uma parte, toque nela e em <b>Já li até o fim desta parte</b>.</li>
+        <li>Escreva o que achou e toque em <b>Comentar</b>.</li>
       </ol>
-      <p class="txt">Na mesma tela aparece quem já confirmou.</p>
+      <p class="txt">As partes que você ainda não leu ficam fechadas, então você não vê os comentários delas. Trocou de celular? Marque de novo até onde leu.</p>
+      <a class="ir" href="/leitura/capitulos/">Ir para os Comentários por capítulos</a>
     </details>
-    <details>
-      <summary>Como mudo ou tiro minha resposta?</summary>
+    <details id="leitura-stories" data-chaves="stories instagram imagem vídeo postar compartilhar whatsapp listinha">
+      <summary>Como posto a minha leitura nos stories ou mando no grupo?</summary>
       <ol class="passos">
-        <li>Toque no encontro de novo.</li>
-        <li>Toque na nova resposta, ou em <b>Tirar resposta</b>.</li>
+        <li>Ajuste a sua porcentagem e toque em <b>Gerar imagem para os stories</b>.</li>
+        <li>Escolha a capa e o fundo.</li>
+        <li>Toque em <b>Salvar imagem</b> ou em <b>Salvar com brilho (vídeo)</b>, e depois em <b>Salvar no celular</b>.</li>
       </ol>
-    </details>
-    <details>
-      <summary>Como salvo o encontro na agenda do celular?</summary>
-      <ol class="passos">
-        <li>Toque no encontro.</li>
-        <li>Toque em <b>Salvar na agenda do celular</b>.</li>
-        <li>Abra o arquivo baixado e confirme para adicionar ao calendário.</li>
-      </ol>
+      <p class="txt">Para o grupo, use <b>Mandar no WhatsApp</b> ou <b>Copiar listinha</b>, em Como está o grupo.</p>
+      <a class="ir" href="/leitura/">Ir para a Atualização de leitura</a>
     </details>
   </section>
 
-  <section class="panel secao" id="sprint" data-titulo="Sprint de leitura">
+  <section class="panel secao" id="questionario" data-grupo="Leituras" data-titulo="Questionário do mês">
+    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Questionário do mês</h2></div><a class="btn ghost abrir" href="/leitura/questionario/">Abrir</a></div>
+    <p class="resumo">Perguntas sobre o livro do mês, para quem terminou. Vale os pontos da Arcadiana.</p>
+    <details id="questionario-responder" data-chaves="questionário perguntas responder prova pontos">
+      <summary>Como respondo?</summary>
+      <ol class="passos">
+        <li>Abra o <b>Questionário do mês</b>. Quando está aberto, ele aparece em <b>Aberto agora</b>.</li>
+        <li>Responda todas as perguntas.</li>
+        <li>Toque em <b>Enviar respostas</b> e confirme.</li>
+      </ol>
+      <p class="txt">Cada uma responde uma vez só, e depois não dá para mudar. Se fechar a página no meio, o que você marcou fica guardado no aparelho.</p>
+      <a class="ir" href="/leitura/questionario/">Ir para o Questionário</a>
+    </details>
+    <details id="questionario-fechado" data-chaves="fechado resultado gabarito nota acertos">
+      <summary>Está fechado, ou quero ver o meu resultado</summary>
+      <p class="txt">O questionário só abre no período que a administração define. O resultado aparece na mesma página quando o gabarito for liberado.</p>
+      <a class="ir" href="/leitura/questionario/">Ir para o Questionário</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="votacao" data-grupo="Leituras" data-titulo="Votação do livro do mês">
+    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Votação do livro do mês</h2></div><a class="btn ghost abrir" href="/votacao/">Abrir</a></div>
+    <p class="resumo">Para escolher o próximo livro do mês entre os livros sorteados.</p>
+    <details id="votacao-votar" data-chaves="votar voto escolher próximo livro sorteio resultado">
+      <summary>Como voto?</summary>
+      <ol class="passos">
+        <li>Abra a <b>Votação</b>.</li>
+        <li>Toque no livro que você quer.</li>
+        <li>Toque em <b>Votar</b> e confirme.</li>
+      </ol>
+      <p class="txt">Cada uma vota uma vez, sem trocar depois. A votação só abre na semana do encontro, e o vencedor é revelado no encontro.</p>
+      <a class="ir" href="/votacao/">Ir para a Votação</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="cartas" data-grupo="Leituras" data-titulo="Cartas Seladas">
+    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Cartas Seladas</h2></div><a class="btn ghost abrir" href="/cartas/">Abrir</a></div>
+    <p class="resumo">Você escreve a sua teoria sobre o livro antes de terminar. As cartas abrem todas juntas no dia marcado.</p>
+    <details id="cartas-lacrar" data-chaves="carta teoria previsão lacrar selar abrir ler">
+      <summary>Como lacro e leio as cartas?</summary>
+      <ol class="passos">
+        <li>Abra <b>Cartas Seladas</b> e escreva a sua teoria.</li>
+        <li>Toque em <b>Lacrar carta</b> e confirme. Depois disso ela não muda.</li>
+        <li>No dia da abertura, toque em um envelope para ler.</li>
+      </ol>
+      <p class="txt">Ninguém lê antes da abertura, nem a administração.</p>
+      <a class="ir" href="/cartas/">Ir para as Cartas Seladas</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="estante" data-grupo="Leituras" data-titulo="Estante do clube">
+    <div class="cab"><div><p class="lbl">Livros já lidos</p><h2>Estante do clube</h2></div><a class="btn ghost abrir" href="/estante/">Abrir</a></div>
+    <p class="resumo">Os livros que o clube já leu e a nota do grupo para cada um.</p>
+    <details id="estante-nota" data-chaves="nota estrelas avaliar livros lidos anteriores terminei abandonei">
+      <summary>Como dou nota e marco um livro antigo?</summary>
+      <ol class="passos">
+        <li>Abra a <b>Estante do clube</b>.</li>
+        <li>No livro, toque nas estrelas (de 1 a 5). Salva na hora.</li>
+        <li>Em <b>Sua leitura</b>, toque em <b>Terminei</b>, <b>Não concluí</b> ou <b>Abandonei</b>.</li>
+      </ol>
+      <p class="txt">Ninguém vê a nota de cada uma, só a média do grupo.</p>
+      <a class="ir" href="/estante/">Ir para a Estante</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="livros" data-grupo="Leituras" data-titulo="Livros sugeridos">
+    <div class="cab"><div><p class="lbl">Lista do sorteio</p><h2>Livros sugeridos</h2></div><a class="btn ghost abrir" href="/livros/">Abrir</a></div>
+    <p class="resumo">A lista para o sorteio do livro do mês e as listas das LCs fixas.</p>
+    <details id="livros-sugerir" data-chaves="sugerir sugestão indicar livro lista sorteio">
+      <summary>Como sugiro um livro?</summary>
+      <ol class="passos">
+        <li>Abra <b>Livros sugeridos</b> e escolha a lista no alto.</li>
+        <li>Use a busca para ver se o livro já está lá.</li>
+        <li>Em <b>Sugerir um livro</b>, escreva o nome e a autora e toque em <b>Enviar sugestão</b>.</li>
+      </ol>
+      <p class="txt">As sugestões só abrem em alguns períodos. Em <b>Suas sugestões</b> aparece se entrou ou não.</p>
+      <a class="ir" href="/livros/">Ir para Livros sugeridos</a>
+    </details>
+    <details id="limpeza-marcar" data-chaves="limpeza não leria tirar livro lista">
+      <summary>Como funciona a Limpeza da lista?</summary>
+      <p class="txt">De tempos em tempos, cada uma marca os livros da lista que não leria. O botão só aparece na Área das integrantes enquanto a limpeza está aberta.</p>
+      <ol class="passos">
+        <li>Abra a <b>Limpeza da lista de livros</b>.</li>
+        <li>Toque em <b>Não leria</b> ou <b>Pode ficar</b> em cada livro.</li>
+        <li>Quando chegar ao mínimo pedido, toque em <b>Terminei</b>.</li>
+      </ol>
+      <p class="txt">Salva sozinho. Só a administração vê o que você marcou.</p>
+      <a class="ir" href="/limpeza/">Ir para a Limpeza</a>
+    </details>
+  </section>
+
+  <!-- ================= LEITURAS COLETIVAS ================= -->
+  <section class="panel secao" id="lcs" data-grupo="Leituras coletivas" data-titulo="Central de LCs">
+    <div class="cab"><div><p class="lbl">Leituras coletivas</p><h2>Central de LCs</h2></div><a class="btn ghost abrir" href="/lcs/">Abrir</a></div>
+    <p class="resumo">Todas as LCs do clube num lugar só: datas, encontros, sua leitura, comentários e questionário.</p>
+    <details id="lcs-ver" data-chaves="lc lcs leitura coletiva romance suspense thriller true crime datas cronograma">
+      <summary>Onde vejo as LCs e as datas?</summary>
+      <ol class="passos">
+        <li>Abra a <b>Central de LCs</b>.</li>
+        <li>Toque na LC. Aparecem as <b>Datas da LC</b> e os <b>Encontros</b>.</li>
+        <li>Para ir a um encontro, toque em <b>Confirmar presença na agenda</b>.</li>
+      </ol>
+      <a class="ir" href="/lcs/">Ir para a Central de LCs</a>
+    </details>
+    <details id="lcs-leitura" data-chaves="lc porcentagem progresso comentar capítulos questionário">
+      <summary>Como marco a leitura e comento numa LC?</summary>
+      <ol class="passos">
+        <li>Na LC, em <b>Sua leitura</b>, ajuste a barra e toque em <b>Salvar minha leitura</b>.</li>
+        <li>Em <b>Comentários por capítulos</b>, marque até onde leu e comente. Funciona igual ao do livro do mês.</li>
+        <li>Quando houver questionário, toque em <b>Abrir o questionário</b>.</li>
+      </ol>
+      <a class="ir" href="/lcs/">Ir para a Central de LCs</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="hogwarts" data-grupo="Leituras coletivas" data-titulo="Salão de Hogwarts">
+    <div class="cab"><div><p class="lbl">LC Especial de Natal</p><h2>Salão Principal de Hogwarts</h2></div><a class="btn ghost abrir" href="/hogwarts/">Abrir</a></div>
+    <p class="resumo">O espaço da LC de Harry Potter: missões, sprints e atividades.</p>
+    <details id="hogwarts-entrar" data-chaves="hogwarts harry potter salão entrar código casa">
+      <summary>Como entro no Salão?</summary>
+      <ol class="passos" data-so="presencial">
+        <li>Abra o <b>Salão Principal de Hogwarts</b>.</li>
+        <li>Digite a senha do Salão e o seu código pessoal (ele tem um traço, como NOME-1ABC). Os dois vêm da administração.</li>
+        <li>Pronto. Neste aparelho, você não precisa digitar de novo.</li>
+      </ol>
+      <ol class="passos" data-so="online">
+        <li>Abra o <b>Salão Principal de Hogwarts</b>.</li>
+        <li>Na primeira vez, confira o seu nome e a sua casa.</li>
+        <li>Pronto. A sua conta já libera a entrada.</li>
+      </ol>
+      <a class="ir" href="/hogwarts/">Ir para o Salão</a>
+    </details>
+    <details id="hogwarts-atividades" data-chaves="chapéu seletor biblioteca mistérios espelho correio coruja afinidade cerimônia">
+      <summary>O que tem no Salão?</summary>
+      <p class="txt">Cada atividade tem um cartão com o botão <b>Participar</b>. Elas abrem aos poucos, seguindo o cronograma da leitura: <b>Chapéu Seletor</b> (sua missão de personagem), <b>Biblioteca</b> (sprints), <b>Primeiros Mistérios</b> (perguntas por etapa), <b>Espelho de Ojesed</b>, <b>Correio-Coruja</b>, <b>Teste de Afinidade</b> e a <b>Cerimônia de Encerramento</b> (questionário final).</p>
+      <a class="ir" href="/hogwarts/">Ir para o Salão</a>
+    </details>
+  </section>
+
+  <!-- ================= SPRINT E ENCONTROS ================= -->
+  <section class="panel secao" id="sprint" data-grupo="Sprint e encontros" data-titulo="Sprint de leitura">
     <div class="cab"><div><p class="lbl">Timer de leitura</p><h2>Sprint de leitura</h2></div><a class="btn ghost abrir" href="/sprint/">Abrir</a></div>
-    <p class="resumo">Timer para ler com foco, sozinha ou junto com o grupo, com ranking de quem mais leu.</p>
-    <details>
-      <summary>Como faço um sprint?</summary>
+    <p class="resumo">Timer para ler com foco, sozinha ou junto com as meninas, com ranking.</p>
+    <details id="sprint-sozinha" data-chaves="sprint timer cronômetro ler sozinha começar salvar pausar prosa">
+      <summary>Como faço um sprint sozinha?</summary>
       <ol class="passos">
-        <li>Abra o <b>Sprint de leitura</b> e escolha o seu nome (só na primeira vez).</li>
-        <li>Toque em <b>Começar</b>. O tempo de <b>Leitura</b> começa a contar.</li>
-        <li>Pode bloquear o celular para ler: o tempo conta pelo relógio.</li>
-        <li>Quando a leitura acaba, começa a <b>Prosa</b>, com uma pergunta para conversar sobre o livro, e abre a tela de salvar. Escreva o livro e, se quiser, as páginas lidas. Toque em <b>Salvar sprint</b>.</li>
-        <li>Na prosa aparece <b>Você ainda está aqui?</b>. Toque para confirmar antes de a prosa acabar. A próxima leitura começa sozinha.</li>
+        <li>Abra o <b>Sprint</b> e toque em <b>Começar</b>. Pode bloquear o celular: o tempo conta pelo relógio.</li>
+        <li>Quando a leitura acaba, começa a <b>Prosa</b> e abre a tela de salvar. Escreva o livro e toque em <b>Salvar sprint</b>.</li>
+        <li>Para seguir lendo, toque em <b>Você ainda está aqui?</b> antes de a prosa acabar.</li>
       </ol>
-      <p class="txt">Se não confirmar até o fim da prosa, o timer para antes da próxima leitura. O mesmo vale se o celular ficar bloqueado durante a prosa inteira. O que você já leu fica guardado.</p>
-      <p class="txt">Para pausar, toque em <b>Pausar</b>. <b>Pular a prosa e voltar a ler</b> começa a próxima leitura na hora. <b>Reiniciar</b> volta o tempo do começo e <b>Encerrar sprint</b> termina antes da hora.</p>
-      <p class="dica">Se a página fechar ou recarregar sozinha, abra o sprint de novo: ele volta de onde estava e o tempo continua contando. Se ficar 2 horas sem tocar na tela no meio de uma leitura longa, o timer pausa sozinho.</p>
+      <p class="txt">Se não confirmar, o timer para antes da próxima leitura. O que já leu fica guardado.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
+    <details id="sprint-coletivo" data-chaves="coletivo juntas grupo ler junto rodadas sala vídeo chamada meet">
       <summary>Como leio junto com as meninas (sprint coletivo)?</summary>
-      <p class="txt">O sprint coletivo é sempre igual para todas: <b>15 minutos de prosa de abertura</b>, para todo mundo chegar e se organizar, depois rodadas de <b>40 minutos de leitura</b> e <b>15 minutos de prosa</b>, uma atrás da outra. Quem começa escolhe quantas rodadas, ou <b>Livre</b> (acaba quando todas saem). O timer é o mesmo para todas, então não precisa mexer nas suas configurações.</p>
-      <p class="txt"><b>Quem vai liderar:</b></p>
       <ol class="passos">
-        <li>Abra o <b>Sprint de leitura</b>.</li>
-        <li>Toque em <b>Entrar na sala de vídeo</b>, se for ter vídeo.</li>
-        <li>Em <b>Sprint coletivo</b>, toque em <b>Começar sprint coletivo</b>. Começa a prosa de abertura.</li>
-        <li>Avise no grupo do WhatsApp que o coletivo começou e a hora da leitura. Os horários aparecem no painel.</li>
+        <li>Abra o <b>Sprint</b>. Se já tiver um coletivo, ele aparece em <b>Aberto agora</b> na Área das integrantes.</li>
+        <li data-so="presencial">Se quiser vídeo, toque em <b>Entrar na sala de vídeo</b>. A sala abre no topo da página.</li>
+        <li data-so="online">Se quiser chamada, toque em <b>Abrir a chamada no Google Meet</b>.</li>
+        <li>Em <b>Sprint coletivo</b>, toque em <b>Entrar no sprint coletivo</b> (ou <b>Começar sprint coletivo</b>, se for você a começar).</li>
+        <li>No começo de cada prosa, toque em <b>Salvar sprint</b> e confirme que ainda está no coletivo.</li>
       </ol>
-      <p class="txt"><b>Quem vai participar:</b></p>
+      <p class="txt">O coletivo começa com 15 minutos de prosa, depois segue em rodadas de 40 minutos de leitura e 15 de prosa. O timer é igual para todas e não pausa. Para sair antes, toque em <b>Sair do coletivo</b> e salve.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
+    </details>
+    <details id="sprint-resgatar" data-chaves="resgatar perdi minutos não salvei coletivo sumiu">
+      <summary>Esqueci de salvar minutos do coletivo</summary>
       <ol class="passos">
-        <li>Abra o <b>Sprint de leitura</b>.</li>
-        <li>Primeiro toque em <b>Entrar na sala de vídeo</b>. A sala abre no topo da página.</li>
-        <li>Depois, em <b>Sprint coletivo</b>, toque em <b>Entrar no sprint coletivo</b>. Seu timer fica igual ao das outras. Entrando no meio, o seu tempo conta a partir da hora em que entrou.</li>
-        <li>Quando a prosa de abertura acaba, o alarme toca para todas e começa a leitura.</li>
-        <li>No começo de cada prosa, abre a tela de salvar com os minutos da rodada. Toque em <b>Salvar sprint</b>.</li>
-        <li>Na mesma prosa aparece <b>Você ainda está no sprint coletivo?</b>. Confirme antes de a prosa acabar (na última rodada não aparece).</li>
-        <li>Para sair antes, toque em <b>Sair do coletivo</b> e salve o que leu.</li>
+        <li>Abra o sprint no <b>mesmo celular e mesmo navegador</b> em que leu.</li>
+        <li>Toque em <b>Resgatar meus minutos do coletivo</b>.</li>
+        <li>Confira os minutos, escreva o livro e toque em <b>Salvar sprint</b>.</li>
       </ol>
-      <p class="txt">Se não confirmar até o fim da prosa, ou se o celular ficar bloqueado durante a prosa inteira, você sai do coletivo sozinha. O que leu até ali fica em <b>Resgatar meus minutos do coletivo</b>.</p>
-      <p class="txt">Os minutos do sprint coletivo contam no ranking de cada uma. Durante o coletivo não dá para pausar o timer: ele segue o mesmo horário para todas.</p>
-      <p class="dica">Só existe um sprint coletivo por vez. Se já tiver um acontecendo, aparece <b>Entrar no sprint coletivo</b> em vez de Começar.</p>
+      <p class="txt">Vale até 24 horas depois do fim do coletivo.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Faltou salvar minutos do coletivo. Como resgato?</summary>
-      <p class="txt">O resgate guarda o que você leu no coletivo e não salvou. Conta só a leitura entre a hora em que você entrou e a hora em que saiu, menos o que já salvou. A prosa não conta.</p>
+    <details id="sprint-meta" data-chaves="meta horas mês objetivo minutos por livro histórico meus sprints">
+      <summary>Como uso a minha meta do mês?</summary>
       <ol class="passos">
-        <li>Abra o sprint no <b>mesmo celular e no mesmo navegador ou app</b> em que leu.</li>
-        <li>Fora do coletivo, toque em <b>Resgatar meus minutos do coletivo</b>. O botão mostra quantos minutos faltam.</li>
-        <li>Confira os minutos. Dá para diminuir, mas não para aumentar.</li>
-        <li>Escreva o livro e toque em <b>Salvar sprint</b>. Os minutos entram no ranking.</li>
+        <li>No sprint, em <b>Seus sprints</b>, toque em <b>Definir meta</b>.</li>
+        <li>Escolha quantas horas quer ler no mês (de 5 a 30 h).</li>
       </ol>
-      <p class="dica">Vale até 24 horas depois do fim do coletivo, e só para o último coletivo em que você entrou.</p>
+      <p class="txt">A barra mostra quanto falta e quanto ler por dia até o fim do mês. Só você vê a sua meta. Logo abaixo, <b>Minutos por livro</b> soma tudo o que você leu de cada livro.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Cuidados para não perder minutos</summary>
-      <p class="txt"><b>Uma aba só.</b> Com o sprint aberto em duas abas, só a última que você abriu conta o tempo. A outra mostra <b>O sprint está aberto em outra aba</b>.</p>
-      <p class="txt"><b>Safari ou app, nunca os dois.</b> No iPhone, o Safari e o app da tela de início funcionam como dois celulares diferentes, cada um com seu timer e seu resgate.</p>
-      <p class="txt"><b>Hora automática.</b> Deixe a hora do celular no automático: o tempo é contado pelo relógio do celular.</p>
-      <p class="dica">Sem internet, o timer continua e o sprint salvo fica guardado no celular. Ele entra no ranking sozinho quando a conexão voltar, com o sprint aberto.</p>
-    </details>
-    <details>
-      <summary>Como funciona a sala de vídeo?</summary>
-      <ol class="passos">
-        <li>No sprint, toque em <b>Entrar na sala de vídeo</b>. A sala abre dentro do site, no topo da página.</li>
-        <li>O seu nome do sprint já vai preenchido. Toque em entrar.</li>
-        <li>Câmera e microfone começam desligados. Ligue pelos botões da sala se quiser.</li>
-        <li>Para sair, toque em <b>Sair da sala</b>.</li>
-      </ol>
-      <p class="dica">No iPhone, permita o uso da câmera e do microfone quando o navegador pedir. A sala é separada do timer: dá para ler no coletivo sem entrar no vídeo.</p>
-    </details>
-    <details>
+    <details id="sprint-ranking" data-chaves="ranking quem mais leu posição minutos">
       <summary>Como funciona o ranking?</summary>
-      <p class="txt">Em <b>Ranking da Sociedade</b> aparece quem mais leu. Toque em <b>Este mês</b>, <b>Mês passado</b>, <b>Este trimestre</b> ou <b>Este ano</b> para trocar o período. Só conta o tempo de leitura. A prosa fica de fora.</p>
+      <p class="txt">Em <b>Ranking da Sociedade</b>, toque em <b>Este mês</b>, <b>Mês passado</b>, <b>Este trimestre</b> ou <b>Este ano</b>. Só conta o tempo de leitura, a prosa fica de fora. O coletivo também conta.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Onde vejo os meus sprints?</summary>
-      <p class="txt">Em <b>Seus sprints</b> aparecem os seus minutos de hoje, da semana, o total, os dias seguidos e um gráfico dos últimos 7 dias.</p>
-      <p class="dica">Os seus sprints ficam guardados pelo seu nome. Trocando de celular, eles aparecem de novo quando você escolher o mesmo nome.</p>
-    </details>
-    <details>
+    <details id="sprint-stories" data-chaves="stories imagem vídeo instagram postar resumo grupo">
       <summary>Como posto o sprint nos stories?</summary>
       <ol class="passos">
         <li>Em <b>Seus sprints</b>, toque em <b>Criar imagem para os stories</b>.</li>
-        <li>Escolha entre <b>Sprint</b>, <b>Hoje</b>, <b>Semana</b> ou <b>Mês</b>. Se quiser, escreva uma mensagem.</li>
-        <li>Em <b>Escolha o fundo</b>, toque na imagem de fundo que preferir. O celular lembra a sua escolha.</li>
-        <li>Toque em <b>Baixar imagem</b>. No iPhone, se não baixar, toque e segure na imagem e escolha salvar.</li>
-        <li>Para postar com brilho e pétalas animados, toque em <b>Salvar com brilho (vídeo de 15 s)</b>, espere a gravação e toque em <b>Salvar vídeo no celular</b>.</li>
+        <li>Escolha Sprint, Hoje, Semana ou Mês, e o fundo.</li>
+        <li>Toque em <b>Baixar imagem</b>, ou em <b>Salvar com brilho (vídeo de 15 s)</b>.</li>
       </ol>
-      <p class="txt">Depois de um sprint coletivo, a imagem mostra <b>Sprint coletivo</b> e o nome de quem leu junto.</p>
-      <p class="txt">Para mandar no grupo, use <b>Copiar resumo para o grupo</b> e cole no WhatsApp.</p>
+      <p class="txt">Para o grupo, use <b>Copiar resumo para o grupo</b> e cole no WhatsApp.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Como troco o tempo, o som do alarme ou o fundo?</summary>
-      <p class="txt">Isso vale para o seu sprint sozinha. O sprint coletivo tem tempo fixo.</p>
-      <ol class="passos">
-        <li>Em <b>Ajustes do timer</b>, mude os minutos de <b>Leitura</b> e <b>Prosa</b>.</li>
-        <li>Em <b>Som do alarme</b>, escolha uma cena de filme ou série, um som do clube, ou deixe sortear uma cena a cada sprint. Toque em <b>Testar alarme</b>.</li>
-        <li>Em <b>Plano de fundo</b>, escolha a arte da Arcádia, uma cor, ou toque em <b>+</b> para usar uma imagem do celular, como a capa do livro.</li>
-      </ol>
-      <p class="dica">No iPhone, deixe ligado <b>Tocar mesmo com o celular no silencioso</b> para ouvir o alarme.</p>
+    <details id="sprint-ajustes" data-chaves="alarme som tempo minutos fundo música spotify youtube foco tela cheia silencioso">
+      <summary>Como mudo o tempo, o alarme, o fundo ou a música?</summary>
+      <p class="txt">Em <b>Ajustes do timer</b> ficam os minutos de leitura e prosa, o <b>Som do alarme</b> e o <b>Plano de fundo</b>. Em <b>Sua música</b>, cole o link de uma playlist do Spotify ou do YouTube.</p>
+      <p class="dica">No iPhone, ligue <b>Tocar mesmo com o celular no silencioso</b> e toque em <b>Testar alarme</b>.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Como ouço música durante o sprint?</summary>
-      <p class="txt">Em <b>Sua música</b>, cole o link de uma playlist do Spotify ou do YouTube e use play, pausa e pular ali mesmo. No Spotify, as músicas só tocam inteiras se você estiver logada no Spotify no navegador; sem login, tocam 30 segundos de cada.</p>
-    </details>
-    <details>
-      <summary>Outras opções do sprint</summary>
-      <p class="txt"><b>Modo foco</b> esconde o resto da tela e deixa só o timer. <b>Tela cheia</b>, <b>Trocar meu nome</b> e <b>Zerar contador de hoje</b> ficam em <b>Ajustes do timer</b>.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="leitura" data-titulo="Atualização de leitura">
-    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Atualização de leitura</h2></div><a class="btn ghost abrir" href="/leitura/">Abrir</a></div>
-    <p class="resumo">Onde cada uma conta quanto já leu do livro do mês.</p>
-    <details>
-      <summary>Como atualizo a minha leitura?</summary>
-      <ol class="passos">
-        <li>Abra a <b>Atualização de leitura</b> e escolha o seu nome.</li>
-        <li>Arraste a barra, use <b>−</b> e <b>+</b>, ou toque em 25%, 50%, 75% ou <b>Terminei</b>.</li>
-        <li>Toque em <b>Salvar minha leitura</b>.</li>
-      </ol>
-      <p class="txt">Pode atualizar quantas vezes quiser. Vale sempre a última.</p>
-    </details>
-    <details>
-      <summary>Como vejo a leitura do grupo?</summary>
-      <p class="txt">Em <b>Como está o grupo</b> aparecem a média e a porcentagem de cada integrante. Em <b>Meses anteriores</b> ficam os livros passados.</p>
-    </details>
-    <details>
-      <summary>Como comento o livro sem pegar spoiler?</summary>
-      <ol class="passos">
-        <li>Na <b>Atualização de leitura</b>, toque em <b>Comentários por capítulos, sem spoiler</b>.</li>
-        <li>Escolha o seu nome.</li>
-        <li>As partes do livro aparecem fechadas. Quando terminar uma parte, toque nela e em <b>Já li até o fim desta parte</b>. As partes de antes abrem junto.</li>
-        <li>Escreva o que achou e toque em <b>Comentar</b>.</li>
-      </ol>
-      <p class="txt">As partes que você ainda não leu continuam fechadas, então os comentários delas não aparecem. Você pode editar ou apagar os seus comentários. Quem abre as partes é o aparelho: se trocar de celular, marque de novo até onde leu.</p>
-    </details>
-    <details>
-      <summary>Como mando a listinha no grupo?</summary>
-      <ol class="passos">
-        <li>Em <b>Como está o grupo</b>, toque em <b>Mandar no WhatsApp</b>.</li>
-        <li>Escolha o grupo e envie.</li>
-      </ol>
-      <p class="txt">Ou toque em <b>Copiar listinha</b> e cole onde quiser.</p>
-    </details>
-    <details>
-      <summary>Como posto a minha leitura nos stories?</summary>
-      <ol class="passos">
-        <li>Escolha o seu nome e ajuste a porcentagem na barrinha.</li>
-        <li>Toque em <b>Gerar imagem para os stories</b>.</li>
-        <li>Se quiser uma capa mais nítida, toque em <b>Buscar capa em alta qualidade</b> e escolha a capa, ou toque em <b>Da galeria</b> para usar uma foto sua.</li>
-        <li>Escolha o fundo.</li>
-        <li>Toque em <b>Salvar imagem</b>, ou em <b>Salvar com brilho (vídeo)</b> para a versão animada. Depois, toque em <b>Salvar no celular</b>.</li>
-      </ol>
-      <p class="dica">O mesmo modelo também está em <b>Artes do clube</b> › <b>Montar minha arte</b> › <b>Leitura do mês</b>.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="questionario" data-titulo="Questionário do mês">
-    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Questionário do mês</h2></div><a class="btn ghost abrir" href="/leitura/questionario/">Abrir</a></div>
-    <p class="resumo">Perguntas sobre o livro do mês, para quem terminou a leitura.</p>
-    <details>
-      <summary>Como respondo o questionário?</summary>
-      <ol class="passos">
-        <li>Abra o <b>Questionário do mês</b> (está na Área das integrantes e na Atualização de leitura).</li>
-        <li>Em <b>Quem está respondendo?</b>, escolha o seu nome.</li>
-        <li>Responda todas as perguntas. Nas abertas, escreva com as suas palavras.</li>
-        <li>Toque em <b>Enviar respostas</b> e confirme.</li>
-      </ol>
-      <p class="txt">Cada nome responde uma vez só. Depois de enviar, não dá para mudar. Confira antes de enviar.</p>
-      <p class="dica">Se fechar a página no meio, as respostas marcadas ficam guardadas no aparelho até você enviar.</p>
-    </details>
-    <details>
-      <summary>Quando vejo o meu resultado?</summary>
-      <p class="txt">A administração confere as respostas. Quando o gabarito for liberado, abra o questionário de novo: o seu resultado aparece na página.</p>
-    </details>
-    <details>
-      <summary>Apareceu "questionário fechado". E agora?</summary>
-      <p class="txt">O questionário só fica aberto no período que a administração define. Fora desse período, a página avisa que está fechado. Volte quando ele abrir.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="votacao" data-titulo="Votação do livro do mês">
-    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Votação do livro do mês</h2></div><a class="btn ghost abrir" href="/votacao/">Abrir</a></div>
-    <p class="resumo">Para votar online em um dos 3 livros do próximo livro do mês.</p>
-    <details>
-      <summary>Como voto?</summary>
-      <ol class="passos">
-        <li>Abra <b>Votação do livro do mês</b> e escolha o seu nome.</li>
-        <li>Toque em um dos 3 livros.</li>
-        <li>Toque em <b>Votar</b> e confirme.</li>
-      </ol>
-      <p class="txt">Cada nome vota uma vez só, e não dá para trocar o voto. Confira antes de confirmar.</p>
-    </details>
-    <details>
-      <summary>Onde vejo o resultado?</summary>
-      <p class="txt">O resultado não aparece no site. O livro vencedor é revelado no encontro.</p>
-    </details>
-    <details>
-      <summary>Apareceu "Votação fechada"</summary>
-      <p class="txt">A votação só fica aberta na semana do encontro, até o dia anterior. Fora desse período, a página mostra a data do próximo encontro.</p>
-    </details>
-    <details>
-      <summary>Diz "Já existe um voto com o seu nome"</summary>
-      <p class="txt">Se não foi você que votou, fale com a administração.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="arcadiana" data-titulo="Arcadiana do Ano">
-    <div class="cab"><div><p class="lbl">Ranking anual</p><h2>Arcadiana do Ano</h2></div><a class="btn ghost abrir" href="/arcadiana/">Abrir</a></div>
-    <p class="resumo">O ranking do ano, com os pontos de cada integrante.</p>
-    <details>
-      <summary>Como vejo os meus pontos?</summary>
-      <ol class="passos">
-        <li>Abra <b>Arcadiana do Ano</b>.</li>
-        <li>Em <b>Seus pontos</b>, escolha o seu nome.</li>
-        <li>Veja o seu total, a sua posição e o histórico de cada ponto.</li>
-      </ol>
-      <p class="txt">Mais abaixo fica o ranking do ano com todas as integrantes.</p>
-    </details>
-    <details>
-      <summary>Como ganho pontos?</summary>
-      <p class="txt"><b>10 pontos</b> por concluir o Livro do Mês. Eles entram quando você responde o questionário do mês. Não tem nota mínima de acertos.</p>
-      <p class="txt"><b>5 pontos</b> pela presença no encontro oficial do Livro do Mês. A administração marca quem esteve lá.</p>
-      <p class="txt"><b>Pontos extras</b> lançados pela administração, como sprints especiais, Bingo e Tribunal.</p>
-      <p class="dica">Encontros extras, oficinas e LCs não contam pontos de presença.</p>
-    </details>
-    <details>
-      <summary>E se houver empate?</summary>
-      <p class="txt">Ganha quem tiver mais Livros do Mês concluídos. Se continuar empatado, quem foi a mais encontros oficiais. Se ainda empatar, é feito um sorteio.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="jogos" data-titulo="Jogos do encontro">
-    <div class="cab"><div><p class="lbl">Jogos</p><h2>Jogos do encontro</h2></div><a class="btn ghost abrir" href="/jogos/quiz/">Abrir</a></div>
-    <p class="resumo">O quiz ao vivo e a tier list coletiva, que você joga pelo celular durante o encontro.</p>
-    <details>
-      <summary>Como jogo o quiz ao vivo?</summary>
-      <ol class="passos">
-        <li>Na hora do quiz, abra <b>Quiz ao vivo</b> na Área das integrantes, no grupo <b>Jogos</b>.</li>
-        <li>Escolha o seu nome e toque em <b>Entrar</b>.</li>
-        <li>Espere. A pergunta aparece na tela do encontro e as opções aparecem no seu celular.</li>
-        <li>Toque na resposta. Quanto mais rápido acertar, mais pontos.</li>
-        <li>Depois de cada pergunta, o celular mostra se você acertou e a sua posição.</li>
-      </ol>
-      <p class="txt">Deixe a página aberta: ela muda sozinha a cada pergunta.</p>
-    </details>
-    <details>
-      <summary>Quais são as regras do quiz?</summary>
+    <details id="sprint-cuidados" data-chaves="perdi tempo aba duas abas safari app hora internet offline">
+      <summary>Cuidados para não perder minutos</summary>
       <ul class="regras">
-        <li>Acertou: de 500 a 1.000 pontos. Quanto mais rápido, mais pontos.</li>
-        <li>Errou ou não respondeu: zero naquela pergunta. Ninguém perde pontos.</li>
-        <li>Vale a primeira resposta. Depois de tocar, não dá para trocar.</li>
-        <li>Desempate: fica na frente quem acertou mais. Se ainda empatar, quem somou menos tempo nas respostas certas.</li>
-        <li>Cada pessoa joga com um celular e um nome só.</li>
-        <li>Quando houver prêmio, ele é anunciado antes de o quiz começar.</li>
+        <li>Deixe o sprint aberto em <b>uma aba só</b>.</li>
+        <li>No iPhone, use <b>só o Safari ou só o ícone</b> da tela de início, nunca os dois.</li>
+        <li>Deixe a hora do celular no <b>automático</b>.</li>
+        <li>Sem internet, o timer continua. O sprint entra no ranking quando a conexão voltar, com o sprint aberto.</li>
       </ul>
-      <p class="txt">As regras também ficam em <b>Regras do quiz</b>, na própria página.</p>
-    </details>
-    <details>
-      <summary>Como voto na tier list?</summary>
-      <ol class="passos">
-        <li>Abra <b>Tier list coletiva</b> na Área das integrantes, no grupo <b>Jogos</b>.</li>
-        <li>Escolha o seu nome.</li>
-        <li>Para cada personagem ou item, toque em um nível: <b>S</b> Lendário, <b>A</b> Amei, <b>B</b> Gostei, <b>C</b> Tanto faz ou <b>D</b> Não curti.</li>
-        <li>Toque em <b>Enviar meu voto</b>.</li>
-      </ol>
-      <p class="txt">Não precisa dar nível para todos. Dá para mudar o voto até a tier list fechar. No encontro, o resultado junta os votos de todas e aparece na tela.</p>
-    </details>
-    <details>
-      <summary>A página diz que não tem jogo aberto</summary>
-      <p class="txt">O quiz e a tier list só abrem perto ou durante o encontro. Deixe a página aberta: ela atualiza sozinha quando abrir.</p>
-    </details>
-    <details>
-      <summary>Onde vejo quem ganhou?</summary>
-      <p class="txt">Em <a href="/vencedoras/">Quem ganhou</a> ficam os resultados dos sorteios, quizzes e premiações, só com o primeiro nome.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
   </section>
 
-  <section class="panel secao" id="livros" data-titulo="Livros sugeridos">
-    <div class="cab"><div><p class="lbl">Leitura oficial e LCs</p><h2>Livros sugeridos</h2></div><a class="btn ghost abrir" href="/livros/">Abrir</a></div>
-    <p class="resumo">A lista de livros para o sorteio da leitura oficial do mês, e as listas das LCs fixas.</p>
-    <details>
-      <summary>Como vejo a lista de livros?</summary>
+  <section class="panel secao" id="agenda" data-grupo="Sprint e encontros" data-titulo="Agenda">
+    <div class="cab"><div><p class="lbl">Encontros</p><h2>Agenda</h2></div><a class="btn ghost abrir" href="/agenda/">Abrir</a></div>
+    <p class="resumo">Todos os encontros do clube e a confirmação de presença.</p>
+    <details id="agenda-presenca" data-chaves="presença confirmar vou não vou talvez encontro rsvp">
+      <summary>Como confirmo presença?</summary>
       <ol class="passos">
-        <li>Abra <b>Livros sugeridos</b>.</li>
-        <li>No alto, escolha <b>Leitura oficial</b> ou uma das LCs fixas.</li>
-        <li>Use a busca para achar um livro. Na leitura oficial, dá para filtrar por gênero.</li>
+        <li>Abra a <b>Agenda</b> e toque no encontro.</li>
+        <li>Toque em <b>Vou</b>, <b>Talvez</b> ou <b>Não vou</b>.</li>
       </ol>
-      <p class="txt">Na leitura oficial só entram romantasia e fantasia. Os critérios da lista aparecem na página.</p>
+      <p class="txt">Para mudar, toque no encontro de novo e escolha outra resposta, ou <b>Tirar resposta</b>. Na mesma tela aparece quem já confirmou.</p>
+      <a class="ir" href="/agenda/">Ir para a Agenda</a>
     </details>
-    <details>
-      <summary>Como sugiro um livro?</summary>
+    <details id="agenda-calendario" data-chaves="calendário celular lembrete salvar data mês próximo encontro">
+      <summary>Como salvo o encontro na agenda do celular?</summary>
       <ol class="passos">
-        <li>Escolha a lista certa no alto (leitura oficial ou LC fixa).</li>
-        <li>Em <b>Sugerir um livro</b>, escolha o seu nome.</li>
-        <li>Escreva o nome do livro e a autora ou o autor. Na leitura oficial, marque se é romantasia ou fantasia.</li>
-        <li>Toque em <b>Enviar sugestão</b>.</li>
+        <li>Toque no encontro e em <b>Salvar na agenda do celular</b>.</li>
+        <li>Abra o arquivo baixado e confirme.</li>
       </ol>
-      <p class="txt">As sugestões só ficam abertas em alguns períodos. Quando estão fechadas, a página avisa e, se já tiver data, mostra quando abrem de novo.</p>
-      <p class="dica">Se o livro já estiver na lista, o site avisa. Não precisa sugerir de novo.</p>
-    </details>
-    <details>
-      <summary>Como sei se a minha sugestão entrou?</summary>
-      <p class="txt">Em <b>Suas sugestões</b> aparece o status de cada uma: <b>Aguardando</b>, <b>Entrou</b> ou <b>Não entrou</b> (com o motivo, quando houver).</p>
-      <p class="dica">Suas sugestões aparecem só no aparelho em que você enviou.</p>
+      <p class="txt">Para ver outros meses, use as setas <b>‹ ›</b> do calendário.</p>
+      <a class="ir" href="/agenda/">Ir para a Agenda</a>
     </details>
   </section>
 
-  <section class="panel secao" id="limpeza" data-titulo="Limpeza da lista de livros">
-    <div class="cab"><div><p class="lbl">Leitura oficial</p><h2>Limpeza da lista de livros</h2></div><a class="btn ghost abrir" href="/limpeza/">Abrir</a></div>
-    <p class="resumo">De tempos em tempos, cada integrante marca os livros da lista que não leria de jeito nenhum. O botão aparece na Área das integrantes só enquanto a limpeza está aberta.</p>
-    <details>
-      <summary>Como marco os livros?</summary>
-      <ol class="passos">
-        <li>Na <b>Área das integrantes</b>, toque em <b>Limpeza da lista de livros</b>.</li>
-        <li>Escolha o seu nome.</li>
-        <li>Em <b>Um por vez</b>, aparece um livro de cada vez: toque em <b>Não leria</b> ou <b>Pode ficar</b>.</li>
-        <li>Se preferir ver todos juntos, toque em <b>Lista toda</b>. Em <b>Marcados</b> você confere o que já marcou.</li>
-        <li>Quando chegar ao mínimo pedido, toque em <b>Terminei</b>.</li>
-      </ol>
-      <p class="txt">Tudo fica salvo sozinho. Dá para parar e continuar outro dia, até a data que aparece no alto.</p>
-    </details>
-    <details>
-      <summary>Alguém vê o que eu marquei?</summary>
-      <p class="txt">Só a administração. As outras integrantes não veem.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="ideias" data-titulo="Ideias de encontros">
-    <div class="cab"><div><p class="lbl">Oficinas e encontros extras</p><h2>Ideias de encontros</h2></div><a class="btn ghost abrir" href="/ideias/">Abrir</a></div>
-    <p class="resumo">Para sugerir uma oficina ou um encontro extra.</p>
-    <details>
+  <section class="panel secao" id="ideias" data-grupo="Sprint e encontros" data-titulo="Ideias de encontros">
+    <div class="cab"><div><p class="lbl">Sugestões</p><h2>Ideias de encontros</h2></div><a class="btn ghost abrir" href="/ideias/">Abrir</a></div>
+    <p class="resumo" data-so="presencial">Para sugerir uma oficina ou um encontro extra.</p>
+    <p class="resumo" data-so="online">Para sugerir uma atividade online (desafio, competição, dinâmica) ou um encontro extra.</p>
+    <details id="ideias-mandar" data-chaves="ideia oficina atividade encontro extra sugerir">
       <summary>Como mando uma ideia?</summary>
       <ol class="passos">
-        <li>Abra <b>Ideias de encontros</b> e escolha o seu nome.</li>
-        <li>Marque se é <b>Oficina</b> ou <b>Encontro extra</b>.</li>
-        <li>Escreva o título, explique a ideia e conte como seria a organização (onde, quando, materiais, custos).</li>
-        <li>Marque que você participa da organização e toque em <b>Enviar ideia</b>.</li>
+        <li>Abra <b>Ideias de encontros</b> e escolha o tipo.</li>
+        <li>Escreva o título, a ideia e como seria a organização.</li>
+        <li>Marque que você ajuda a organizar e toque em <b>Enviar ideia</b>.</li>
       </ol>
-      <p class="txt"><b>Quem sugere, organiza junto.</b> Se a ideia for aprovada, você participa da organização do encontro.</p>
-      <p class="dica">O texto fica guardado no aparelho enquanto você escreve. Se a página fechar, ele continua lá.</p>
-    </details>
-    <details>
-      <summary>Como vejo a resposta da administração?</summary>
-      <p class="txt">Em <b>Suas ideias</b> aparece o status de cada ideia e o recado da administração, quando houver. Aparece só no aparelho em que você enviou.</p>
+      <p class="txt"><b>Quem sugere, organiza junto.</b> A resposta da administração aparece em <b>Suas ideias</b>.</p>
+      <a class="ir" href="/ideias/">Ir para Ideias de encontros</a>
     </details>
   </section>
 
-  <section class="panel secao" id="redes" data-titulo="Sugestões para as redes">
-    <div class="cab"><div><p class="lbl">Instagram do clube</p><h2>Sugestões para as redes</h2></div><a class="btn ghost abrir" href="/redes/">Abrir</a></div>
-    <p class="resumo">Para mandar ideias de post, trends, resenhas e fotos para as redes sociais da Arcádia.</p>
-    <details>
-      <summary>Como mando uma sugestão?</summary>
-      <ol class="passos">
-        <li>Abra <b>Sugestões para as redes</b> e escolha o seu nome.</li>
-        <li>Escolha o tipo: ideia de post, trend, resenha, foto/registro ou outro.</li>
-        <li>Escreva a descrição. Se quiser, coloque um link ou uma imagem (foto ou print).</li>
-        <li>Toque em <b>Enviar sugestão</b>.</li>
-      </ol>
-      <p class="txt">As sugestões passam por avaliação antes da publicação.</p>
-    </details>
-    <details>
-      <summary>Como acompanho a minha sugestão?</summary>
-      <p class="txt">Em <b>Suas sugestões</b> aparece a situação de cada uma: <b>Recebida</b> (a administração já tem), <b>Aprovada</b> (vai ser usada) ou <b>Publicada</b> (já está no ar), e o recado da administração, se houver.</p>
-      <p class="dica">Suas sugestões aparecem só no aparelho em que você enviou.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="artes" data-titulo="Artes do clube">
-    <div class="cab"><div><p class="lbl">Artes e templates</p><h2>Artes do clube</h2></div><a class="btn ghost abrir" href="/artes/">Abrir</a></div>
-    <p class="resumo">Artes e templates oficiais para baixar, e o <b>Montar minha arte</b>, que cria imagens prontas para os stories com as suas capas. Use à vontade para divulgar suas leituras e sua participação na Arcádia.</p>
-    <details>
-      <summary>Como baixo uma arte?</summary>
-      <ol class="passos">
-        <li>Abra <b>Artes do clube</b>.</li>
-        <li>Escolha uma categoria nos botões do topo, ou role a galeria.</li>
-        <li>Toque em <b>Baixar</b> na arte.</li>
-        <li>No celular, toque em <b>Salvar no celular</b> e escolha <b>Salvar imagem</b>. No computador, toque em <b>Baixar arquivo</b>.</li>
-      </ol>
-      <p class="dica">No celular, também dá para tocar e segurar a imagem e escolher <b>Salvar em Fotos</b>.</p>
-    </details>
-    <details>
-      <summary>Como monto a minha arte para os stories?</summary>
-      <ol class="passos">
-        <li>Em <b>Artes do clube</b>, toque em <b>Montar minha arte para os stories</b>.</li>
-        <li>Escolha o modelo: Leitura atual, Leitura do mês, Lidos no mês, Ranking do mês, Adaptações do mês, Próximas leituras, Favoritos do ano ou Meta do ano.</li>
-        <li>Em <b>Quantas capas?</b>, use o <b>−</b> e o <b>+</b> para escolher de 1 a 14.</li>
-        <li>Escolha o fundo.</li>
-        <li>Em <b>Capas e notas</b>, coloque cada capa e pinte as estrelinhas.</li>
-        <li>Toque em <b>Salvar imagem</b>, ou em <b>Salvar com brilho (vídeo)</b> para a versão animada. Depois, toque em <b>Salvar no celular</b>.</li>
-      </ol>
-      <p class="dica">A imagem sai em alta qualidade, pronta para os stories. Para o Instagram não perder qualidade, ative em Configurações › Uso de dados e qualidade de mídia › <b>Enviar na qualidade mais alta</b>.</p>
-    </details>
-    <details>
-      <summary>Como coloco a capa do livro?</summary>
-      <ol class="passos">
-        <li>Toque em <b>Buscar capa</b> (ou toque no espaço da capa na prévia).</li>
-        <li>Digite o nome do livro ou da autora e toque em <b>Buscar</b>.</li>
-        <li>Toque na capa certa.</li>
-      </ol>
-      <p class="txt">Se não achar a capa, ou se ela vier pequena, toque em <b>Da galeria</b> e use uma imagem salva no celular. Para tirar uma capa, toque em <b>Remover</b>.</p>
-    </details>
-    <details>
-      <summary>Como dou a nota em estrelas?</summary>
-      <p class="txt">Toque na estrela da nota: tocar na 4ª dá 4 estrelas. Tocando de novo na mesma estrela, vira meia estrela (3,5). A Leitura atual, a Leitura do mês e as Próximas leituras não têm estrelas.</p>
-    </details>
-    <details>
-      <summary>Como funciona a Meta do ano e a Leitura do mês?</summary>
-      <p class="txt">Na <b>Meta do ano</b>, escolha o ano, coloque a sua meta de livros e quantos já leu. As bolinhas vão se pintando. O celular guarda os números, então no mês seguinte é só atualizar.</p>
-      <p class="txt">Na <b>Leitura do mês</b>, a capa do livro oficial do clube já aparece. É só ajustar a barrinha com quanto você já leu.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="bingo" data-titulo="Bingo">
-    <div class="cab"><div><p class="lbl">Bingo</p><h2>Bingo</h2></div><a class="btn ghost abrir" href="/bingo/">Abrir</a></div>
-    <p class="resumo">A tabela do bingo e o envio dos prints que mostram que você cumpriu os desafios.</p>
-    <details>
-      <summary>Como mando a prova de um desafio?</summary>
-      <ol class="passos">
-        <li>Abra <b>Bingo</b>, escolha o seu nome e digite o seu código de 4 números (na primeira vez, você cria o código).</li>
-        <li>Na cartela, toque no desafio que você cumpriu e depois em <b>Mandar prova deste desafio</b>.</li>
-        <li>Toque em <b>Escolher imagem</b> e escolha o print (até 3 imagens).</li>
-        <li>Se quiser, escreva um comentário, como o livro que você usou.</li>
-        <li>Toque em <b>Enviar prova</b>.</li>
-      </ol>
-    </details>
-    <details>
-      <summary>Como sei se a prova foi aceita?</summary>
-      <p class="txt">Em <b>Suas provas</b>, a prova aparece como <b>Aguardando</b>. Depois da conferência, fica <b>Aprovada</b> ou <b>Não aprovada</b>, com o recado da administração. Se não for aprovada, dá para mandar outra.</p>
-    </details>
-    <details>
-      <summary>Mandei a prova errada. E agora?</summary>
-      <p class="txt">Enquanto ela estiver <b>Aguardando</b>, toque em <b>Cancelar envio</b> e mande de novo.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="cartas" data-titulo="Cartas Seladas">
-    <div class="cab"><div><p class="lbl">Livro do mês</p><h2>Cartas Seladas</h2></div><a class="btn ghost abrir" href="/cartas/">Abrir</a></div>
-    <p class="resumo">Você escreve sua teoria ou previsão sobre o livro antes de terminar a leitura. A carta fica lacrada e todas abrem juntas no dia marcado.</p>
-    <details>
-      <summary>Como lacro a minha carta?</summary>
-      <ol class="passos">
-        <li>Abra <b>Cartas Seladas</b> na Área das integrantes.</li>
-        <li>Escolha o seu nome.</li>
-        <li>Escreva sua teoria: quem é o vilão, como termina, qual casal fica junto.</li>
-        <li>Toque em <b>Lacrar carta</b> e confirme.</li>
-      </ol>
-      <p class="txt">Depois de lacrada, a carta não muda. Você pode reler a sua no mesmo aparelho, em "Reler minha carta".</p>
-      <p class="dica">Ninguém lê as cartas antes da abertura, nem a administração. Todas veem só os nomes de quem já lacrou.</p>
-    </details>
-    <details>
-      <summary>Como leio as cartas?</summary>
-      <p class="txt">No dia e hora da abertura, as cartas aparecem como envelopes. Toque em um envelope para romper o lacre e ler. As rodadas antigas ficam em "Cartas já abertas".</p>
-    </details>
-    <details>
-      <summary>Apareceu "já existe uma carta lacrada com o seu nome"</summary>
-      <p class="txt">Você lacrou em outro aparelho. Se não foi você, peça para a administração apagar a carta para escrever de novo.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="estante" data-titulo="Estante do clube">
-    <div class="cab"><div><p class="lbl">Livros do mês</p><h2>Estante do clube</h2></div><a class="btn ghost abrir" href="/estante/">Abrir</a></div>
-    <p class="resumo">Os livros que o clube já leu, a nota do grupo para cada um e quanto você leu de cada livro.</p>
-    <details>
-      <summary>Como dou a minha nota?</summary>
-      <ol class="passos">
-        <li>Abra a <b>Estante do clube</b> (está na Área das integrantes e na Atualização de leitura).</li>
-        <li>Escolha o seu nome lá em cima.</li>
-        <li>No livro, toque nas estrelas: de 1 a 5.</li>
-      </ol>
-      <p class="txt">A nota é salva na hora. Para mudar, é só tocar em outra estrela no mesmo aparelho.</p>
-      <p class="dica">Ninguém vê a nota de cada uma, só a média do grupo.</p>
-    </details>
-    <details>
-      <summary>Como marco se terminei um livro anterior?</summary>
-      <ol class="passos">
-        <li>Na Estante, escolha o seu nome lá em cima.</li>
-        <li>No livro, em <b>Sua leitura</b>, toque em <b>Terminei</b>, <b>Não concluí</b> ou <b>Abandonei</b>.</li>
-        <li>Se não terminou, escolha em <b>Parei em</b> até onde leu.</li>
-      </ol>
-      <p class="txt">O livro do mês atual continua sendo marcado na Atualização de leitura, que agora também tem as opções Não concluí e Abandonei.</p>
-    </details>
-    <details>
-      <summary>Apareceu "já existe uma nota com o seu nome"</summary>
-      <p class="txt">Você já deu nota em outro aparelho. Use o mesmo aparelho ou peça para a administração apagar a nota antiga.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="desejos" data-titulo="Minha lista de desejos">
-    <div class="cab"><div><p class="lbl">Presentes</p><h2>Minha lista de desejos</h2></div><a class="btn ghost abrir" href="/desejos/">Abrir</a></div>
-    <p class="resumo">Os livros que você quer ganhar quando for sorteada. Só você e a Bia veem.</p>
-    <details>
-      <summary>Como monto a minha lista?</summary>
-      <ol class="passos">
-        <li>Abra a <b>Minha lista de desejos</b> na Área das integrantes.</li>
-        <li>Escolha o seu nome e toque em <b>Continuar</b>.</li>
-        <li>Na primeira vez, crie um código de 4 números e repita. Guarde esse código.</li>
-        <li>Em <b>Livros que eu quero</b>, escreva o título e escolha: Qualquer edição, Capa comum ou Capa dura.</li>
-        <li>Edições de colecionador, de luxo e boxes vão na parte de baixo, separadas.</li>
-      </ol>
-      <p class="txt">Tudo é salvo na hora. Para mudar um livro, toque em <b>Editar</b> ou <b>Tirar</b>. Tem muitos livros? Use <b>Colar vários livros de uma vez</b>, um por linha.</p>
-    </details>
-    <details>
-      <summary>Abrir em outro celular ou esqueci o código</summary>
-      <p class="txt">Em outro aparelho, escolha o seu nome e digite o mesmo código. Esqueceu? Peça um código novo para a Bia. Para trocar o código, toque em <b>Trocar código</b> no topo da sua lista.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="aniversarios" data-titulo="Mural de aniversário">
-    <div class="cab"><div><p class="lbl">Presentes</p><h2>Mural de aniversário</h2></div><a class="btn ghost abrir" href="/aniversarios/">Abrir</a></div>
-    <p class="resumo">Os aniversários do clube, em ordem do próximo, e os links de presentes de cada uma. Todas veem.</p>
-    <details>
-      <summary>Como coloco o link da minha lista da Amazon?</summary>
-      <ol class="passos">
-        <li>No app da Amazon, abra <b>Contas e listas</b> e a sua lista.</li>
-        <li>Toque em <b>Enviar para outras pessoas</b> e copie o link.</li>
-        <li>No Mural de aniversário, toque em <b>Editar o meu cartão</b>, escolha o seu nome e digite o seu código (o mesmo da lista de desejos).</li>
-        <li>Cole o link e toque em <b>Salvar no mural</b>.</li>
-      </ol>
-      <p class="dica">Dá para colocar outros links também (outras lojas, produtos) em <b>+ Outro link</b>.</p>
-    </details>
-  </section>
-
-  <section class="panel secao" id="diario" data-titulo="Meu diário de leitura">
-    <div class="cab"><div><p class="lbl">Só seu</p><h2>Meu diário de leitura</h2></div><a class="btn ghost abrir" href="/diario/">Abrir</a></div>
-    <p class="resumo">Um caderno de anotações de leitura, de qualquer livro. Só você lê, nem a administração vê.</p>
-    <details>
-      <summary>Como abro e escrevo?</summary>
-      <ol class="passos">
-        <li>Abra <b>Meu diário de leitura</b> na Área das integrantes.</li>
-        <li>Escolha o seu nome e digite o seu código de 4 números. É o mesmo da lista de desejos. Se ainda não tem, crie um.</li>
-        <li>Escreva o nome do livro, onde você está (se quiser) e a anotação.</li>
-        <li>Toque em <b>Guardar no diário</b>.</li>
-      </ol>
-      <p class="dica">Esqueceu o código? Peça um novo para a Bia. Ela troca o código sem ver o que você escreveu.</p>
-    </details>
-  </section>
-  <section class="panel secao" id="desafio" data-titulo="Desafio do mês">
+  <!-- ================= JOGOS E DESAFIOS ================= -->
+  <section class="panel secao" id="desafio" data-grupo="Jogos e desafios" data-titulo="Desafio do mês">
     <div class="cab"><div><p class="lbl">Para todas</p><h2>Desafio do mês</h2></div><a class="btn ghost abrir" href="/desafio/">Abrir</a></div>
-    <p class="resumo">Todo mês tem um desafio novo, que dá para fazer tendo lido o livro do mês ou não.</p>
-    <details>
+    <p class="resumo">Um desafio novo por mês, para quem leu o livro do mês ou não.</p>
+    <details id="desafio-participar" data-chaves="desafio mês cumprido etapas dias">
       <summary>Como participo?</summary>
       <ol class="passos">
-        <li>Abra <b>Desafio do mês</b> na Área das integrantes.</li>
-        <li>Escolha o seu nome.</li>
-        <li>Toque em <b>Marcar como cumprido</b>. Se o desafio tiver etapas (por exemplo, 5 dias), toque em cada número quando cumprir.</li>
+        <li>Abra o <b>Desafio do mês</b>.</li>
+        <li>Toque em <b>Marcar como cumprido</b>. Se tiver etapas, toque em cada número quando cumprir.</li>
       </ol>
-      <p class="dica">Se o desafio valer pontos na Arcadiana, isso aparece na própria página.</p>
-    </details>
-  </section>
-  <section class="panel secao" id="mensagem" data-titulo="Fale com a administração">
-    <div class="cab"><div><p class="lbl">Em particular</p><h2>Fale com a administração</h2></div><a class="btn ghost abrir" href="/mensagem/">Abrir</a></div>
-    <p class="resumo">Para elogio, reclamação, problema ou qualquer coisa que você queira falar em particular. Só a administração lê.</p>
-    <details>
-      <summary>Como mando uma mensagem?</summary>
-      <ol class="passos">
-        <li>Abra <b>Fale com a administração</b> (está na Área das integrantes).</li>
-        <li>Escolha sobre o que é: elogio, reclamação, problema ou outro.</li>
-        <li>Escreva a mensagem.</li>
-        <li>Escolha <b>Com meu nome</b> (e o seu nome) ou <b>Sem nome</b>.</li>
-        <li>Toque em <b>Enviar mensagem</b>.</li>
-      </ol>
-    </details>
-    <details>
-      <summary>Sem nome é sem nome mesmo?</summary>
-      <p class="txt">Sim. A mensagem sem nome não guarda o seu nome nem o seu aparelho. Nem a administração sabe quem mandou, por isso não tem como responder.</p>
-      <p class="txt">Com nome, a resposta da administração aparece em <b>Suas mensagens com nome</b>, no aparelho em que você mandou.</p>
-      <p class="dica">Ideias e sugestões continuam nas páginas próprias: Livros sugeridos, Ideias de encontros e Sugestões para as redes.</p>
+      <p class="txt">Se o desafio valer pontos na Arcadiana, a página avisa.</p>
+      <a class="ir" href="/desafio/">Ir para o Desafio do mês</a>
     </details>
   </section>
 
-  <section class="panel secao" id="codigo" data-titulo="Código da Sociedade Arcádia">
-    <div class="cab"><div><p class="lbl">Nosso clube</p><h2>Código da Sociedade Arcádia</h2></div><a class="btn ghost abrir" href="/codigo/">Abrir</a></div>
-    <p class="resumo">Os combinados do clube: convivência, Livro do Mês, LCs, sprints, sorteio, Arcadiana do Ano, bingo, mensalidade e mais.</p>
-    <details>
+  <section class="panel secao" id="bingo" data-grupo="Jogos e desafios" data-titulo="Bingo">
+    <div class="cab"><div><p class="lbl">Jogos</p><h2>Bingo</h2></div><a class="btn ghost abrir" href="/bingo/">Abrir</a></div>
+    <p class="resumo">A cartela do bingo e o envio das provas de cada desafio.</p>
+    <details id="bingo-prova" data-chaves="bingo cartela prova print desafio enviar">
+      <summary>Como mando a prova de um desafio?</summary>
+      <ol class="passos">
+        <li>Abra o <b>Bingo</b> e digite o seu código de 4 números (na primeira vez, você cria).</li>
+        <li>Toque no desafio e em <b>Mandar prova deste desafio</b>.</li>
+        <li>Escolha o print (até 3) e toque em <b>Enviar prova</b>.</li>
+      </ol>
+      <p class="txt">Em <b>Suas provas</b> aparece se foi aprovada. Mandou errado? Enquanto estiver <b>Aguardando</b>, toque em <b>Cancelar envio</b>.</p>
+      <a class="ir" href="/bingo/">Ir para o Bingo</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="arcadiana" data-grupo="Jogos e desafios" data-titulo="Arcadiana do Ano">
+    <div class="cab"><div><p class="lbl">Ranking anual</p><h2>Arcadiana do Ano</h2></div><a class="btn ghost abrir" href="/arcadiana/">Abrir</a></div>
+    <p class="resumo">O ranking do ano, com os pontos de cada integrante.</p>
+    <details id="arcadiana-pontos" data-chaves="pontos ranking ano arcadiana ganhar empate prêmio">
+      <summary>Como ganho pontos?</summary>
+      <ul class="regras">
+        <li><b>10 pontos</b> por concluir o livro do mês (entram quando você responde o questionário).</li>
+        <li><b>5 pontos</b> pela presença no encontro oficial do livro do mês.</li>
+        <li><b>Pontos extras</b> lançados pela administração (sprints especiais, bingo, desafios).</li>
+      </ul>
+      <p class="txt">Em <b>Seus pontos</b> aparecem o seu total, a sua posição e o histórico. Encontros extras, oficinas e LCs não contam pontos de presença. No empate, ganha quem concluiu mais livros do mês.</p>
+      <a class="ir" href="/arcadiana/">Ir para a Arcadiana do Ano</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="jogos" data-grupo="Jogos e desafios" data-titulo="Quiz e tier list">
+    <div class="cab"><div><p class="lbl">No encontro</p><h2>Quiz ao vivo e tier list</h2></div><a class="btn ghost abrir" href="/jogos/quiz/">Abrir</a></div>
+    <p class="resumo">Jogos que você joga pelo celular durante o encontro.</p>
+    <details id="jogos-quiz" data-chaves="quiz ao vivo jogo perguntas pontos encontro">
+      <summary>Como jogo o quiz ao vivo?</summary>
+      <ol class="passos">
+        <li>Na hora do quiz, abra o <b>Quiz ao vivo</b> e toque em <b>Entrar</b>.</li>
+        <li>A pergunta aparece na tela do encontro e as opções no seu celular.</li>
+        <li>Toque na resposta. Quanto mais rápido acertar, mais pontos. Vale a primeira resposta.</li>
+      </ol>
+      <p class="txt">Deixe a página aberta: ela muda sozinha. As regras ficam em <b>Regras do quiz</b>, na própria página.</p>
+      <a class="ir" href="/jogos/quiz/">Ir para o Quiz ao vivo</a>
+    </details>
+    <details id="jogos-tierlist" data-chaves="tier list nível personagens votar">
+      <summary>Como voto na tier list?</summary>
+      <ol class="passos">
+        <li>Abra a <b>Tier list coletiva</b>.</li>
+        <li>Para cada personagem, toque num nível: <b>S</b>, <b>A</b>, <b>B</b>, <b>C</b> ou <b>D</b>.</li>
+        <li>Toque em <b>Enviar meu voto</b>. Dá para mudar até ela fechar.</li>
+      </ol>
+      <a class="ir" href="/jogos/tierlist/">Ir para a Tier list</a>
+    </details>
+    <details id="jogos-vencedoras" data-chaves="quem ganhou vencedora sorteio prêmio resultado">
+      <summary>Onde vejo quem ganhou?</summary>
+      <p class="txt">Em <b>Quem ganhou</b> ficam os resultados dos sorteios, quizzes e premiações, só com o primeiro nome.</p>
+      <a class="ir" href="/vencedoras/">Ir para Quem ganhou</a>
+    </details>
+  </section>
+
+  <!-- ================= ESPAÇO CRIATIVO ================= -->
+  <section class="panel secao" id="artes" data-grupo="Espaço criativo" data-titulo="Artes do clube">
+    <div class="cab"><div><p class="lbl">Artes e stories</p><h2>Artes do clube</h2></div><a class="btn ghost abrir" href="/artes/">Abrir</a></div>
+    <p class="resumo">Artes oficiais para baixar e o <b>Montar minha arte</b>, que cria stories com as suas capas.</p>
+    <details id="artes-baixar" data-chaves="arte baixar imagem download salvar galeria">
+      <summary>Como baixo uma arte?</summary>
+      <ol class="passos">
+        <li>Abra <b>Artes do clube</b> e escolha a categoria no topo.</li>
+        <li>Toque em <b>Baixar</b> na arte.</li>
+        <li>No celular, toque em <b>Salvar no celular</b> e em <b>Salvar imagem</b>.</li>
+      </ol>
+      <a class="ir" href="/artes/">Ir para Artes do clube</a>
+    </details>
+    <details id="artes-montar" data-chaves="montar arte stories capa estrelas nota meta do ano lidos no mês favoritos template">
+      <summary>Como monto a minha arte para os stories?</summary>
+      <ol class="passos">
+        <li>Abra <b>Montar minha arte</b> e escolha o modelo (Leitura atual, Lidos no mês, Meta do ano...).</li>
+        <li>Escolha quantas capas e o fundo.</li>
+        <li>Em <b>Capas e notas</b>, toque em <b>Buscar capa</b> e pinte as estrelinhas (tocar de novo na mesma estrela dá meia).</li>
+        <li>Toque em <b>Salvar imagem</b> ou <b>Salvar com brilho (vídeo)</b>.</li>
+      </ol>
+      <p class="dica">Não achou a capa? Toque em <b>Da galeria</b> e use uma foto do celular.</p>
+      <a class="ir" href="/artes/montar/">Ir para Montar minha arte</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="redes" data-grupo="Espaço criativo" data-titulo="Sugestões para as redes">
+    <div class="cab"><div><p class="lbl">Instagram do clube</p><h2>Sugestões para as redes</h2></div><a class="btn ghost abrir" href="/redes/">Abrir</a></div>
+    <p class="resumo">Para mandar ideias de post, trends, resenhas e fotos para as redes da Arcádia.</p>
+    <details id="redes-mandar" data-chaves="instagram redes post trend resenha foto sugestão">
+      <summary>Como mando uma sugestão?</summary>
+      <ol class="passos">
+        <li>Abra <b>Sugestões para as redes</b> e escolha o tipo.</li>
+        <li>Escreva a ideia. Se quiser, coloque um link ou uma imagem.</li>
+        <li>Toque em <b>Enviar sugestão</b>.</li>
+      </ol>
+      <p class="txt">Em <b>Suas sugestões</b> aparece se foi recebida, aprovada ou publicada.</p>
+      <a class="ir" href="/redes/">Ir para Sugestões para as redes</a>
+    </details>
+  </section>
+
+  <!-- ================= MEU PERFIL ================= -->
+  <section class="panel secao" id="diario" data-grupo="Meu perfil" data-titulo="Meu diário de leitura">
+    <div class="cab"><div><p class="lbl">Só seu</p><h2>Meu diário de leitura</h2></div><a class="btn ghost abrir" href="/diario/">Abrir</a></div>
+    <p class="resumo">Anotações de leitura de qualquer livro. Só você lê, nem a administração vê.</p>
+    <details id="diario-escrever" data-chaves="diário anotação caderno escrever notas">
+      <summary>Como abro e escrevo?</summary>
+      <ol class="passos">
+        <li>Abra o <b>Meu diário de leitura</b> e digite o seu código de 4 números (o mesmo da lista de desejos; se não tem, crie).</li>
+        <li>Escreva o livro, onde você está e a anotação.</li>
+        <li>Toque em <b>Guardar no diário</b>.</li>
+      </ol>
+      <a class="ir" href="/diario/">Ir para o Meu diário</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="desejos" data-grupo="Meu perfil" data-titulo="Lista de desejos">
+    <div class="cab"><div><p class="lbl">Presentes</p><h2>Minha lista de desejos</h2></div><a class="btn ghost abrir" href="/desejos/">Abrir</a></div>
+    <p class="resumo">Os livros que você quer ganhar quando for sorteada. Só você e a Bia veem.</p>
+    <details id="desejos-montar" data-chaves="lista desejos presente livros quero ganhar sorteio edição capa dura">
+      <summary>Como monto a minha lista?</summary>
+      <ol class="passos">
+        <li>Abra a <b>Minha lista de desejos</b>, toque em <b>Continuar</b> e digite o seu código de 4 números. Na primeira vez, crie um e guarde.</li>
+        <li>Em <b>Livros que eu quero</b>, escreva o título e escolha a edição.</li>
+      </ol>
+      <p class="txt">Salva na hora. Tem muitos livros? Use <b>Colar vários livros de uma vez</b>, um por linha.</p>
+      <a class="ir" href="/desejos/">Ir para a Lista de desejos</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="aniversarios" data-grupo="Meu perfil" data-titulo="Mural de aniversário">
+    <div class="cab"><div><p class="lbl">Presentes</p><h2>Mural de aniversário</h2></div><a class="btn ghost abrir" href="/aniversarios/">Abrir</a></div>
+    <p class="resumo">Os aniversários do clube e os links de presentes de cada uma. Todas veem.</p>
+    <details id="aniversarios-link" data-chaves="aniversário amazon mercado livre link lista presente cartão">
+      <summary>Como coloco o link da minha lista da Amazon ou do Mercado Livre?</summary>
+      <ol class="passos">
+        <li>Na loja, abra a sua lista e copie o link de compartilhar.</li>
+        <li>No mural, toque em <b>Editar o meu cartão</b> e digite o seu código de 4 números.</li>
+        <li>Cole o link e toque em <b>Salvar no mural</b>.</li>
+      </ol>
+      <p class="txt">A data vem de <b>Meus dados</b>. Para outros links, toque em <b>+ Outro link</b>.</p>
+      <a class="ir" href="/aniversarios/#meuP">Ir para o meu cartão</a>
+    </details>
+  </section>
+
+  <!-- ================= NOSSO CLUBE E AJUDA ================= -->
+  <section class="panel secao" id="codigo" data-grupo="Nosso clube e ajuda" data-titulo="Código da Arcádia">
+    <div class="cab"><div><p class="lbl">Nossos combinados</p><h2>Código da Sociedade Arcádia</h2></div><a class="btn ghost abrir" href="/codigo/">Abrir</a></div>
+    <p class="resumo">As regras do clube: convivência, livro do mês, LCs, sprints, sorteio, pontos, mensalidade e mais.</p>
+    <details id="codigo-regra" data-chaves="regras código combinados mensalidade pagamento pausa cancelar spoiler">
       <summary>Como encontro uma regra?</summary>
       <ol class="passos">
-        <li>Abra o <b>Código da Sociedade Arcádia</b> (é o primeiro item da Área das integrantes).</li>
-        <li>Toque no assunto no <b>Índice</b> ou escreva uma palavra na busca, por exemplo "spoiler" ou "sorteio".</li>
+        <li>Abra o <b>Código</b>.</li>
+        <li>Toque no assunto no <b>Índice</b> ou escreva uma palavra na busca (por exemplo, "pausa" ou "spoiler").</li>
       </ol>
-      <p class="dica">Sempre que o Código mudar, a versão do site já é a nova.</p>
+      <a class="ir" href="/codigo/">Ir para o Código</a>
     </details>
   </section>
 
-  <section class="panel secao" id="problemas" data-titulo="Problemas comuns">
+  <section class="panel secao" id="mensagem" data-grupo="Nosso clube e ajuda" data-titulo="Fale com a administração">
+    <div class="cab"><div><p class="lbl">Em particular</p><h2>Fale com a administração</h2></div><a class="btn ghost abrir" href="/mensagem/">Abrir</a></div>
+    <p class="resumo">Elogio, reclamação, problema ou qualquer coisa em particular. Só a administração lê.</p>
+    <details id="mensagem-mandar" data-chaves="mensagem reclamação elogio problema anônimo sem nome falar ajuda">
+      <summary>Como mando uma mensagem?</summary>
+      <ol class="passos">
+        <li>Abra <b>Fale com a administração</b> e escolha o assunto.</li>
+        <li>Escreva a mensagem e escolha <b>Com meu nome</b> ou <b>Sem nome</b>.</li>
+        <li>Toque em <b>Enviar mensagem</b>.</li>
+      </ol>
+      <p class="txt">Sem nome é sem nome mesmo: nem a administração sabe quem mandou, por isso não tem como responder. Com nome, a resposta aparece em <b>Suas mensagens com nome</b>.</p>
+      <a class="ir" href="/mensagem/">Ir para Fale com a administração</a>
+    </details>
+    <details id="mensagem-privacidade" data-chaves="privacidade dados quem vê lgpd">
+      <summary>Quem vê os meus dados?</summary>
+      <p class="txt">O <b>Aviso de privacidade</b> explica quais dados o clube guarda e quem vê cada um.</p>
+      <a class="ir" href="/privacidade/">Ir para o Aviso de privacidade</a>
+    </details>
+  </section>
+
+  <section class="panel secao" id="problemas" data-grupo="Nosso clube e ajuda" data-titulo="Problemas comuns">
     <div class="cab"><div><p class="lbl">Ajuda</p><h2>Problemas comuns</h2></div></div>
     <p class="resumo">O que fazer quando algo não funciona.</p>
-    <details>
-      <summary>Diz "senha incorreta"</summary>
-      <p class="txt">Confira se digitou certo, sem espaço no fim. Se continuar, peça a senha para a administração.</p>
+    <details id="problemas-aprovacao" data-chaves="pedido enviado aguardando aprovação não entra bloqueado">
+      <summary>Diz "Pedido enviado" e não entra</summary>
+      <p class="txt">A administração ainda não aprovou o seu acesso. Depois da aprovação, toque em <b>Já fui aprovada, verificar</b>. Se demorar, avise no grupo. Se entrou com outra conta sem querer, toque em <b>Usar outra conta</b>.</p>
+      <a class="ir" href="/integrantes/">Ir para a tela de entrada</a>
     </details>
-    <details>
+    <details id="problemas-codigo" data-chaves="código 4 números esqueci senha desejos diário mural bingo">
+      <summary>Esqueci o meu código de 4 números</summary>
+      <p class="txt">Peça um código novo para a Bia. Ela troca o código sem ver o que você escreveu. Em outro celular, é o mesmo código.</p>
+      <a class="ir" href="/mensagem/">Falar com a administração</a>
+    </details>
+    <details id="problemas-carregando" data-chaves="carregando sem conexão não abre travou internet lento">
       <summary>A página fica em "Carregando…" ou diz "sem conexão"</summary>
       <ol class="passos">
         <li>Confira a internet do celular.</li>
-        <li>Recarregue a página (puxe a tela para baixo ou toque na seta de recarregar).</li>
+        <li>Recarregue a página.</li>
         <li>Se continuar, feche o navegador e abra de novo.</li>
       </ol>
     </details>
-    <details>
+    <details id="problemas-alarme" data-chaves="alarme não toca som silencioso volume">
       <summary>O alarme do sprint não toca</summary>
-      <p class="txt">Aumente o volume do celular. No iPhone, em Ajustes do timer, no sprint, ligue <b>Tocar mesmo com o celular no silencioso</b> e toque em <b>Testar alarme</b>. Deixe o site aberto na tela durante o sprint.</p>
+      <p class="txt">Aumente o volume. No iPhone, em <b>Ajustes do timer</b>, ligue <b>Tocar mesmo com o celular no silencioso</b> e toque em <b>Testar alarme</b>.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Não aparece o botão da sala de vídeo, ou a sala não abre</summary>
-      <ol class="passos">
-        <li>Feche a aba do sprint e abra de novo.</li>
-        <li>Confira se o navegador tem permissão de câmera e microfone (no iPhone: Ajustes &gt; Safari &gt; Câmera e Microfone).</li>
-        <li>Se continuar, avise a administração.</li>
-      </ol>
-    </details>
-    <details>
-      <summary>No sprint coletivo, meu timer está diferente das outras</summary>
+    <details id="problemas-coletivo" data-chaves="coletivo timer diferente atrasado">
+      <summary>No coletivo, o meu timer está diferente das outras</summary>
       <p class="txt">Recarregue a página. Se você ainda estiver no coletivo, o timer volta para o mesmo horário das outras. Se tiver saído, toque em <b>Entrar no sprint coletivo</b> de novo.</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Minhas sugestões ou meu histórico sumiram</summary>
-      <p class="txt">Eles ficam guardados no aparelho e no navegador em que você usou. Abra pelo mesmo celular e pelo mesmo navegador. O que você salvou no site (leitura, presença, ranking, respostas) continua lá para todas.</p>
+    <details id="problemas-video" data-so="presencial" data-chaves="sala vídeo câmera microfone não abre">
+      <summary>A sala de vídeo não abre</summary>
+      <p class="txt">Feche a aba do sprint e abra de novo. Confira se o navegador pode usar câmera e microfone (no iPhone: Ajustes › Safari › Câmera e Microfone).</p>
+      <a class="ir" href="/sprint/">Ir para o Sprint</a>
     </details>
-    <details>
-      <summary>Escolhi o nome errado</summary>
-      <p class="txt">Escolha o nome certo de novo na lista da página. No sprint, use <b>Trocar meu nome</b> em Ajustes do timer. Se já enviou algo com o nome errado, avise a administração.</p>
+    <details id="problemas-sumiu" data-chaves="sumiu perdi sugestões histórico apagou outro celular">
+      <summary>Minhas sugestões ou ideias sumiram</summary>
+      <p class="txt">A lista de <b>Suas sugestões</b> e <b>Suas ideias</b> fica no aparelho e no navegador em que você mandou. Abra pelo mesmo celular. Leitura, presença, ranking e respostas ficam na sua conta e aparecem em qualquer aparelho.</p>
     </details>
   </section>
 
-  <p class="foot"><a href="/agenda/">Agenda</a> · <a href="/sprint/">Sprint de leitura</a> · <a href="/leitura/">Atualização de leitura</a></p>
+  <p class="foot"><a href="/integrantes/">Área das integrantes</a> · <a href="/agenda/">Agenda</a> · <a href="/sprint/">Sprint</a> · <a href="/mensagem/">Fale com a administração</a></p>
 </main>
 
 <div class="gate" id="gate" hidden>
@@ -795,24 +688,53 @@
 <script>
 (function(){
   const $=id=>document.getElementById(id);
+  /* trechos de uma turma só (data-so="presencial" ou "online") */
+  const TURMA=/^\/online(\/|$)/.test(location.pathname)?'online':'presencial';
+  document.querySelectorAll('[data-so]').forEach(e=>{if(e.dataset.so!==TURMA)e.remove()});
   const secoes=[...document.querySelectorAll('.secao')];
 
-  /* índice do topo, montado a partir das seções */
-  $('indice').innerHTML=secoes.map(s=>'<a href="#'+s.id+'">'+s.dataset.titulo+'</a>').join('');
-  /* abrir a seção pelo link (ex.: /guia/#sprint) */
-  function abrirHash(){const s=location.hash&&document.getElementById(location.hash.slice(1));
-    if(s&&s.classList.contains('secao')){const d=s.querySelector('details');if(d&&!s.querySelector('details[open]'))d.open=true}}
+  /* índice do topo, em grupos iguais aos da Área das integrantes */
+  const grupos=[];secoes.forEach(s=>{const g=s.dataset.grupo||'';let x=grupos.find(y=>y.g===g);if(!x)grupos.push(x={g,s:[]});x.s.push(s)});
+  $('indice').innerHTML=grupos.map(x=>'<div class="ig"><p class="lbl">'+x.g+'</p><div class="chips">'+x.s.map(s=>'<a href="#'+s.id+'">'+s.dataset.titulo+'</a>').join('')+'</div></div>').join('');
+
+  /* link direto: /guia/#sprint abre a seção; /guia/#sprint-coletivo abre a pergunta */
+  function abrirHash(){if($('busca').value)limpar();const el=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(!el)return;
+    if(el.tagName==='DETAILS'){el.open=true;requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))}
+    else if(el.classList.contains('secao')){const d=el.querySelector('details');if(d&&!el.querySelector('details[open]'))d.open=true}}
   window.addEventListener('hashchange',abrirHash);abrirHash();
 
-  /* busca: mostra só as perguntas com a palavra e já abre */
+  /* busca: procura nas perguntas, nos passos e nas palavras extras (data-chaves); mostra só o que achou, já aberto e com a palavra marcada */
   const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-  secoes.forEach(s=>s.querySelectorAll('details').forEach(d=>d._t=norm(s.dataset.titulo+' '+d.textContent)));
-  let tt;$('busca').addEventListener('input',e=>{clearTimeout(tt);tt=setTimeout(()=>{
-    const q=norm(e.target.value.trim());let algum=false;
-    secoes.forEach(s=>{let tem=false;
-      s.querySelectorAll('details').forEach(d=>{const ok=!q||q.split(/\s+/).every(p=>d._t.includes(p));d.hidden=!ok;d.open=!!q&&ok;if(ok)tem=true});
-      s.hidden=!tem;if(tem)algum=true});
-    $('nada').hidden=algum},150)});
+  const VAZIAS=new Set('a o as os de da do das dos e em no na nos nas um uma com para pra por que como eu meu minha me se ou ao'.split(' '));
+  const todos=[];secoes.forEach(s=>s.querySelectorAll('details').forEach(d=>{d._s=s;d._html=d.innerHTML;
+    d._q=norm(d.querySelector('summary').textContent+' '+(d.dataset.chaves||''));d._t=norm(s.dataset.titulo+' '+d.textContent+' '+(d.dataset.chaves||''));todos.push(d)}));
+  function marcar(d,ps){const w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT),nos=[];while(w.nextNode())nos.push(w.currentNode);
+    nos.forEach(n=>{const t=n.nodeValue,nt=norm(t);const faixas=[];
+      ps.forEach(p=>{let i=nt.indexOf(p);while(i>=0){faixas.push([i,i+p.length]);i=nt.indexOf(p,i+p.length)}});
+      if(!faixas.length)return;faixas.sort((a,b)=>a[0]-b[0]);
+      const f=document.createDocumentFragment();let pos=0;
+      faixas.forEach(([a,b])=>{if(a<pos)return;f.appendChild(document.createTextNode(t.slice(pos,a)));const m=document.createElement('mark');m.textContent=t.slice(a,b);f.appendChild(m);pos=b});
+      f.appendChild(document.createTextNode(t.slice(pos)));n.parentNode.replaceChild(f,n)})}
+  function buscar(){const bruto=$('busca').value.trim();$('limpar').hidden=!bruto;
+    todos.forEach(d=>{if(d._marcado){d.innerHTML=d._html;d._marcado=0}});
+    let ps=norm(bruto).split(/[^a-z0-9]+/).filter(p=>p&&!VAZIAS.has(p));
+    if(!ps.length){todos.forEach(d=>{d.hidden=false;d.open=false});secoes.forEach(s=>s.hidden=false);
+      $('nada').hidden=true;$('contagem').hidden=true;$('procuradas').hidden=false;$('indice').hidden=false;return}
+    /* aceita a palavra sem o final (presenças acha presença, lendo acha ler) */
+    const raiz=p=>p.length>5?p.slice(0,p.length-2):p;
+    const achou=[];
+    todos.forEach(d=>{const ok=ps.every(p=>d._t.includes(raiz(p)));d.hidden=!ok;d.open=ok;if(ok)achou.push(d)});
+    secoes.forEach(s=>s.hidden=![...s.querySelectorAll('details')].some(d=>!d.hidden));
+    achou.forEach(d=>{marcar(d,ps.map(raiz).filter(p=>p.length>2));d._marcado=1});
+    $('procuradas').hidden=true;$('indice').hidden=true;
+    $('nada').hidden=!!achou.length;
+    $('contagem').hidden=!achou.length;$('contagem').textContent=achou.length===1?'1 resposta encontrada':achou.length+' respostas encontradas'}
+  function limpar(){$('busca').value='';buscar()}
+  let tt;$('busca').addEventListener('input',()=>{clearTimeout(tt);tt=setTimeout(buscar,180)});
+  $('busca').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('busca').blur()}});
+  $('limpar').onclick=()=>{limpar();$('busca').focus()};
+  /* ?q=palavra abre o guia já pesquisando (para mandar um link pronto no grupo) */
+  const q=new URLSearchParams(location.search).get('q');if(q){$('busca').value=q;buscar()}
 })();
 
 /* senha do clube (a mesma do sprint) */

@@ -28,3 +28,22 @@ ol.passos li::before{content:counter(p);position:absolute;left:0;top:0;width:24p
 .secao p.txt{margin:8px 0 6px;font-size:14.5px}
 .nada{text-align:center}
 ul.regras{margin:10px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+/* busca no topo, mais procuradas e índice em grupos (dez/2026) */
+.busca{position:relative}
+.busca input{padding-right:44px;font-size:17px}
+.busca .limpar{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(214,180,108,.2);color:var(--cream);font:600 20px/1 var(--body);cursor:pointer}
+.contagem{margin:10px 0 0;text-align:center;font-size:14px}
+.procuradas,.indice .ig{margin-top:16px;text-align:center}
+.procuradas .lbl,.indice .lbl{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.indice{display:block}
+.chips a{font:600 13.5px var(--body);color:var(--cream);text-decoration:none;background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.procuradas .chips a{border-color:rgba(214,180,108,.6)}
+.chips a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.secao details{scroll-margin-top:16px}
+a.ir{display:inline-flex;align-items:center;gap:6px;margin:6px 0 10px;font:700 14px var(--body);color:var(--night);text-decoration:none;background:linear-gradient(180deg,#e1d2ff,#c9b6f2);border-radius:999px;padding:9px 16px}
+a.ir::after{content:"›";font-size:18px;line-height:1}
+mark{background:rgba(246,211,141,.35);color:#fff;border-radius:3px;padding:0 1px}
+.nada p{margin:6px 0;text-align:center}
+.nada a{color:var(--lilac)}
+.busca input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
