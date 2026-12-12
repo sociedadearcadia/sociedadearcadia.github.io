@@ -88,7 +88,8 @@ details.grupo[open]>summary{margin-bottom:10px}
     <section class="panel" id="conselhoP" hidden>
       <p class="lbl">Só você vê</p>
       <h2>Conselho</h2>
-      <p class="muted small" style="margin:0 0 12px">Quem está aqui entra com o próprio Google e administra: agenda, ideias, livros sugeridos, Central de LCs (menos o questionário), redes, artes e bingo, e vê as respostas da lista de espera. Livro do mês, votação e Arcadiana do Ano continuam só com você.</p>
+      <p class="muted small" style="margin:0 0 12px">Quem está aqui entra com o próprio Google e administra: aprovar e recusar pedidos de acesso das integrantes, agenda, ideias, livros sugeridos, Central de LCs (menos o questionário), redes, artes, bingo e jogos, e vê as respostas da lista de espera. Remover acesso, apagar dados, livro do mês, votação, questionário, Arcadiana do Ano, listas de desejos e cobranças continuam só com você.</p>
+      <div class="row" id="cCopiarW" hidden style="margin:0 0 12px"><button class="btn ghost" type="button" id="cCopiar">Copiar conselheiras do presencial</button></div>
       <ul class="nomes-c" id="cLista"></ul>
       <form class="form" id="cForm" style="margin-top:14px">
         <label>Nome <input type="text" id="cNome" maxlength="40" autocomplete="off" placeholder="Ex.: Jéssica"></label>
@@ -122,7 +123,7 @@ details.grupo[open]>summary{margin-bottom:10px}
     {t:'Entrada no clube',d:'Na ordem do processo: lista de espera e entradas, formulário, acesso e combinados',itens:[
       {ic:'envelope',n:'Lista de espera e entradas',d:'1. Inscrições, mensagens prontas do WhatsApp, pagamento, link de entrada e aprovação',u:'/lista-de-espera/respostas/',c:1},
       {ic:'envelope',n:'Formulário de entrada',d:'2. Respostas de quem entrou (endereço, contatos, leitura)',u:'/ingresso/respostas/',c:1},
-      {ic:'conselho',n:'Acesso das integrantes',d:'3. Contas aprovadas: mudar nome, remover acesso, pedidos avulsos',u:'/admin/acesso/'},
+      {ic:'conselho',n:'Acesso das integrantes',d:'3. Aprovar pedidos de acesso e corrigir nome e casa (remover acesso: só a Bia)',u:'/admin/acesso/',c:1},
       {ic:'bussola',n:'Visitas de 3 dias',d:'Quem fez a visita da turma online, respostas, quem assinou e o link da InfinitePay',u:'/admin/visitas/',online:1},
       {ic:'pergaminho',n:'Código da Sociedade Arcádia',d:'4. Colar ou atualizar o texto do Código',u:'/codigo/admin/'}]},
     {t:'Integrantes',itens:[
@@ -211,7 +212,7 @@ details.grupo[open]>summary{margin-bottom:10px}
     st.innerHTML='<p class="muted small" style="margin:0">Conectada como '+esc(u.email)+(admin?'':' (conselho)')+'</p>';
     desenhar($('filtro').value);$('area').hidden=false;
     $('conselhoP').hidden=!admin;
-    if(admin)hoje();
+    hoje(admin);
     if(admin)offC=db.collection('conselho').onSnapshot(s=>{
       const l=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>String(a.nome||a._id).localeCompare(String(b.nome||b._id),'pt-BR'));
       $('cLista').innerHTML=l.length?l.map(c=>'<li><span class="tx"><b>'+esc(c.nome||'Sem nome')+'</b><small>'+esc(c._id)+'</small></span><button type="button" data-tirar="'+esc(c._id)+'">Tirar</button></li>').join('')
@@ -219,15 +220,23 @@ details.grupo[open]>summary{margin-bottom:10px}
   });
 
   /* Hoje: o que espera a Bia (formulários para aprovar, pagamentos para conferir, chamadas sem link de pagamento) */
-  async function hoje(){try{
-    const [ps,is]=await Promise.all([db.collection('pedidosAcesso').get(),db.collection('interessadas').get()]);
+  /* Conselho vê o mesmo quadro só com o que ela pode resolver (sem os prazos e cobranças da Bia); vazio = quadro escondido */
+  async function hoje(admin){try{
+    const nada={size:0,docs:[]},q=f=>f().catch(e=>{console.warn('hoje',e);return nada});
+    const [ps,is,sg,idp,rd]=await Promise.all([q(()=>db.collection('pedidosAcesso').get()),q(()=>db.collection('interessadas').get()),
+      q(()=>db.collection('sugestoes').where('status','==','pendente').get()),q(()=>db.collection('ideias').where('status','==','pendente').get()),q(()=>db.collection('redes').where('status','==','recebida').get())]);
     const minha=x=>ONL?x.modalidade==='online':x.modalidade!=='online';
     const ints=is.docs.map(d=>d.data()).filter(minha),pg=ints.filter(x=>x.etapa==='pagamento'),ch=ints.filter(x=>x.etapa==='chamada');
     const E='/'+(ONL?'online/':'')+'lista-de-espera/respostas/',AC='/'+(ONL?'online/':'')+'admin/acesso/',PD='/'+(ONL?'online/':'')+'admin/pendencias/';
     const L=[];const li=(n,t,sub,u,b)=>L.push('<li><b class="n">'+n+'</b><span class="tx">'+esc(t)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><a href="'+u+'">'+esc(b)+'</a></li>');
-    if(ps.size)li(ps.size,ps.size>1?'Formulários para aprovar':'Formulário para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),AC,'Abrir');
+    if(ps.size)li(ps.size,ps.size>1?'Pedidos de acesso para aprovar':'Pedido de acesso para aprovar',ps.docs.map(d=>d.data().nome||d.data().email).join(', '),AC,'Abrir');
     if(pg.length)li(pg.length,'Aguardando pagamento',pg.map(x=>x.nome).join(', '),E,'Abrir');
     if(ch.length)li(ch.length,'Chamadas sem link de pagamento',ch.map(x=>x.nome).join(', '),E,'Abrir');
+    const P='/'+(ONL?'online/':'');
+    if(sg.size)li(sg.size,sg.size>1?'Sugestões de livros para avaliar':'Sugestão de livro para avaliar','',P+'livros/admin/','Abrir');
+    if(idp.size)li(idp.size,idp.size>1?'Ideias de encontros para avaliar':'Ideia de encontro para avaliar','',P+'ideias/admin/','Abrir');
+    if(rd.size)li(rd.size,rd.size>1?'Sugestões para as redes':'Sugestão para as redes','',P+'redes/admin/','Abrir');
+    if(!admin){$('hoje').innerHTML=L.join('');$('hojeP').hidden=!L.length;return}
     L.push('<li><span class="tx">Minhas pendências<small>O que chegou no site e os prazos do mês, com Feito</small></span><a href="/'+(ONL?'online/':'')+'admin/tarefas/">Ver</a></li>');
     L.push('<li><span class="tx">Pendências das integrantes<small>Quem ainda não votou, respondeu, confirmou presença ou conferiu os dados</small></span><a href="'+PD+'">Ver</a></li>');
     $('hoje').innerHTML=L.join('');$('hojeP').hidden=false}catch(e){console.warn('hoje',e)}}
@@ -239,6 +248,21 @@ details.grupo[open]>summary{margin-bottom:10px}
     try{await db.collection('conselho').doc(email).set({nome,em:Date.now()});$('cEmail').value='';$('cNome').value='';toast('Adicionada ao conselho.')}
     catch(e){toast('Não foi possível adicionar: '+e.code)}
     $('cBtn').disabled=false});
+  /* Online: a Bia traz para cá as conselheiras do presencial (outro Firebase) com um toque. O app do presencial é preparado antes, para o popup do Google abrir direto no toque (Safari). */
+  let presApp=null;
+  async function prepararPres(){try{const s=await (await fetch('/'+'config.js',{cache:'no-store'})).text(),w={};new Function('window',s)(w);
+    presApp=firebase.apps.find(a=>a.name==='presencial')||firebase.initializeApp(w.ARCADIA_FIREBASE,'presencial')}catch(e){console.warn('presencial',e)}}
+  if(ONL){$('cCopiarW').hidden=false;prepararPres()}
+  $('cCopiar').addEventListener('click',async()=>{const b=$('cCopiar');b.disabled=true;
+    try{if(!presApp)await prepararPres();const pa=presApp.auth();
+      if(!pa.currentUser||pa.currentUser.isAnonymous){b.textContent='Entre com o Google da administração do presencial…';await pa.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+      b.textContent='Copiando…';
+      const [pres,aqui]=await Promise.all([presApp.firestore().collection('conselho').get(),db.collection('conselho').get()]);
+      const ja=new Set(aqui.docs.map(d=>d.id)),novas=pres.docs.filter(d=>!ja.has(d.id));
+      for(const d of novas)await db.collection('conselho').doc(d.id).set({nome:String(d.data().nome||'').slice(0,40),em:Date.now()});
+      toast(novas.length?(novas.length>1?novas.length+' conselheiras copiadas: ':'Conselheira copiada: ')+novas.map(d=>d.data().nome||d.id).join(', '):(pres.size?'Todas as conselheiras do presencial já estão aqui.':'O presencial não tem ninguém no conselho.'))}
+    catch(e){console.warn(e);if(e.code!=='auth/popup-closed-by-user')toast('Não foi possível copiar: '+(e.code||e.message))}
+    b.disabled=false;b.textContent='Copiar conselheiras do presencial'});
   $('cLista').addEventListener('click',async ev=>{const b=ev.target.closest('[data-tirar]');if(!b)return;
     const id=b.dataset.tirar;
     if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar';setTimeout(()=>{b.dataset.ok='';b.textContent='Tirar'},4000);return}
