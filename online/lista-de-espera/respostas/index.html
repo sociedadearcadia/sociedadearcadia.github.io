@@ -279,7 +279,7 @@ code{background:rgba(23,15,51,.8);padding:3px 8px;border-radius:6px;word-break:b
     let admin=false,conselho=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
     // conselho: e-mail Google na lista do conselho (a Bia mantém em /online/admin). Vê e baixa; não apaga.
     if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
-    podeApagar=admin;souAdmin=admin;if(admin)db.collection('lixeira').onSnapshot(s=>{lixo=s.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>mod(x)===TURMA).sort((a,b)=>((b.apagadaEm&&b.apagadaEm.seconds)||0)-((a.apagadaEm&&a.apagadaEm.seconds)||0));render()},e=>console.warn('lixeira',e));await extras();if(admin&&TURMA==='presencial')prepararOnline();
+    podeApagar=admin;souAdmin=admin||conselho;if(admin)db.collection('lixeira').onSnapshot(s=>{lixo=s.docs.map(d=>Object.assign({_id:d.id},d.data())).filter(x=>mod(x)===TURMA).sort((a,b)=>((b.apagadaEm&&b.apagadaEm.seconds)||0)-((a.apagadaEm&&a.apagadaEm.seconds)||0));render()},e=>console.warn('lixeira',e));await extras();if(admin&&TURMA==='presencial')prepararOnline();
     if(!admin&&!conselho){st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas esta conta ainda não tem acesso.</p><p class="muted">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><div class="row"><button class="btn ghost" id="out">Sair</button></div>';$('out').onclick=()=>auth.signOut();return}
     st.innerHTML='<div class="row"><span id="cnt" class="muted"></span><button class="btn" id="dl">Baixar planilha (CSV)</button><button class="btn ghost" id="out">Sair</button></div>';
     $('out').onclick=()=>auth.signOut();$('dl').onclick=csv;

@@ -67,11 +67,11 @@
     <section class="panel">
       <p class="lbl">Com acesso</p>
       <h2>Integrantes aprovadas <span class="muted" id="nAprov" style="font-size:.7em"></span></h2>
-      <p class="muted small" style="margin:0 0 12px">Ao remover, o acesso daquela conta acaba na hora, em todas as páginas da Área das integrantes e no sprint.</p>
+      <p class="muted small" style="margin:0 0 12px">Só a Bia remove. Ao remover, o acesso daquela conta acaba na hora, em todas as páginas da Área das integrantes e no sprint.</p>
       <input class="busca" type="search" id="busca" placeholder="Procurar por nome ou e-mail" aria-label="Procurar integrante" autocomplete="off">
       <ul class="lista" id="membros"></ul>
     </section>
-    <section class="panel">
+    <section class="panel" data-so-bia>
       <p class="lbl">Senha antiga do clube</p>
       <h2>Aparelhos que entraram pela senha <span class="muted" id="nAntigos" style="font-size:.7em"></span></h2>
       <p class="muted small" style="margin:0 0 12px">Antes do login individual, cada aparelho entrava com a senha do clube. Quando todas tiverem sido aprovadas aqui, toque no botão abaixo para encerrar esses acessos antigos. Depois, apague o documento da senha na coleção <b>chaves</b> do Firebase, para ninguém mais entrar pela senha.</p>
@@ -111,7 +111,7 @@
         else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')st.insertAdjacentHTML('beforeend','<p class="muted small">Não foi possível entrar: '+esc(e.code)+'</p>')}}}
   $('sair').onclick=()=>auth.signOut();
 
-  let pedidos=[],membros=[],offs=[],editando=null,publico=null;
+  let pedidos=[],membros=[],offs=[],editando=null,publico=null,souBia=false;
   /* lista pública da turma (nomes e casas) + link do Meet: o sprint online e o Hogwarts online leem daqui */
   function listaPublica(){const vistos=new Set();return membros.map(m=>({nome:String(m.nome||'').trim().slice(0,30),casa:m.casa||''})).filter(x=>{const k=x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(!x.nome||vistos.has(k))return false;vistos.add(k);return true})}
   /* só as chaves dos nomes (sem e-mail): quem pede acesso vê na hora se o nome já está em uso */
@@ -129,7 +129,7 @@
     if(publico===null)return toast('Espere carregar e tente de novo');
     publico.meet=null;await publicar(v);toast(v?'Link do Meet salvo':'Link do Meet apagado')};
   function desenhar(){
-    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b>'+(p.nomeCompleto?'<small>'+esc(p.nomeCompleto)+'</small>':'')+'<small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+' · '+link(p.desejos)+'</small></span>'+
+    $('pedidos').innerHTML=pedidos.length?pedidos.map(p=>'<li><span class="tx"><b>'+esc(p.nome||'Sem nome')+'</b>'+(p.nomeCompleto?'<small>'+esc(p.nomeCompleto)+'</small>':'')+'<small>'+esc(p.email)+(p.em?' · '+quando(p.em):'')+'</small><small>'+esc(casaTx(p.casa))+(souBia?' · '+link(p.desejos):'')+'</small></span>'+
       '<button type="button" class="no" data-recusar="'+esc(p._id)+'">Recusar</button><button type="button" class="ok" data-aprovar="'+esc(p._id)+'">Aprovar</button></li>').join('')
       :'<li><span class="tx"><small>Nenhum pedido agora.</small></span></li>';
     const q=$('busca').value.trim().toLowerCase();
@@ -138,10 +138,10 @@
     $('membros').innerHTML=vis.length?vis.map(m=>m._id===editando?
       '<li class="form"><label class="campo">Nome<input id="edN" maxlength="30" value="'+esc(m.nome||'')+'"></label>'+
       '<label class="campo">Casa de Hogwarts<select id="edC"><option value="">Ainda não sabe</option>'+Object.entries(CASAS).map(([k,n])=>'<option value="'+k+'"'+(m.casa===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
-      '<label class="campo">Lista de desejos (Amazon ou Mercado Livre)<input id="edD" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="400" value="'+esc(m.desejos||'')+'"></label>'+
+      (souBia?'<label class="campo">Lista de desejos (Amazon ou Mercado Livre)<input id="edD" type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="400" value="'+esc(m.desejos||'')+'"></label>':'')+
       '<div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="no" data-cancelar="1">Cancelar</button><button type="button" class="ok" data-salvar="'+esc(m._id)+'">Salvar</button></div></li>'
-      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b>'+(m.nomeCompleto?'<small>'+esc(m.nomeCompleto)+'</small>':'')+'<small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+' · '+link(m.desejos)+'</small></span>'+
-      '<button type="button" class="ed" data-editar="'+esc(m._id)+'">Editar</button><button type="button" class="no" data-remover="'+esc(m._id)+'">Remover</button></li>').join('')
+      :'<li><span class="tx"><b>'+esc(m.nome||'Sem nome')+'</b>'+(m.nomeCompleto?'<small>'+esc(m.nomeCompleto)+'</small>':'')+'<small>'+esc(m.email||'')+(m.aprovadoEm?' · desde '+quando(m.aprovadoEm):'')+'</small><small>'+esc(casaTx(m.casa))+(souBia?' · '+link(m.desejos):'')+'</small></span>'+
+      '<button type="button" class="ed" data-editar="'+esc(m._id)+'">Editar</button>'+(souBia?'<button type="button" class="no" data-remover="'+esc(m._id)+'">Remover</button>':'')+'</li>').join('')
       :'<li><span class="tx"><small>'+(membros.length?'Ninguém com esse nome.':'Ninguém aprovada ainda.')+'</small></span></li>'}
   /* nomes iguais confundem as listas "Quem é você?": não deixa aprovar nem salvar um nome que outra integrante já usa */
   const chaveNome=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -153,7 +153,7 @@
     if(b.dataset.cancelar){editando=null;desenhar();return}
     if(b.dataset.salvar){const m=membros.find(x=>x._id===b.dataset.salvar);if(!m)return;const nome=$('edN').value.trim().replace(/\s+/g,' ').slice(0,30);
       if(nome.length<2)return toast('Escreva o nome');if(nomeUsado(nome,m._id))return toast('Já existe uma integrante com o nome '+nome+'. Mude um pouco (ex.: sobrenome ou inicial).');b.disabled=true;
-      try{await db.collection('membros').doc(m._id).update({nome,casa:$('edC').value,desejos:$('edD').value.trim().slice(0,400)});editando=null;toast('Salvo')}
+      try{await db.collection('membros').doc(m._id).update(Object.assign({nome,casa:$('edC').value},souBia?{desejos:$('edD').value.trim().slice(0,400)}:{}));editando=null;toast('Salvo')}
       catch(e){b.disabled=false;toast('Não deu para salvar: '+e.code)}return}
     if(b.dataset.aprovar){const p=pedidos.find(x=>x._id===b.dataset.aprovar);if(!p)return;
       let nomeAp=String(p.nome||'').trim().replace(/\s+/g,' ').slice(0,30);
@@ -176,8 +176,11 @@
     offs.forEach(f=>f());offs=[];
     if(!u||u.isAnonymous)return login();
     let admin=false;try{admin=(await db.collection('admins').doc(u.uid).get()).exists}catch(e){}
-    if(!admin){$('area').hidden=true;st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas só a administração aprova acessos.</p><button class="btn ghost" id="out">Sair</button>';$('out').onclick=()=>auth.signOut();return}
-    st.innerHTML='<p class="muted small" style="margin:0">Conectada como '+esc(u.email)+'</p>';$('area').hidden=false;
+    // conselho (e-mail na lista do conselho, a Bia mantém em /admin): aprova, recusa e corrige nome e casa. Remover acesso e lista de desejos: só a Bia.
+    let conselho=false;if(!admin&&u.email){try{conselho=(await db.collection('conselho').doc(u.email.toLowerCase()).get()).exists}catch(e){}}
+    if(!admin&&!conselho){$('area').hidden=true;st.innerHTML='<p>Você entrou como <b>'+esc(u.email)+'</b>, mas só a administração e o conselho aprovam acessos.</p><p class="muted small">Se você faz parte do conselho, peça para a Bia incluir este e-mail na lista do conselho.</p><button class="btn ghost" id="out">Sair</button>';$('out').onclick=()=>auth.signOut();return}
+    souBia=admin;document.querySelectorAll('[data-so-bia]').forEach(x=>x.hidden=!admin);
+    st.innerHTML='<p class="muted small" style="margin:0">Conectada como '+esc(u.email)+(admin?'':' (conselho)')+'</p>';$('area').hidden=false;
     offs.push(db.collection('pedidosAcesso').onSnapshot(s=>{pedidos=s.docs.map(d=>Object.assign({_id:d.id},d.data())).sort((a,b)=>((a.em&&a.em.seconds)||0)-((b.em&&b.em.seconds)||0));desenhar()},e=>toast('Erro ao ler pedidos: '+e.code)));
     let membrosOk=false;
     offs.push(db.collection('turma').doc('publico').onSnapshot(d=>{const v=d.exists?d.data():{};const primeira=publico===null;publico={lista:v.lista||[],meet:v.meet||''};
