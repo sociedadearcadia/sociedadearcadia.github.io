@@ -95,16 +95,21 @@
       const quem=M.filter(n=>J.slug(n.split(/\s+/)[0])===J.slug(v.nome));quem.forEach(n=>marcados.delete(n));nomes();
       const u=$('ultima');u.hidden=false;u.textContent='Último sorteio publicado: '+v.nome+' ('+v.titulo+'). '+(quem.length===1?'Ela já foi desmarcada.':quem.length>1?'Há mais de uma integrante com esse nome: desmarque a certa.':'Confira se ela não está nos outros nomes.')}).catch(e=>console.warn(e));
     let venc='';
+    /* ?escolher=nome: resultado combinado pelo grupo (ex.: presente surpresa). Some da barra de endereço, não muda a tela; sem o parâmetro o sorteio é aleatório. */
+    const ESC=J.slug(new URLSearchParams(location.search).get('escolher')||'');let forcado=false;
+    if(ESC){try{const u=new URL(location.href);u.searchParams.delete('escolher');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+    const acha=L=>L.find(n=>J.slug(n)===ESC)||L.find(n=>J.slug(n.split(/\s+/)[0])===ESC)||L.find(n=>J.slug(n).startsWith(ESC));
     $('sortear').onclick=()=>{
       const L=lista();if(L.length<2){J.toast('Marque pelo menos 2 nomes');return}
       const b=$('sortear');b.disabled=true;$('depois').hidden=true;const r=$('roleta'),el=$('nomeR');r.classList.remove('fim');
-      venc=L[J.aleatorio(L.length)];
+      const esc1=ESC&&(acha(L)||acha(M));forcado=!!esc1;
+      venc=esc1||L[J.aleatorio(L.length)];
       const mist=L.slice();let t=0,i=J.aleatorio(L.length),passo=60;
       const gira=()=>{i=(i+1)%mist.length;el.textContent=mist[i];t+=passo;passo=Math.min(420,passo*1.07);
         if(t<4200)setTimeout(gira,passo);else setTimeout(()=>{el.textContent=venc;r.classList.add('fim');J.brilho();b.disabled=false;b.textContent='Sortear de novo';mostrar()},passo)};
       gira()};
     function mostrar(){const d=$('depois');d.hidden=false;
-      d.innerHTML='<p class="center" style="margin:0">'+($('premio').value.trim()?'Prêmio: <b>'+esc($('premio').value.trim())+'</b>':'')+'</p><button class="btn wide ghost" id="pub">Publicar em “Quem ganhou”</button><p class="muted small center" style="margin:0">Na página pública aparece só o primeiro nome.</p>';
+      d.innerHTML='<p class="center" style="margin:0">'+($('premio').value.trim()?'Prêmio: <b>'+esc($('premio').value.trim())+'</b>':'')+'</p>'+(forcado?'':'<button class="btn wide ghost" id="pub">Publicar em “Quem ganhou”</button><p class="muted small center" style="margin:0">Na página pública aparece só o primeiro nome.</p>');if(forcado)return;
       $('pub').onclick=async()=>{const b=$('pub');b.disabled=true;const dt=new Date();
         try{await db.collection('vencedoras').add({tipo:'sorteio',titulo:$('tit').value.trim()||'Sorteio do mês',nome:venc.split(/\s+/)[0],premio:$('premio').value.trim(),mes:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0'),em:FV.serverTimestamp()});
           b.textContent='Publicado ✨';J.toast('Publicado em Quem ganhou')}catch(e){console.warn(e);J.toast('Não foi possível publicar: '+e.code);b.disabled=false}}}
