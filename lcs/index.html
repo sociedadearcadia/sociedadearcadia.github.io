@@ -80,6 +80,7 @@
           <output id="pctV">0%</output>
         </div>
         <div class="quick" id="quick" style="margin-top:8px"><button type="button" data-v="0">0%</button><button type="button" data-v="25">25%</button><button type="button" data-v="50">50%</button><button type="button" data-v="75">75%</button><button type="button" data-v="100">Terminei</button></div>
+        <div class="situ reler" style="margin-top:12px"><button type="button" id="reler" aria-pressed="false">É uma releitura (já li antes)</button></div>
         <button class="btn wide" type="button" id="salvaPct" style="margin-top:12px">Salvar minha leitura</button>
       </div>
       <details id="grupoD" style="margin-top:16px"><summary id="grupoT">Leitura do grupo</summary>
@@ -205,21 +206,23 @@
 
     /* sua leitura + grupo */
     ref.collection('progresso').onSnapshot(p=>{prog={};p.docs.forEach(d=>prog[d.id]=d.data());
-      if(!mexeu&&sel.value){const q=prog[slug(sel.value)];setPct(q?q.pct:0)}renderPct()},e=>console.warn(e));
+      if(!mexeu&&sel.value){const q=prog[slug(sel.value)];setPct(q?q.pct:0);setReler(q&&q.releitura)}renderPct()},e=>console.warn(e));
+    let reler=false;function setReler(v){reler=!!v;$('reler').setAttribute('aria-pressed',String(reler))}
+    $('reler').onclick=()=>{mexeu=true;setReler(!reler)};
     function setPct(v){v=Math.max(0,Math.min(100,Math.round(+v||0)));$('pct').value=v;$('pct').style.setProperty('--v',v+'%');$('pctV').textContent=v+'%'}
     $('pct').oninput=()=>{mexeu=true;setPct($('pct').value)};
     document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{mexeu=true;setPct(+$('pct').value+ +b.dataset.d)});
     $('quick').onclick=e=>{const b=e.target.closest('button');if(b){mexeu=true;setPct(b.dataset.v)}};
-    sel.addEventListener('change',()=>{if(sel.value)LS.set('leituraNome',sel.value);mexeu=false;const q=prog[slug(sel.value)];setPct(q?q.pct:0);renderPct();if(coms)coms.render()});
+    sel.addEventListener('change',()=>{if(sel.value)LS.set('leituraNome',sel.value);mexeu=false;const q=prog[slug(sel.value)];setPct(q?q.pct:0);setReler(q&&q.releitura);renderPct();if(coms)coms.render()});
     function renderPct(){
       $('pctBox').hidden=!sel.value;
       const ls=MEMBROS.map(n=>({n,p:prog[slug(n)]})).sort((a,b)=>(b.p?b.p.pct:-1)-(a.p?a.p.pct:-1));
       const com=ls.filter(x=>x.p);$('media').textContent=(com.length?Math.round(com.reduce((a,x)=>a+x.p.pct,0)/com.length):0)+'%';
       $('grupoT').textContent='Leitura do grupo · '+com.length+(com.length===1?' atualizou':' atualizaram');
-      $('people').innerHTML=ls.map(x=>'<li class="'+(x.p?'':'none')+(sel.value===x.n?' me':'')+'"><span class="n">'+esc(x.n)+'</span><span class="v">'+(x.p?x.p.pct+'%':'—')+'</span><div class="bar"><i style="width:'+(x.p?x.p.pct:0)+'%"></i></div></li>').join('')}
+      $('people').innerHTML=ls.map(x=>'<li class="'+(x.p?'':'none')+(sel.value===x.n?' me':'')+'"><span class="n">'+esc(x.n)+'</span><span class="v">'+(x.p?x.p.pct+'%':'—')+(x.p&&x.p.releitura?'<span class="relTag">releitura</span>':'')+'</span><div class="bar"><i style="width:'+(x.p?x.p.pct:0)+'%"></i></div></li>').join('')}
     $('salvaPct').onclick=async()=>{if(!sel.value){toast('Escolha seu nome primeiro');return}
       const b=$('salvaPct');b.disabled=true;
-      try{await ref.collection('progresso').doc(slug(sel.value)).set({nome:sel.value,pct:+$('pct').value,em:firebase.firestore.FieldValue.serverTimestamp()});
+      try{await ref.collection('progresso').doc(slug(sel.value)).set(Object.assign({nome:sel.value,pct:+$('pct').value,em:firebase.firestore.FieldValue.serverTimestamp()},reler?{releitura:true}:{}));
         mexeu=false;LS.set('leituraNome',sel.value);toast(+$('pct').value>=100?'Parabéns, terminou! ✨':'Leitura salva')}
       catch(e){console.warn(e);toast('Não foi possível salvar. Tente de novo.')}
       b.disabled=false};

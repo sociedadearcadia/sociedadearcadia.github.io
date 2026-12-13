@@ -186,7 +186,7 @@
         pegar('leitura',()=>db.collection('leituras').doc(livro._id).collection('progresso').get()),
         pegar('estante',()=>db.collection('leituras').doc(livro._id).collection('avaliacoes').get()),
         pegar('questionário',()=>db.collection('questionarios').doc(livro._id).collection('respostas').get())]);
-      docs(pr).forEach(x=>{const p=pessoa(x.nome||x._id);if(p)p.chk.leitura=+x.pct||0});
+      docs(pr).forEach(x=>{const p=pessoa(x.nome||x._id);if(p){p.chk.leitura=+x.pct||0;p.chk.releitura=!!x.releitura}});
       docs(av).forEach(x=>{const p=pessoa(x.nome||x._id);if(p)p.chk.nota=+x.nota||1});
       docs(qr).forEach(x=>{const p=pessoa(x.nome||x._id);if(p)p.chk.quiz=1})}
     /* votação mais recente */
@@ -249,7 +249,7 @@
         '<div class="l1"><span class="nm">'+esc(p.nome)+'</span><span class="ult'+(sumida?' alerta':'')+'">'+esc(quando(p.ult))+'</span></div>'+
         '<div class="l2">'+p.d+' dia'+(p.d===1?'':'s')+' no site <i>·</i> '+p.min+' min de sprint <i>·</i> '+p.ses+' sprint'+(p.ses===1?'':'s')+'</div>'+
         '<div class="barra" aria-hidden="true"><i style="width:'+Math.round(p.score/maxS*100)+'%"></i></div>'+
-        '<div class="sel">'+chip(p.chk.leitura>0,'Leitura '+(p.chk.leitura||0)+'%')+chip(p.chk.quiz,'Questionário')+chip(p.chk.nota,'Nota na estante')+
+        '<div class="sel">'+chip(p.chk.leitura>0,'Leitura '+(p.chk.leitura||0)+'%'+(p.chk.releitura?' · releitura':''))+chip(p.chk.quiz,'Questionário')+chip(p.chk.nota,'Nota na estante')+
           chip(p.chk.carta,'Carta selada')+chip(p.chk.voto,'Votou')+(p.ag[1]?chip(p.ag[0]>0,'Agenda '+p.ag[0]+'/'+p.ag[1]):'')+'</div>'+
         '</summary><div class="det">'+
         '<div><h3>Páginas que mais usa</h3>'+(pags.length?'<ul>'+pags.slice(0,10).map(k=>'<li><span>'+esc(nomePag(k))+'</span><small>'+p.p[k]+' dia'+(p.p[k]===1?'':'s')+(p.pu[k]?' · última '+dataBR(p.pu[k]):'')+'</small></li>').join('')+'</ul>':'<p class="muted">Nenhuma visita registrada ainda.</p>')+'</div>'+

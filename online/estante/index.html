@@ -170,6 +170,7 @@
     if(!sel.value){toast('Escolha seu nome lá em cima primeiro');sel.focus();return}
     const nome=sel.value,id=li.dataset.id,v={nome,pct:f==='ok'?100:pct,em:firebase.firestore.FieldValue.serverTimestamp()};
     if(f!=='ok')v.fim=f;
+    {const ant=minhaLeitura(id,slug(nome));if(ant&&ant.releitura)v.releitura=true}
     li.querySelectorAll('.leu button,.leu select').forEach(x=>x.disabled=true);
     try{await db.collection('leituras').doc(id).collection('progresso').doc(slug(nome)).set(v);LS.set('estanteNome',nome);
       toast(f==='ok'?'Salvo: terminei ✨':f==='abandonei'?'Salvo: abandonei em '+v.pct+'%':'Salvo: não concluí, parei em '+v.pct+'%')}
