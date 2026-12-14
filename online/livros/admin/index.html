@@ -101,6 +101,14 @@
       </details>
     </section>
 
+    <!-- turma online: trazer a lista do presencial (só neste sentido) -->
+    <section class="panel" id="doPres" hidden>
+      <p class="lbl">Lista do presencial</p>
+      <h2>Colar a lista do presencial aqui</h2>
+      <p class="muted small" style="margin:-6px 0 12px">Traz os livros da lista para o sorteio do presencial (título, autora e gênero) para esta lista do online. Os livros que já estão aqui não se repetem. É uma cópia: o sorteio continua separado, e nada daqui vai para o presencial.</p>
+      <button class="btn" type="button" id="colarPres">Colar a lista do presencial aqui</button>
+    </section>
+
     <!-- recusadas -->
     <section class="panel">
       <p class="lbl">Histórico</p>
@@ -136,6 +144,9 @@
   const $=id=>document.getElementById(id),st=$('state');
   const L=window.LIVROS,{esc}=L;
   const CFG=window.ARCADIA_CONFIG||{};
+  const ONLINE=window.ARCADIA_MODALIDADE==='online';
+  // projeto do presencial: só para LER a cópia pública da lista (botão da turma online)
+  const PRESENCIAL={projectId:'sprint-arcadia',apiKey:'AIzaSyB4h621QInPeBT9-GVzCi9KbHNXecxSLHM'};
   let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
   const data=ts=>ts&&ts.toDate?ts.toDate().toLocaleDateString('pt-BR'):'';
 
@@ -190,7 +201,8 @@
       if(lc){$('cfgLcLbl').textContent='Sugestões · LC '+lc.nome;$('lcAberto').checked=!!lc.aberto;$('lcAbertoT').textContent=lc.aberto?'Abertas':'Fechadas'}
       $('pendLbl').textContent='Para olhar · '+nomeAba();
       $('listaLbl').textContent=of()?'Lista para o sorteio':'Lista da '+nomeAba();
-      $('addLbl').textContent='Colocar na lista · '+nomeAba()}
+      $('addLbl').textContent='Colocar na lista · '+nomeAba();
+      $('doPres').hidden=!(ONLINE&&of())}
     $('abas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;aba=b.dataset.aba;editando=null;
       history.replaceState(null,'',of()?location.pathname:'#'+aba);desenhar()};
 
@@ -323,6 +335,26 @@
       const mud={titulo:t,autor:f.a.value.trim()};if(f.g)mud.genero=f.g.value;
       try{await col.doc(id).update(mud);editando=null;desenhar();toast('Corrigido')}
       catch(er){console.warn(er);toast('Não foi possível salvar: '+er.code)}});
+
+    /* ---------- turma online: colar a lista do presencial ----------
+       Lê a cópia pública da lista do presencial (publico/livros, só título, autora e gênero) e grava aqui, no Firebase do online.
+       Só lê do presencial: nunca grava lá. */
+    $('colarPres').onclick=async()=>{const b=$('colarPres');b.disabled=true;
+      try{const r=await fetch('https://firestore.googleapis.com/v1/projects/'+PRESENCIAL.projectId+'/databases/(default)/documents/publico/livros?key='+PRESENCIAL.apiKey,{cache:'no-store'});
+        if(!r.ok)throw{code:'presencial '+r.status};
+        const d=await r.json(),vals=((((d.fields||{}).itens||{}).arrayValue||{}).values)||[];
+        const s=(m,k)=>String((((m.mapValue||{}).fields||{})[k]||{}).stringValue||'').trim().slice(0,120);
+        const ja=new Set(todas.filter(l=>l.status==='lista'&&L.listaDe(l)==='oficial').map(l=>L.chave(l.titulo)));let rep=0;
+        const ls=vals.map(m=>({titulo:s(m,'titulo'),autor:s(m,'autor'),genero:L.genero(s(m,'genero'))})).filter(x=>x.titulo)
+          .filter(x=>{const k=L.chave(x.titulo);if(ja.has(k)){rep++;return false}ja.add(k);return true});
+        if(!ls.length){toast(vals.length?'Todos os livros do presencial já estão aqui':'A lista do presencial está vazia');b.disabled=false;return}
+        if(!confirm('Colar '+ls.length+(ls.length>1?' livros':' livro')+' do presencial na lista do online?'+(rep?' ('+rep+' já estão aqui e ficam como estão.)':''))){b.disabled=false;return}
+        for(let i=0;i<ls.length;i+=400){const bt=db.batch();
+          ls.slice(i,i+400).forEach(x=>bt.set(col.doc(),{titulo:x.titulo,autor:x.autor,genero:x.genero,obs:'',nome:'',uid:'',status:'lista',motivo:'',criadoEm:FV.serverTimestamp()}));
+          await bt.commit()}
+        toast(ls.length+(ls.length>1?' livros colados':' livro colado')+(rep?' · '+rep+' já estavam':''))}
+      catch(er){console.warn(er);toast('Não foi possível colar agora: '+(er.code||er.message||er))}
+      b.disabled=false};
 
     /* ---------- adicionar ---------- */
     radios('aGen');radios('vGen');
