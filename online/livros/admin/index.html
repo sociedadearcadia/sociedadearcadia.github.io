@@ -39,6 +39,22 @@
       <div class="abas" id="abas" role="tablist" aria-label="Escolha a lista" style="margin-top:8px"></div>
     </section>
 
+    <!-- turma online: trazer a lista do presencial (só neste sentido) -->
+    <section class="panel" id="doPres" hidden>
+      <p class="lbl">Lista do presencial</p>
+      <h2>Colar a lista do presencial aqui</h2>
+      <p class="muted small" style="margin:-6px 0 12px">Traz os livros da lista para o sorteio do presencial (título, autora e gênero) para esta lista do online. Os livros que já estão aqui não se repetem. É uma cópia: o sorteio continua separado, e nada daqui vai para o presencial.</p>
+      <button class="btn" type="button" id="colarPres">Colar a lista do presencial aqui</button>
+    </section>
+
+    <!-- presencial: aviso de onde fica o botão que copia esta lista para o online -->
+    <section class="panel" id="paraOnline" hidden>
+      <p class="lbl">Turma online</p>
+      <h2>Mandar esta lista para o online</h2>
+      <p class="muted small" style="margin:-6px 0 12px">O botão que copia esta lista fica na lista de livros do online (a cópia vai só do presencial para o online).</p>
+      <a class="btn" href="/online/livros/admin/">Abrir a lista de livros do online</a>
+    </section>
+
     <!-- abrir e fechar: leitura oficial -->
     <section class="panel" id="cfgOficial">
       <p class="lbl">Sugestões · leitura oficial</p>
@@ -99,14 +115,6 @@
           <button class="btn" type="submit" id="varBtn">Colocar todos na lista</button>
         </form>
       </details>
-    </section>
-
-    <!-- turma online: trazer a lista do presencial (só neste sentido) -->
-    <section class="panel" id="doPres" hidden>
-      <p class="lbl">Lista do presencial</p>
-      <h2>Colar a lista do presencial aqui</h2>
-      <p class="muted small" style="margin:-6px 0 12px">Traz os livros da lista para o sorteio do presencial (título, autora e gênero) para esta lista do online. Os livros que já estão aqui não se repetem. É uma cópia: o sorteio continua separado, e nada daqui vai para o presencial.</p>
-      <button class="btn" type="button" id="colarPres">Colar a lista do presencial aqui</button>
     </section>
 
     <!-- recusadas -->
@@ -202,7 +210,7 @@
       $('pendLbl').textContent='Para olhar · '+nomeAba();
       $('listaLbl').textContent=of()?'Lista para o sorteio':'Lista da '+nomeAba();
       $('addLbl').textContent='Colocar na lista · '+nomeAba();
-      $('doPres').hidden=!(ONLINE&&of())}
+      $('doPres').hidden=!(ONLINE&&of());$('paraOnline').hidden=ONLINE||!of()}
     $('abas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;aba=b.dataset.aba;editando=null;
       history.replaceState(null,'',of()?location.pathname:'#'+aba);desenhar()};
 
