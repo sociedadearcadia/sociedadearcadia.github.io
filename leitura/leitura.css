@@ -83,3 +83,9 @@ summary{cursor:pointer;font-weight:700;color:var(--lilac);list-style-position:in
 .situ button{font:600 13.5px var(--body);color:var(--cream);background:rgba(23,15,51,.6);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
 .situ button[aria-pressed=true]{background:rgba(214,180,108,.22);border-color:var(--gold);color:#f6d38d}
 .fimTag{font:600 11.5px var(--body);color:#f0b6d0;margin-left:6px;white-space:nowrap}
+/* releitura: quem já tinha lido o livro antes */
+.relTag{font:600 11.5px var(--body);color:#c9b8f2;margin-left:6px;white-space:nowrap}
+.reler{margin-top:4px}
+.reler button{display:inline-flex;align-items:center;gap:8px}
+.reler button::before{content:"";width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px;flex:none}
+.reler button[aria-pressed=true]::before{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 2px rgba(23,15,51,.85)}

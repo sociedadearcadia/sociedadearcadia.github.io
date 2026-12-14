@@ -282,7 +282,7 @@ input[type=file]{font:14px var(--body);color:var(--muted);max-width:100%}
       offs.push(ref.collection('progresso').onSnapshot(s=>{const ls=s.docs.map(d=>d.data()).sort((a,b)=>b.pct-a.pct);
         $('pT').textContent='Leitura do grupo ('+ls.length+(ls.length===1?' atualizou':' atualizaram')+')';
         $('media').textContent=(ls.length?Math.round(ls.reduce((a,x)=>a+x.pct,0)/ls.length):0)+'%';
-        $('people').innerHTML=ls.map(x=>'<li><span class="n">'+esc(x.nome)+'</span><span class="v">'+x.pct+'%</span><div class="bar"><i style="width:'+x.pct+'%"></i></div></li>').join('')||'<li class="none"><span class="n">Ninguém atualizou ainda</span></li>'},e=>console.warn(e)));
+        $('people').innerHTML=ls.map(x=>'<li><span class="n">'+esc(x.nome)+'</span><span class="v">'+x.pct+'%'+(x.releitura?' <small style="color:#c9b8f2">releitura</small>':'')+'</span><div class="bar"><i style="width:'+x.pct+'%"></i></div></li>').join('')||'<li class="none"><span class="n">Ninguém atualizou ainda</span></li>'},e=>console.warn(e)));
       offs.push(ref.collection('comentarios').orderBy('em').onSnapshot(s=>{const cs=s.docs.map(d=>Object.assign({_id:d.id},d.data({serverTimestamps:'estimate'})));nComs=cs.length;
         $('trAviso').hidden=!nComs;$('cT').textContent='Comentários ('+cs.length+')';
         const T=(atual&&atual.trechos)||[];const g={};cs.forEach(c=>(g[c.trecho]=g[c.trecho]||[]).push(c));
