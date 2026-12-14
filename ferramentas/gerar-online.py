@@ -25,7 +25,7 @@ PASTAS = ['integrantes', 'admin', 'leitura', 'agenda', 'livros', 'votacao', 'ide
 # pastas que o online NÃO tem 
 FORA = {'sprint', 'cadastro', 'titulos'}  # cadastro e titulos: temporários, só presencial
 # arquivos de online/ feitos à mão (não são apagados nem gerados)
-PROPRIOS = {'config.js', 'sprint/config.js', 'LEIA-ME.md', 'acesso.js', 'admin/acesso/index.html'}
+PROPRIOS = {'config.js', 'sprint/config.js', 'LEIA-ME.md', 'acesso.js', 'admin/acesso/index.html', 'manifest.webmanifest'}
 TEXTO = ('.html', '.js', '.css', '.json', '.webmanifest', '.txt', '.md')
 
 
@@ -49,6 +49,8 @@ def reescrever(t, todas):
     # memória do aparelho separada da do presencial
     t = t.replace("'arcadia:", "'arcadiaOnline:").replace('"arcadia:', '"arcadiaOnline:').replace('`arcadia:', '`arcadiaOnline:')
     t = t.replace("'hogwarts:", "'hogwartsOnline:")
+    # app instalado pela turma online abre a Área das integrantes online (online/manifest.webmanifest)
+    t = t.replace('href="/manifest.webmanifest"', 'href="/online/manifest.webmanifest"')
     # sons e ícone do alarme ficam só em /sprint/ (o online não tem cópia)
     t = t.replace('/online/sprint/sons/', '/sprint/sons/').replace('/online/sprint/sprint-icone-', '/sprint/sprint-icone-')
     return t
