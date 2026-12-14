@@ -19,6 +19,9 @@
   const android=/Android/i.test(ua);
   const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua);
   const I=n=>window.ARC_ICONE?ARC_ICONE(n):'';
+  const online=location.pathname.indexOf('/online/')===0;
+  const area=online?'Área das integrantes online':'Área das integrantes';
+  const primeiraVez=online?'Na primeira vez que abrir, entre com a sua conta (Google ou e-mail), a mesma que você usa no site.':'Na primeira vez que abrir, digite a senha do clube.';
 
   const css=`
 .inst{display:flex;align-items:center;gap:14px}
@@ -51,7 +54,7 @@
     if(dentroDeApp)return{t:'Abra no navegador primeiro',i:'Este link está aberto dentro de outro app (como o Instagram), que não deixa instalar.',p:[
       'Toque nos três pontinhos '+k('pontos','')+' no canto da tela.',
       'Escolha <b>Abrir no navegador</b> (ou <b>Abrir no Safari</b>).',
-      'Lá, entre de novo na Área das integrantes e toque em <b>Instalar app</b>.']};
+      'Lá, entre de novo na '+area+' e toque em <b>Instalar app</b>.']};
     if(ios)return{t:'Instalar no iPhone',i:'Leva menos de um minuto.',p:[
       iosOutro?'Toque em '+k('compartilhar','Compartilhar')+', ao lado do endereço do site, lá em cima.'
               :'Toque em '+k('compartilhar','Compartilhar')+' na barra do Safari. Se não aparecer, toque antes nos três pontinhos '+k('pontos','')+'.',
@@ -74,7 +77,7 @@
     const x=passos();const d=document.createElement('div');d.className='passos';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
     d.innerHTML='<div class="panel"><div style="text-align:center"><img class="seal" src="/app-icone-192.png" alt="" width="64" height="64" style="width:64px;height:64px;border-radius:16px"></div>'+
       '<h2>'+x.t+'</h2><p class="muted small intro">'+x.i+'</p><ol>'+x.p.map(p=>'<li><span>'+p+'</span></li>').join('')+'</ol>'+
-      '<p class="muted small obs">O selo da Arcádia fica na sua tela, junto com os outros apps. Na primeira vez que abrir, digite a senha do clube.</p>'+
+      '<p class="muted small obs">O selo da Arcádia fica na sua tela, junto com os outros apps, e abre direto na '+area+'. '+primeiraVez+'</p>'+
       '<button class="btn wide" type="button">Entendi</button></div>';
     const fechar=()=>d.remove();
     d.addEventListener('click',e=>{if(e.target===d)fechar()});
@@ -92,7 +95,7 @@
     if(app||!onde||caixa)return;
     caixa=document.createElement('section');caixa.className='panel';
     caixa.innerHTML='<div class="inst"><span class="ic" aria-hidden="true">'+I('celular')+'</span><span class="tx"><b>Arcádia no celular</b>'+
-      '<small>Instale o app e abra direto da tela inicial, sem barra do navegador.</small></span>'+
+      '<small>Abra o clube direto da tela inicial. Vale para as duas turmas, presencial e online.</small></span>'+
       '<span class="acao"><button class="btn" type="button">Instalar app</button></span></div>';
     caixa.querySelector('button').onclick=instalar;
     onde.parentNode.insertBefore(caixa,onde);
